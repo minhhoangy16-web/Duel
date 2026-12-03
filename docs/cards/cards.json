@@ -1,0 +1,7099 @@
+[
+  {
+    "id": "zhongli",
+    "type": "monster",
+    "name": {
+      "vi": "Zhongli",
+      "en": "Zhongli"
+    },
+    "game": "genshin",
+    "attribute": "earth",
+    "level": 7,
+    "atk": 2500,
+    "def": 2800,
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "stImmune"
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            }
+          },
+          {
+            "do": "position",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all"
+            },
+            "to": "def"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Lá này không bị phá hủy bởi Spell/Trap.",
+        "Khi lá này được Triệu hồi Thường: phá hủy 1 quái của 1 đối thủ, rồi đổi mọi quái của người đối diện sang tư thế phòng thủ."
+      ],
+      "en": [
+        "This card cannot be destroyed by Spell/Trap effects.",
+        "When this card is Normal Summoned: Destroy 1 monster an opponent controls, then change all monsters the opposite player controls to Defense Position."
+      ]
+    }
+  },
+  {
+    "id": "raiden-shogun",
+    "type": "monster",
+    "name": {
+      "vi": "Raiden Shogun",
+      "en": "Raiden Shogun"
+    },
+    "game": "genshin",
+    "attribute": "light",
+    "level": 8,
+    "atk": 3000,
+    "def": 2400,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all",
+              "filter": {
+                "maxAtk": 2000
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "piercing"
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: phá hủy mọi quái có 2000 ATK trở xuống của người đối diện.",
+        "Lá này gây sát thương xuyên thủ."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Destroy all monsters with 2000 or less ATK the opposite player controls.",
+        "This card inflicts piercing battle damage."
+      ]
+    }
+  },
+  {
+    "id": "arlecchino",
+    "type": "monster",
+    "name": {
+      "vi": "Arlecchino",
+      "en": "Arlecchino"
+    },
+    "game": "genshin",
+    "attribute": "fire",
+    "level": 7,
+    "atk": 2800,
+    "def": 1800,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 800,
+            "player": "oneOpp"
+          }
+        ]
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 800
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: gây 800 sát thương cho 1 đối thủ.",
+        "Khi lá này phá hủy quái trong chiến đấu: hồi 800 LP."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Inflict 800 damage to 1 opponent.",
+        "When this card destroys a monster by battle: Gain 800 LP."
+      ]
+    }
+  },
+  {
+    "id": "hu-tao",
+    "type": "monster",
+    "name": {
+      "vi": "Hu Tao",
+      "en": "Hu Tao"
+    },
+    "game": "genshin",
+    "attribute": "fire",
+    "level": 5,
+    "atk": 2300,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "battledController"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này phá hủy quái trong chiến đấu: gây 500 sát thương cho chủ quái đó."
+      ],
+      "en": [
+        "When this card destroys a monster by battle: Inflict 500 damage to that monster's controller."
+      ]
+    }
+  },
+  {
+    "id": "ganyu",
+    "type": "monster",
+    "name": {
+      "vi": "Ganyu",
+      "en": "Ganyu"
+    },
+    "game": "genshin",
+    "attribute": "water",
+    "level": 6,
+    "atk": 2400,
+    "def": 1400,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "ignition"
+        },
+        "oncePerTurn": true,
+        "actions": [
+          {
+            "do": "damage",
+            "n": 300,
+            "player": "oneOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi lượt 1 lần, trong Main Phase của bạn: gây 300 sát thương cho 1 đối thủ."
+      ],
+      "en": [
+        "Once per turn, during your Main Phase: Inflict 300 damage to 1 opponent."
+      ]
+    }
+  },
+  {
+    "id": "eula",
+    "type": "monster",
+    "name": {
+      "vi": "Eula",
+      "en": "Eula"
+    },
+    "game": "genshin",
+    "attribute": "water",
+    "level": 6,
+    "atk": 2400,
+    "def": 1800,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1,
+              "filter": {
+                "position": "def"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: phá hủy 1 quái tư thế phòng thủ của 1 đối thủ."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Destroy 1 Defense Position monster an opponent controls."
+      ]
+    }
+  },
+  {
+    "id": "diluc",
+    "type": "monster",
+    "name": {
+      "vi": "Diluc",
+      "en": "Diluc"
+    },
+    "game": "genshin",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1800,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "piercing"
+      }
+    ],
+    "text": {
+      "vi": [
+        "Lá này gây sát thương xuyên thủ."
+      ],
+      "en": [
+        "This card inflicts piercing battle damage."
+      ]
+    }
+  },
+  {
+    "id": "xiangling",
+    "type": "monster",
+    "name": {
+      "vi": "Xiangling",
+      "en": "Xiangling"
+    },
+    "game": "genshin",
+    "attribute": "fire",
+    "level": 3,
+    "atk": 1200,
+    "def": 800,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 400,
+            "player": "oneOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: gây 400 sát thương cho 1 đối thủ."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Inflict 400 damage to 1 opponent."
+      ]
+    }
+  },
+  {
+    "id": "barbara",
+    "type": "monster",
+    "name": {
+      "vi": "Barbara",
+      "en": "Barbara"
+    },
+    "game": "genshin",
+    "attribute": "water",
+    "level": 2,
+    "atk": 600,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "standby"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 300
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi Standby Phase của bạn: hồi 300 LP."
+      ],
+      "en": [
+        "During each of your Standby Phases: Gain 300 LP."
+      ]
+    }
+  },
+  {
+    "id": "fischl",
+    "type": "monster",
+    "name": {
+      "vi": "Fischl",
+      "en": "Fischl"
+    },
+    "game": "genshin",
+    "attribute": "light",
+    "level": 4,
+    "atk": 1500,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "token",
+            "name": "Oz Token",
+            "attribute": "light",
+            "level": 1,
+            "atk": 800,
+            "def": 0,
+            "count": 1,
+            "position": "atk"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: Triệu hồi Đặc biệt 1 \"Oz Token\" (ÁNH SÁNG, Lv 1, 800 / 0) tư thế tấn công."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Special Summon 1 \"Oz Token\" (LIGHT/Level 1/ATK 800/DEF 0) in Attack Position."
+      ]
+    }
+  },
+  {
+    "id": "venti",
+    "type": "monster",
+    "name": {
+      "vi": "Venti",
+      "en": "Venti"
+    },
+    "game": "genshin",
+    "attribute": "wind",
+    "level": 4,
+    "atk": 1500,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "ignition"
+        },
+        "oncePerTurn": true,
+        "actions": [
+          {
+            "do": "bounce",
+            "target": {
+              "kind": "spellTrap",
+              "side": "oneOpp",
+              "count": 1,
+              "faceDown": true
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi lượt 1 lần, trong Main Phase của bạn: đưa 1 lá Spell/Trap úp của 1 đối thủ về tay chủ nó."
+      ],
+      "en": [
+        "Once per turn, during your Main Phase: Return 1 Set Spell/Trap an opponent controls to the hand."
+      ]
+    }
+  },
+  {
+    "id": "nahida",
+    "type": "monster",
+    "name": {
+      "vi": "Nahida",
+      "en": "Nahida"
+    },
+    "game": "genshin",
+    "attribute": "earth",
+    "level": 4,
+    "atk": 1400,
+    "def": 1600,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "discardRandom",
+            "player": "oneOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: 1 đối thủ bỏ 1 lá ngẫu nhiên trên tay."
+      ],
+      "en": [
+        "When this card is Normal Summoned: 1 opponent discards 1 random card."
+      ]
+    }
+  },
+  {
+    "id": "furina",
+    "type": "monster",
+    "name": {
+      "vi": "Furina",
+      "en": "Furina"
+    },
+    "game": "genshin",
+    "attribute": "water",
+    "level": 4,
+    "atk": 1200,
+    "def": 1600,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "ignition"
+        },
+        "oncePerTurn": true,
+        "cost": {
+          "payLp": 500
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": "all"
+            },
+            "atk": 500,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi lượt 1 lần, trong Main Phase của bạn: trả 500 LP để mọi quái của bạn +500 ATK đến hết lượt."
+      ],
+      "en": [
+        "Once per turn, during your Main Phase: Pay 500 LP; all monsters you control gain 500 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "childe",
+    "type": "monster",
+    "name": {
+      "vi": "Childe",
+      "en": "Childe"
+    },
+    "game": "genshin",
+    "attribute": "water",
+    "level": 4,
+    "atk": 1700,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "this"
+            },
+            "atk": 300,
+            "until": "field"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này phá hủy quái trong chiến đấu: lá này +300 ATK."
+      ],
+      "en": [
+        "When this card destroys a monster by battle: This card gains 300 ATK."
+      ]
+    }
+  },
+  {
+    "id": "amber",
+    "type": "monster",
+    "name": {
+      "vi": "Amber",
+      "en": "Amber"
+    },
+    "game": "genshin",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1900,
+    "def": 1000,
+    "effects": [],
+    "text": {
+      "vi": [
+        "(Không hiệu ứng)"
+      ],
+      "en": [
+        "(No effect)"
+      ]
+    }
+  },
+  {
+    "id": "noelle",
+    "type": "monster",
+    "name": {
+      "vi": "Noelle",
+      "en": "Noelle"
+    },
+    "game": "genshin",
+    "attribute": "earth",
+    "level": 4,
+    "atk": 1000,
+    "def": 1900,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "attacked"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 500
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này bị tấn công: hồi 500 LP."
+      ],
+      "en": [
+        "When this card is attacked: Gain 500 LP."
+      ]
+    }
+  },
+  {
+    "id": "klee",
+    "type": "monster",
+    "name": {
+      "vi": "Klee",
+      "en": "Klee"
+    },
+    "game": "genshin",
+    "attribute": "fire",
+    "level": 2,
+    "atk": 800,
+    "def": 500,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "flip"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "FLIP: phá hủy 1 quái của 1 đối thủ."
+      ],
+      "en": [
+        "FLIP: Destroy 1 monster an opponent controls."
+      ]
+    }
+  },
+  {
+    "id": "xingqiu",
+    "type": "monster",
+    "name": {
+      "vi": "Xingqiu",
+      "en": "Xingqiu"
+    },
+    "game": "genshin",
+    "attribute": "water",
+    "level": 4,
+    "atk": 1400,
+    "def": 1400,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroyedByBattle"
+        },
+        "actions": [
+          {
+            "do": "search",
+            "what": {
+              "type": "monster",
+              "filter": {
+                "attribute": "water",
+                "maxLevel": 4
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này bị phá hủy trong chiến đấu: tìm 1 quái NƯỚC Lv 4 trở xuống từ deck lên tay."
+      ],
+      "en": [
+        "If this card is destroyed by battle: Add 1 Level 4 or lower WATER monster from your Deck to your hand."
+      ]
+    }
+  },
+  {
+    "id": "bennett",
+    "type": "monster",
+    "name": {
+      "vi": "Bennett",
+      "en": "Bennett"
+    },
+    "game": "genshin",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1300,
+    "def": 1300,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "ignition"
+        },
+        "oncePerTurn": true,
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": 1
+            },
+            "atk": 400,
+            "until": "turn"
+          },
+          {
+            "do": "heal",
+            "n": 300
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi lượt 1 lần, trong Main Phase của bạn: 1 quái của bạn +400 ATK đến hết lượt, rồi hồi 300 LP."
+      ],
+      "en": [
+        "Once per turn, during your Main Phase: 1 monster you control gains 400 ATK until the end of this turn, then gain 300 LP."
+      ]
+    }
+  },
+  {
+    "id": "sucrose",
+    "type": "monster",
+    "name": {
+      "vi": "Sucrose",
+      "en": "Sucrose"
+    },
+    "game": "genshin",
+    "attribute": "wind",
+    "level": 3,
+    "atk": 1100,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "flip"
+        },
+        "actions": [
+          {
+            "do": "bounce",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "FLIP: đưa 1 quái của 1 đối thủ về tay chủ nó."
+      ],
+      "en": [
+        "FLIP: Return 1 monster an opponent controls to the hand."
+      ]
+    }
+  },
+  {
+    "id": "mona",
+    "type": "monster",
+    "name": {
+      "vi": "Mona",
+      "en": "Mona"
+    },
+    "game": "genshin",
+    "attribute": "water",
+    "level": 4,
+    "atk": 1300,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "flip"
+        },
+        "actions": [
+          {
+            "do": "draw",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "FLIP: rút 1 lá."
+      ],
+      "en": [
+        "FLIP: Draw 1 card."
+      ]
+    }
+  },
+  {
+    "id": "albedo",
+    "type": "monster",
+    "name": {
+      "vi": "Albedo",
+      "en": "Albedo"
+    },
+    "game": "genshin",
+    "attribute": "earth",
+    "level": 4,
+    "atk": 1200,
+    "def": 1700,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroyed"
+        },
+        "actions": [
+          {
+            "do": "token",
+            "name": "Solar Isotoma Token",
+            "attribute": "earth",
+            "level": 1,
+            "atk": 0,
+            "def": 1500,
+            "count": 1,
+            "position": "def"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này bị phá hủy: Triệu hồi Đặc biệt 1 \"Solar Isotoma Token\" (ĐẤT, Lv 1, 0 / 1500) tư thế phòng thủ."
+      ],
+      "en": [
+        "If this card is destroyed: Special Summon 1 \"Solar Isotoma Token\" (EARTH/Level 1/ATK 0/DEF 1500) in Defense Position."
+      ]
+    }
+  },
+  {
+    "id": "jean",
+    "type": "monster",
+    "name": {
+      "vi": "Jean",
+      "en": "Jean"
+    },
+    "game": "genshin",
+    "attribute": "wind",
+    "level": 4,
+    "atk": 1600,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "you",
+          "count": "all",
+          "filter": {
+            "game": "genshin",
+            "other": true
+          }
+        },
+        "atk": 200
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này ngửa trên sân: mọi quái Genshin khác của bạn +200 ATK."
+      ],
+      "en": [
+        "While this card is face-up on the field: All other Genshin monsters you control gain 200 ATK."
+      ]
+    }
+  },
+  {
+    "id": "acheron",
+    "type": "monster",
+    "name": {
+      "vi": "Acheron",
+      "en": "Acheron"
+    },
+    "game": "hsr",
+    "attribute": "light",
+    "level": 8,
+    "atk": 3000,
+    "def": 2000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "battledController"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: phá hủy mọi quái của người đối diện.",
+        "Khi lá này phá hủy quái trong chiến đấu: gây 500 sát thương cho chủ quái đó."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Destroy all monsters the opposite player controls.",
+        "When this card destroys a monster by battle: Inflict 500 damage to that monster's controller."
+      ]
+    }
+  },
+  {
+    "id": "jing-yuan",
+    "type": "monster",
+    "name": {
+      "vi": "Jing Yuan",
+      "en": "Jing Yuan"
+    },
+    "game": "hsr",
+    "attribute": "light",
+    "level": 7,
+    "atk": 2600,
+    "def": 2200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "token",
+            "name": "Lightning-Lord Token",
+            "attribute": "light",
+            "level": 6,
+            "atk": 2000,
+            "def": 0,
+            "count": 1,
+            "position": "atk"
+          }
+        ]
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "standby"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "this"
+            },
+            "atk": 300,
+            "until": "field"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: Triệu hồi Đặc biệt 1 \"Lightning-Lord Token\" (ÁNH SÁNG, Lv 6, 2000 / 0) tư thế tấn công.",
+        "Mỗi Standby Phase của bạn: lá này +300 ATK."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Special Summon 1 \"Lightning-Lord Token\" (LIGHT/Level 6/ATK 2000/DEF 0) in Attack Position.",
+        "During each of your Standby Phases: This card gains 300 ATK."
+      ]
+    }
+  },
+  {
+    "id": "black-swan",
+    "type": "monster",
+    "name": {
+      "vi": "Black Swan",
+      "en": "Black Swan"
+    },
+    "game": "hsr",
+    "attribute": "wind",
+    "level": 7,
+    "atk": 2600,
+    "def": 2100,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all"
+            },
+            "atk": -500,
+            "until": "field"
+          }
+        ]
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "standby"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 300,
+            "player": "allOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: mọi quái của người đối diện −500 ATK.",
+        "Mỗi Standby Phase của bạn: gây 300 sát thương cho mọi đối thủ."
+      ],
+      "en": [
+        "When this card is Normal Summoned: All monsters the opposite player controls lose 500 ATK.",
+        "During each of your Standby Phases: Inflict 300 damage to each opponent."
+      ]
+    }
+  },
+  {
+    "id": "himeko",
+    "type": "monster",
+    "name": {
+      "vi": "Himeko",
+      "en": "Himeko"
+    },
+    "game": "hsr",
+    "attribute": "fire",
+    "level": 5,
+    "atk": 2200,
+    "def": 1500,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "allOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: gây 500 sát thương cho mọi đối thủ."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Inflict 500 damage to each opponent."
+      ]
+    }
+  },
+  {
+    "id": "welt",
+    "type": "monster",
+    "name": {
+      "vi": "Welt",
+      "en": "Welt"
+    },
+    "game": "hsr",
+    "attribute": "light",
+    "level": 6,
+    "atk": 2200,
+    "def": 1800,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "position",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all"
+            },
+            "to": "def"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: đổi mọi quái của người đối diện sang tư thế phòng thủ."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Change all monsters the opposite player controls to Defense Position."
+      ]
+    }
+  },
+  {
+    "id": "blade",
+    "type": "monster",
+    "name": {
+      "vi": "Blade",
+      "en": "Blade"
+    },
+    "game": "hsr",
+    "attribute": "wind",
+    "level": 6,
+    "atk": 2400,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "ignition"
+        },
+        "oncePerTurn": true,
+        "cost": {
+          "payLp": 500
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "this"
+            },
+            "atk": 800,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi lượt 1 lần, trong Main Phase của bạn: trả 500 LP để lá này +800 ATK đến hết lượt."
+      ],
+      "en": [
+        "Once per turn, during your Main Phase: Pay 500 LP; this card gains 800 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "aventurine",
+    "type": "monster",
+    "name": {
+      "vi": "Aventurine",
+      "en": "Aventurine"
+    },
+    "game": "hsr",
+    "attribute": "light",
+    "level": 5,
+    "atk": 2000,
+    "def": 2200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "grant",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": "all"
+            },
+            "ability": "battleIndestructible"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: mọi quái của bạn không bị phá hủy trong chiến đấu đến hết lượt."
+      ],
+      "en": [
+        "When this card is Normal Summoned: All monsters you control cannot be destroyed by battle until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "dan-heng",
+    "type": "monster",
+    "name": {
+      "vi": "Dan Heng",
+      "en": "Dan Heng"
+    },
+    "game": "hsr",
+    "attribute": "wind",
+    "level": 4,
+    "atk": 1900,
+    "def": 1200,
+    "effects": [],
+    "text": {
+      "vi": [
+        "(Không hiệu ứng)"
+      ],
+      "en": [
+        "(No effect)"
+      ]
+    }
+  },
+  {
+    "id": "march-7th",
+    "type": "monster",
+    "name": {
+      "vi": "March 7th",
+      "en": "March 7th"
+    },
+    "game": "hsr",
+    "attribute": "water",
+    "level": 3,
+    "atk": 800,
+    "def": 1800,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "allyAttacked"
+        },
+        "oncePerTurn": true,
+        "actions": [
+          {
+            "do": "redirect"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi lượt 1 lần, khi quái khác của bạn bị tấn công: đổi mục tiêu tấn công sang lá này."
+      ],
+      "en": [
+        "Once per turn, when another monster you control is attacked: Change the attack target to this card."
+      ]
+    }
+  },
+  {
+    "id": "kafka",
+    "type": "monster",
+    "name": {
+      "vi": "Kafka",
+      "en": "Kafka"
+    },
+    "game": "hsr",
+    "attribute": "light",
+    "level": 4,
+    "atk": 1500,
+    "def": 1300,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            },
+            "atk": -800,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: 1 quái của 1 đối thủ −800 ATK đến hết lượt."
+      ],
+      "en": [
+        "When this card is Normal Summoned: 1 monster an opponent controls loses 800 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "bronya",
+    "type": "monster",
+    "name": {
+      "vi": "Bronya",
+      "en": "Bronya"
+    },
+    "game": "hsr",
+    "attribute": "wind",
+    "level": 4,
+    "atk": 1400,
+    "def": 1400,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "specialSummon",
+            "from": "hand",
+            "filter": {
+              "game": "hsr",
+              "maxLevel": 4
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: Triệu hồi Đặc biệt 1 quái Star Rail Lv 4 trở xuống từ tay của bạn."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Special Summon 1 Level 4 or lower Star Rail monster from your hand."
+      ]
+    }
+  },
+  {
+    "id": "silver-wolf",
+    "type": "monster",
+    "name": {
+      "vi": "Silver Wolf",
+      "en": "Silver Wolf"
+    },
+    "game": "hsr",
+    "attribute": "dark",
+    "level": 4,
+    "atk": 1300,
+    "def": 1100,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "flip"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "spellTrap",
+              "side": "anyone",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "FLIP: phá hủy 1 lá Spell/Trap trên sân."
+      ],
+      "en": [
+        "FLIP: Destroy 1 Spell/Trap on the field."
+      ]
+    }
+  },
+  {
+    "id": "firefly",
+    "type": "monster",
+    "name": {
+      "vi": "Firefly",
+      "en": "Firefly"
+    },
+    "game": "hsr",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1600,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroyedByBattle"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "oneOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này bị phá hủy trong chiến đấu: gây 500 sát thương cho 1 đối thủ."
+      ],
+      "en": [
+        "If this card is destroyed by battle: Inflict 500 damage to 1 opponent."
+      ]
+    }
+  },
+  {
+    "id": "topaz",
+    "type": "monster",
+    "name": {
+      "vi": "Topaz",
+      "en": "Topaz"
+    },
+    "game": "hsr",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1500,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "attacks"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 300,
+            "player": "oneOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này tuyên bố tấn công: gây 300 sát thương cho 1 đối thủ."
+      ],
+      "en": [
+        "When this card declares an attack: Inflict 300 damage to 1 opponent."
+      ]
+    }
+  },
+  {
+    "id": "clara",
+    "type": "monster",
+    "name": {
+      "vi": "Clara",
+      "en": "Clara"
+    },
+    "game": "hsr",
+    "attribute": "earth",
+    "level": 4,
+    "atk": 1400,
+    "def": 1500,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "attacked"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "attackerController"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này bị tấn công: gây 500 sát thương cho người tấn công."
+      ],
+      "en": [
+        "When this card is attacked: Inflict 500 damage to the attacking player."
+      ]
+    }
+  },
+  {
+    "id": "herta",
+    "type": "monster",
+    "name": {
+      "vi": "Herta",
+      "en": "Herta"
+    },
+    "game": "hsr",
+    "attribute": "water",
+    "level": 4,
+    "atk": 1500,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all",
+              "filter": {
+                "maxAtk": 1000
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: phá hủy mọi quái có 1000 ATK trở xuống của người đối diện."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Destroy all monsters with 1000 or less ATK the opposite player controls."
+      ]
+    }
+  },
+  {
+    "id": "asta",
+    "type": "monster",
+    "name": {
+      "vi": "Asta",
+      "en": "Asta"
+    },
+    "game": "hsr",
+    "attribute": "fire",
+    "level": 3,
+    "atk": 1000,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "you",
+          "count": "all",
+          "filter": {
+            "attribute": "fire"
+          }
+        },
+        "atk": 300
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này ngửa trên sân: mọi quái LỬA của bạn +300 ATK."
+      ],
+      "en": [
+        "While this card is face-up on the field: All FIRE monsters you control gain 300 ATK."
+      ]
+    }
+  },
+  {
+    "id": "pela",
+    "type": "monster",
+    "name": {
+      "vi": "Pela",
+      "en": "Pela"
+    },
+    "game": "hsr",
+    "attribute": "water",
+    "level": 4,
+    "atk": 1300,
+    "def": 1300,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "attacks"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            },
+            "atk": -500,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này tuyên bố tấn công: 1 quái của 1 đối thủ −500 ATK đến hết lượt."
+      ],
+      "en": [
+        "When this card declares an attack: 1 monster an opponent controls loses 500 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "gepard",
+    "type": "monster",
+    "name": {
+      "vi": "Gepard",
+      "en": "Gepard"
+    },
+    "game": "hsr",
+    "attribute": "water",
+    "level": 4,
+    "atk": 1000,
+    "def": 2000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "attacked"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "attacker"
+            },
+            "atk": -800,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này bị tấn công: quái tấn công −800 ATK đến hết lượt."
+      ],
+      "en": [
+        "When this card is attacked: The attacking monster loses 800 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "tingyun",
+    "type": "monster",
+    "name": {
+      "vi": "Tingyun",
+      "en": "Tingyun"
+    },
+    "game": "hsr",
+    "attribute": "light",
+    "level": 3,
+    "atk": 900,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "ignition"
+        },
+        "oncePerTurn": true,
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": 1,
+              "filter": {
+                "other": true
+              }
+            },
+            "atk": 500,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi lượt 1 lần, trong Main Phase của bạn: 1 quái khác của bạn +500 ATK đến hết lượt."
+      ],
+      "en": [
+        "Once per turn, during your Main Phase: 1 other monster you control gains 500 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "sparkle",
+    "type": "monster",
+    "name": {
+      "vi": "Sparkle",
+      "en": "Sparkle"
+    },
+    "game": "hsr",
+    "attribute": "dark",
+    "level": 4,
+    "atk": 1200,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "search",
+            "what": {
+              "type": "trap"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: tìm 1 lá Trap từ deck lên tay."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Add 1 Trap from your Deck to your hand."
+      ]
+    }
+  },
+  {
+    "id": "trailblazer",
+    "type": "monster",
+    "name": {
+      "vi": "Trailblazer",
+      "en": "Trailblazer"
+    },
+    "game": "hsr",
+    "attribute": "earth",
+    "level": 4,
+    "atk": 1700,
+    "def": 1300,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "recover",
+            "what": {
+              "type": "spell"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: lấy 1 lá Spell từ mộ của bạn về tay."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Add 1 Spell from your GY to your hand."
+      ]
+    }
+  },
+  {
+    "id": "kevin",
+    "type": "monster",
+    "name": {
+      "vi": "Kevin",
+      "en": "Kevin"
+    },
+    "game": "hi3",
+    "attribute": "fire",
+    "level": 8,
+    "atk": 3000,
+    "def": 2500,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "everyone",
+              "count": "all",
+              "filter": {
+                "other": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "stImmune"
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: phá hủy mọi quái khác trên sân.",
+        "Lá này không bị phá hủy bởi Spell/Trap."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Destroy all other monsters on the field.",
+        "This card cannot be destroyed by Spell/Trap effects."
+      ]
+    }
+  },
+  {
+    "id": "durandal",
+    "type": "monster",
+    "name": {
+      "vi": "Durandal",
+      "en": "Durandal"
+    },
+    "game": "hi3",
+    "attribute": "earth",
+    "level": 7,
+    "atk": 2700,
+    "def": 2000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "spellTrap",
+              "side": "anyone",
+              "count": 1
+            }
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "doubleAttack"
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: phá hủy 1 lá Spell/Trap trên sân.",
+        "Lá này được tấn công 2 lần mỗi Battle Phase."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Destroy 1 Spell/Trap on the field.",
+        "This card can make 2 attacks each Battle Phase."
+      ]
+    }
+  },
+  {
+    "id": "elysia",
+    "type": "monster",
+    "name": {
+      "vi": "Elysia",
+      "en": "Elysia"
+    },
+    "game": "hi3",
+    "attribute": "water",
+    "level": 7,
+    "atk": 2500,
+    "def": 2200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 1000
+          },
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": "all"
+            },
+            "atk": 500,
+            "until": "turn"
+          }
+        ]
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroyed"
+        },
+        "actions": [
+          {
+            "do": "specialSummon",
+            "from": "gy",
+            "filter": {
+              "maxLevel": 4
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: hồi 1000 LP, rồi mọi quái của bạn +500 ATK đến hết lượt.",
+        "Khi lá này bị phá hủy: Triệu hồi Đặc biệt 1 quái Lv 4 trở xuống từ mộ của bạn."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Gain 1000 LP, then all monsters you control gain 500 ATK until the end of this turn.",
+        "If this card is destroyed: Special Summon 1 Level 4 or lower monster from your GY."
+      ]
+    }
+  },
+  {
+    "id": "aponia",
+    "type": "monster",
+    "name": {
+      "vi": "Aponia",
+      "en": "Aponia"
+    },
+    "game": "hi3",
+    "attribute": "dark",
+    "level": 5,
+    "atk": 2000,
+    "def": 2000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "ignition"
+        },
+        "oncePerTurn": true,
+        "actions": [
+          {
+            "do": "position",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            },
+            "to": "switch"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi lượt 1 lần, trong Main Phase của bạn: đổi tư thế 1 quái của 1 đối thủ."
+      ],
+      "en": [
+        "Once per turn, during your Main Phase: Change the battle position of 1 monster an opponent controls."
+      ]
+    }
+  },
+  {
+    "id": "murata-himeko",
+    "type": "monster",
+    "name": {
+      "vi": "Murata Himeko",
+      "en": "Murata Himeko"
+    },
+    "game": "hi3",
+    "attribute": "fire",
+    "level": 5,
+    "atk": 2100,
+    "def": 1500,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroyedByBattle"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "battled"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này bị phá hủy trong chiến đấu: phá hủy quái đó."
+      ],
+      "en": [
+        "If this card is destroyed by battle: Destroy that monster."
+      ]
+    }
+  },
+  {
+    "id": "kalpas",
+    "type": "monster",
+    "name": {
+      "vi": "Kalpas",
+      "en": "Kalpas"
+    },
+    "game": "hi3",
+    "attribute": "fire",
+    "level": 6,
+    "atk": 2400,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "attacks"
+        },
+        "cost": {
+          "payLp": 500
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "this"
+            },
+            "atk": 600,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này tuyên bố tấn công: trả 500 LP để lá này +600 ATK đến hết lượt."
+      ],
+      "en": [
+        "When this card declares an attack: Pay 500 LP; this card gains 600 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "sirin",
+    "type": "monster",
+    "name": {
+      "vi": "Sirin",
+      "en": "Sirin"
+    },
+    "game": "hi3",
+    "attribute": "dark",
+    "level": 5,
+    "atk": 2000,
+    "def": 1500,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "banish",
+            "target": {
+              "kind": "spellTrap",
+              "side": "anyone",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: trục xuất 1 lá Spell/Trap trên sân."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Banish 1 Spell/Trap on the field."
+      ]
+    }
+  },
+  {
+    "id": "kiana",
+    "type": "monster",
+    "name": {
+      "vi": "Kiana",
+      "en": "Kiana"
+    },
+    "game": "hi3",
+    "attribute": "light",
+    "level": 4,
+    "atk": 1700,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroyedByBattle"
+        },
+        "actions": [
+          {
+            "do": "draw",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này bị phá hủy trong chiến đấu: rút 1 lá."
+      ],
+      "en": [
+        "If this card is destroyed by battle: Draw 1 card."
+      ]
+    }
+  },
+  {
+    "id": "raiden-mei",
+    "type": "monster",
+    "name": {
+      "vi": "Raiden Mei",
+      "en": "Raiden Mei"
+    },
+    "game": "hi3",
+    "attribute": "light",
+    "level": 4,
+    "atk": 1600,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "attacks"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "this"
+            },
+            "atk": 400,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này tuyên bố tấn công: lá này +400 ATK đến hết lượt."
+      ],
+      "en": [
+        "When this card declares an attack: This card gains 400 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "fu-hua",
+    "type": "monster",
+    "name": {
+      "vi": "Fu Hua",
+      "en": "Fu Hua"
+    },
+    "game": "hi3",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1500,
+    "def": 1600,
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "battleIndestructibleOnce"
+      }
+    ],
+    "text": {
+      "vi": [
+        "Lá này không bị phá hủy trong chiến đấu lần đầu mỗi lượt."
+      ],
+      "en": [
+        "This card cannot be destroyed by battle the first time each turn."
+      ]
+    }
+  },
+  {
+    "id": "seele",
+    "type": "monster",
+    "name": {
+      "vi": "Seele",
+      "en": "Seele"
+    },
+    "game": "hi3",
+    "attribute": "dark",
+    "level": 3,
+    "atk": 1000,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroyed"
+        },
+        "actions": [
+          {
+            "do": "specialSummon",
+            "from": "hand",
+            "filter": {
+              "maxLevel": 4
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này bị phá hủy: Triệu hồi Đặc biệt 1 quái Lv 4 trở xuống từ tay của bạn."
+      ],
+      "en": [
+        "If this card is destroyed: Special Summon 1 Level 4 or lower monster from your hand."
+      ]
+    }
+  },
+  {
+    "id": "theresa",
+    "type": "monster",
+    "name": {
+      "vi": "Theresa",
+      "en": "Theresa"
+    },
+    "game": "hi3",
+    "attribute": "water",
+    "level": 4,
+    "atk": 1200,
+    "def": 1500,
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "you",
+          "count": "all",
+          "filter": {
+            "game": "hi3",
+            "other": true
+          }
+        },
+        "atk": 200
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này ngửa trên sân: mọi quái Honkai 3rd khác của bạn +200 ATK."
+      ],
+      "en": [
+        "While this card is face-up on the field: All other Honkai 3rd monsters you control gain 200 ATK."
+      ]
+    }
+  },
+  {
+    "id": "rita",
+    "type": "monster",
+    "name": {
+      "vi": "Rita",
+      "en": "Rita"
+    },
+    "game": "hi3",
+    "attribute": "water",
+    "level": 4,
+    "atk": 1500,
+    "def": 1300,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "position",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1,
+              "filter": {
+                "position": "atk"
+              }
+            },
+            "to": "def"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: đổi 1 quái tư thế tấn công của 1 đối thủ sang tư thế phòng thủ."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Change 1 Attack Position monster an opponent controls to Defense Position."
+      ]
+    }
+  },
+  {
+    "id": "mobius",
+    "type": "monster",
+    "name": {
+      "vi": "Mobius",
+      "en": "Mobius"
+    },
+    "game": "hi3",
+    "attribute": "dark",
+    "level": 4,
+    "atk": 1300,
+    "def": 1200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "flip"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            },
+            "atk": -1000,
+            "until": "field"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "FLIP: 1 quái của 1 đối thủ −1000 ATK."
+      ],
+      "en": [
+        "FLIP: 1 monster an opponent controls loses 1000 ATK."
+      ]
+    }
+  },
+  {
+    "id": "eden",
+    "type": "monster",
+    "name": {
+      "vi": "Eden",
+      "en": "Eden"
+    },
+    "game": "hi3",
+    "attribute": "light",
+    "level": 3,
+    "atk": 1000,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "ignition"
+        },
+        "oncePerTurn": true,
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": "all"
+            },
+            "atk": 300,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi lượt 1 lần, trong Main Phase của bạn: mọi quái của bạn +300 ATK đến hết lượt."
+      ],
+      "en": [
+        "Once per turn, during your Main Phase: All monsters you control gain 300 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "griseo",
+    "type": "monster",
+    "name": {
+      "vi": "Griseo",
+      "en": "Griseo"
+    },
+    "game": "hi3",
+    "attribute": "earth",
+    "level": 3,
+    "atk": 600,
+    "def": 1500,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "flip"
+        },
+        "actions": [
+          {
+            "do": "specialSummon",
+            "from": "gy",
+            "filter": {
+              "maxLevel": 4
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "FLIP: Triệu hồi Đặc biệt 1 quái Lv 4 trở xuống từ mộ của bạn."
+      ],
+      "en": [
+        "FLIP: Special Summon 1 Level 4 or lower monster from your GY."
+      ]
+    }
+  },
+  {
+    "id": "pardofelis",
+    "type": "monster",
+    "name": {
+      "vi": "Pardofelis",
+      "en": "Pardofelis"
+    },
+    "game": "hi3",
+    "attribute": "earth",
+    "level": 3,
+    "atk": 1000,
+    "def": 800,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "battleDamage"
+        },
+        "actions": [
+          {
+            "do": "draw",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này gây sát thương chiến đấu cho 1 đối thủ: rút 1 lá."
+      ],
+      "en": [
+        "When this card inflicts battle damage to an opponent: Draw 1 card."
+      ]
+    }
+  },
+  {
+    "id": "sakura",
+    "type": "monster",
+    "name": {
+      "vi": "Sakura",
+      "en": "Sakura"
+    },
+    "game": "hi3",
+    "attribute": "water",
+    "level": 4,
+    "atk": 1800,
+    "def": 800,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 300,
+            "player": "battledController"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này phá hủy quái trong chiến đấu: gây 300 sát thương cho chủ quái đó."
+      ],
+      "en": [
+        "When this card destroys a monster by battle: Inflict 300 damage to that monster's controller."
+      ]
+    }
+  },
+  {
+    "id": "von-lycaon",
+    "type": "monster",
+    "name": {
+      "vi": "Von Lycaon",
+      "en": "Von Lycaon"
+    },
+    "game": "zzz",
+    "attribute": "water",
+    "level": 7,
+    "atk": 2700,
+    "def": 2200,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "position",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all"
+            },
+            "to": "def"
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "piercing"
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: đổi mọi quái của người đối diện sang tư thế phòng thủ.",
+        "Lá này gây sát thương xuyên thủ."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Change all monsters the opposite player controls to Defense Position.",
+        "This card inflicts piercing battle damage."
+      ]
+    }
+  },
+  {
+    "id": "miyabi",
+    "type": "monster",
+    "name": {
+      "vi": "Miyabi",
+      "en": "Miyabi"
+    },
+    "game": "zzz",
+    "attribute": "water",
+    "level": 8,
+    "atk": 3000,
+    "def": 2300,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 2
+            }
+          }
+        ]
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "draw",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: phá hủy tối đa 2 quái của 1 đối thủ.",
+        "Khi lá này phá hủy quái trong chiến đấu: rút 1 lá."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Destroy up to 2 monsters an opponent controls.",
+        "When this card destroys a monster by battle: Draw 1 card."
+      ]
+    }
+  },
+  {
+    "id": "ellen",
+    "type": "monster",
+    "name": {
+      "vi": "Ellen",
+      "en": "Ellen"
+    },
+    "game": "zzz",
+    "attribute": "water",
+    "level": 5,
+    "atk": 2100,
+    "def": 1300,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "draw",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này phá hủy quái trong chiến đấu: rút 1 lá."
+      ],
+      "en": [
+        "When this card destroys a monster by battle: Draw 1 card."
+      ]
+    }
+  },
+  {
+    "id": "zhu-yuan",
+    "type": "monster",
+    "name": {
+      "vi": "Zhu Yuan",
+      "en": "Zhu Yuan"
+    },
+    "game": "zzz",
+    "attribute": "dark",
+    "level": 6,
+    "atk": 2400,
+    "def": 1500,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "attacks"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 400,
+            "player": "oneOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này tuyên bố tấn công: gây 400 sát thương cho 1 đối thủ."
+      ],
+      "en": [
+        "When this card declares an attack: Inflict 400 damage to 1 opponent."
+      ]
+    }
+  },
+  {
+    "id": "jane-doe",
+    "type": "monster",
+    "name": {
+      "vi": "Jane Doe",
+      "en": "Jane Doe"
+    },
+    "game": "zzz",
+    "attribute": "earth",
+    "level": 6,
+    "atk": 2300,
+    "def": 1400,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "battleDamage"
+        },
+        "actions": [
+          {
+            "do": "discardRandom",
+            "player": "damaged"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này gây sát thương chiến đấu cho 1 đối thủ: đối thủ đó bỏ 1 lá ngẫu nhiên trên tay."
+      ],
+      "en": [
+        "When this card inflicts battle damage to an opponent: That opponent discards 1 random card."
+      ]
+    }
+  },
+  {
+    "id": "caesar",
+    "type": "monster",
+    "name": {
+      "vi": "Caesar",
+      "en": "Caesar"
+    },
+    "game": "zzz",
+    "attribute": "earth",
+    "level": 5,
+    "atk": 1900,
+    "def": 2300,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "specialSummon",
+            "from": "gy",
+            "filter": {
+              "game": "zzz",
+              "maxLevel": 4
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: Triệu hồi Đặc biệt 1 quái ZZZ Lv 4 trở xuống từ mộ của bạn."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Special Summon 1 Level 4 or lower ZZZ monster from your GY."
+      ]
+    }
+  },
+  {
+    "id": "anby",
+    "type": "monster",
+    "name": {
+      "vi": "Anby",
+      "en": "Anby"
+    },
+    "game": "zzz",
+    "attribute": "light",
+    "level": 4,
+    "atk": 1800,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "position",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1,
+              "filter": {
+                "position": "def"
+              }
+            },
+            "to": "atk"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: đổi 1 quái tư thế phòng thủ của 1 đối thủ sang tư thế tấn công."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Change 1 Defense Position monster an opponent controls to Attack Position."
+      ]
+    }
+  },
+  {
+    "id": "nicole",
+    "type": "monster",
+    "name": {
+      "vi": "Nicole",
+      "en": "Nicole"
+    },
+    "game": "zzz",
+    "attribute": "dark",
+    "level": 3,
+    "atk": 1100,
+    "def": 900,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "cost": {
+          "payLp": 500
+        },
+        "actions": [
+          {
+            "do": "search",
+            "what": {
+              "type": "spell"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: trả 500 LP để tìm 1 lá Spell từ deck lên tay."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Pay 500 LP; add 1 Spell from your Deck to your hand."
+      ]
+    }
+  },
+  {
+    "id": "billy",
+    "type": "monster",
+    "name": {
+      "vi": "Billy",
+      "en": "Billy"
+    },
+    "game": "zzz",
+    "attribute": "earth",
+    "level": 4,
+    "atk": 1600,
+    "def": 800,
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "doubleAttack"
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "cannotAttackDirect"
+      }
+    ],
+    "text": {
+      "vi": [
+        "Lá này được tấn công 2 lần mỗi Battle Phase.",
+        "Lá này không thể tấn công trực tiếp."
+      ],
+      "en": [
+        "This card can make 2 attacks each Battle Phase.",
+        "This card cannot attack directly."
+      ]
+    }
+  },
+  {
+    "id": "koleda",
+    "type": "monster",
+    "name": {
+      "vi": "Koleda",
+      "en": "Koleda"
+    },
+    "game": "zzz",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1400,
+    "def": 1600,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "spellTrap",
+              "side": "oneOpp",
+              "count": 1,
+              "faceDown": true
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: phá hủy 1 lá Spell/Trap úp của 1 đối thủ."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Destroy 1 Set Spell/Trap an opponent controls."
+      ]
+    }
+  },
+  {
+    "id": "corin",
+    "type": "monster",
+    "name": {
+      "vi": "Corin",
+      "en": "Corin"
+    },
+    "game": "zzz",
+    "attribute": "earth",
+    "level": 4,
+    "atk": 1800,
+    "def": 600,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "spellTrap",
+              "side": "oneOpp",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này phá hủy quái trong chiến đấu: phá hủy 1 lá Spell/Trap của 1 đối thủ."
+      ],
+      "en": [
+        "When this card destroys a monster by battle: Destroy 1 Spell/Trap an opponent controls."
+      ]
+    }
+  },
+  {
+    "id": "anton",
+    "type": "monster",
+    "name": {
+      "vi": "Anton",
+      "en": "Anton"
+    },
+    "game": "zzz",
+    "attribute": "light",
+    "level": 4,
+    "atk": 1700,
+    "def": 1100,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "ignition"
+        },
+        "oncePerTurn": true,
+        "cost": {
+          "payLp": 300
+        },
+        "actions": [
+          {
+            "do": "grant",
+            "target": {
+              "kind": "this"
+            },
+            "ability": "doubleAttack"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi lượt 1 lần, trong Main Phase của bạn: trả 300 LP để lá này được tấn công 2 lần mỗi Battle Phase đến hết lượt."
+      ],
+      "en": [
+        "Once per turn, during your Main Phase: Pay 300 LP; this card can make 2 attacks each Battle Phase until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "ben",
+    "type": "monster",
+    "name": {
+      "vi": "Ben",
+      "en": "Ben"
+    },
+    "game": "zzz",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1100,
+    "def": 1900,
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "battleIndestructible"
+      }
+    ],
+    "text": {
+      "vi": [
+        "Lá này không bị phá hủy trong chiến đấu."
+      ],
+      "en": [
+        "This card cannot be destroyed by battle."
+      ]
+    }
+  },
+  {
+    "id": "soldier-11",
+    "type": "monster",
+    "name": {
+      "vi": "Soldier 11",
+      "en": "Soldier 11"
+    },
+    "game": "zzz",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1900,
+    "def": 1000,
+    "effects": [],
+    "text": {
+      "vi": [
+        "(Không hiệu ứng)"
+      ],
+      "en": [
+        "(No effect)"
+      ]
+    }
+  },
+  {
+    "id": "nekomata",
+    "type": "monster",
+    "name": {
+      "vi": "Nekomata",
+      "en": "Nekomata"
+    },
+    "game": "zzz",
+    "attribute": "earth",
+    "level": 4,
+    "atk": 1200,
+    "def": 900,
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "directAttack"
+      }
+    ],
+    "text": {
+      "vi": [
+        "Lá này được tấn công trực tiếp."
+      ],
+      "en": [
+        "This card can attack directly."
+      ]
+    }
+  },
+  {
+    "id": "lucy",
+    "type": "monster",
+    "name": {
+      "vi": "Lucy",
+      "en": "Lucy"
+    },
+    "game": "zzz",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1300,
+    "def": 1100,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "normalSummon"
+        },
+        "actions": [
+          {
+            "do": "token",
+            "name": "Guard Boar Token",
+            "attribute": "fire",
+            "level": 2,
+            "atk": 800,
+            "def": 800,
+            "count": 1,
+            "position": "def"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi lá này được Triệu hồi Thường: Triệu hồi Đặc biệt 1 \"Guard Boar Token\" (LỬA, Lv 2, 800 / 800) tư thế phòng thủ."
+      ],
+      "en": [
+        "When this card is Normal Summoned: Special Summon 1 \"Guard Boar Token\" (FIRE/Level 2/ATK 800/DEF 800) in Defense Position."
+      ]
+    }
+  },
+  {
+    "id": "burnice",
+    "type": "monster",
+    "name": {
+      "vi": "Burnice",
+      "en": "Burnice"
+    },
+    "game": "zzz",
+    "attribute": "fire",
+    "level": 4,
+    "atk": 1500,
+    "def": 1000,
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "standby"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 200,
+            "player": "allOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi Standby Phase của bạn: gây 200 sát thương cho mọi đối thủ."
+      ],
+      "en": [
+        "During each of your Standby Phases: Inflict 200 damage to each opponent."
+      ]
+    }
+  },
+  {
+    "id": "barbatos",
+    "type": "fusion",
+    "name": {
+      "vi": "Barbatos",
+      "en": "Barbatos"
+    },
+    "game": "genshin",
+    "attribute": "wind",
+    "level": 8,
+    "atk": 2800,
+    "def": 2200,
+    "base": "Venti",
+    "materials": [
+      {
+        "name": "Venti"
+      },
+      {
+        "filter": {
+          "attribute": "wind"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "specialSummon"
+        },
+        "actions": [
+          {
+            "do": "bounce",
+            "target": {
+              "kind": "spellTrap",
+              "side": "opposite",
+              "count": "all"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "directAttack"
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Venti\" + 1 quái GIÓ",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này được Triệu hồi Đặc biệt: đưa mọi lá Spell/Trap của người đối diện về tay chủ nó.",
+        "Lá này được tấn công trực tiếp."
+      ],
+      "en": [
+        "\"Venti\" + 1 WIND monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card is Special Summoned: Return all Spells/Traps the opposite player controls to the hand.",
+        "This card can attack directly."
+      ]
+    }
+  },
+  {
+    "id": "morax",
+    "type": "fusion",
+    "name": {
+      "vi": "Morax",
+      "en": "Morax"
+    },
+    "game": "genshin",
+    "attribute": "earth",
+    "level": 10,
+    "atk": 3300,
+    "def": 3000,
+    "base": "Zhongli",
+    "materials": [
+      {
+        "name": "Zhongli"
+      },
+      {
+        "filter": {
+          "attribute": "earth"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "specialSummon"
+        },
+        "actions": [
+          {
+            "do": "position",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all"
+            },
+            "to": "def"
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "stImmune"
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Zhongli\" + 1 quái ĐẤT",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này được Triệu hồi Đặc biệt: đổi mọi quái của người đối diện sang tư thế phòng thủ.",
+        "Lá này không bị phá hủy bởi Spell/Trap."
+      ],
+      "en": [
+        "\"Zhongli\" + 1 EARTH monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card is Special Summoned: Change all monsters the opposite player controls to Defense Position.",
+        "This card cannot be destroyed by Spell/Trap effects."
+      ]
+    }
+  },
+  {
+    "id": "raiden-ei",
+    "type": "fusion",
+    "name": {
+      "vi": "Raiden Ei",
+      "en": "Raiden Ei"
+    },
+    "game": "genshin",
+    "attribute": "light",
+    "level": 9,
+    "atk": 3200,
+    "def": 2600,
+    "base": "Raiden Shogun",
+    "materials": [
+      {
+        "name": "Raiden Shogun"
+      },
+      {
+        "filter": {
+          "attribute": "light"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "piercing"
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "doubleAttack"
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Raiden Shogun\" + 1 quái ÁNH SÁNG",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Lá này gây sát thương xuyên thủ.",
+        "Lá này được tấn công 2 lần mỗi Battle Phase."
+      ],
+      "en": [
+        "\"Raiden Shogun\" + 1 LIGHT monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "This card inflicts piercing battle damage.",
+        "This card can make 2 attacks each Battle Phase."
+      ]
+    }
+  },
+  {
+    "id": "darknight-hero-diluc",
+    "type": "fusion",
+    "name": {
+      "vi": "Darknight Hero Diluc",
+      "en": "Darknight Hero Diluc"
+    },
+    "game": "genshin",
+    "attribute": "fire",
+    "level": 6,
+    "atk": 2500,
+    "def": 1800,
+    "base": "Diluc",
+    "materials": [
+      {
+        "name": "Diluc"
+      },
+      {
+        "filter": {
+          "attribute": "fire"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "piercing"
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "battledController"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Diluc\" + 1 quái LỬA",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Lá này gây sát thương xuyên thủ.",
+        "Khi lá này phá hủy quái trong chiến đấu: gây 500 sát thương cho chủ quái đó."
+      ],
+      "en": [
+        "\"Diluc\" + 1 FIRE monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "This card inflicts piercing battle damage.",
+        "When this card destroys a monster by battle: Inflict 500 damage to that monster's controller."
+      ]
+    }
+  },
+  {
+    "id": "tartaglia-foul-legacy",
+    "type": "fusion",
+    "name": {
+      "vi": "Tartaglia (Foul Legacy)",
+      "en": "Tartaglia (Foul Legacy)"
+    },
+    "game": "genshin",
+    "attribute": "water",
+    "level": 7,
+    "atk": 2700,
+    "def": 2000,
+    "base": "Childe",
+    "materials": [
+      {
+        "name": "Childe"
+      },
+      {
+        "filter": {
+          "attribute": "water"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "doubleAttack"
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Childe\" + 1 quái NƯỚC",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Lá này được tấn công 2 lần mỗi Battle Phase."
+      ],
+      "en": [
+        "\"Childe\" + 1 WATER monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "This card can make 2 attacks each Battle Phase."
+      ]
+    }
+  },
+  {
+    "id": "focalors",
+    "type": "fusion",
+    "name": {
+      "vi": "Focalors",
+      "en": "Focalors"
+    },
+    "game": "genshin",
+    "attribute": "water",
+    "level": 8,
+    "atk": 2600,
+    "def": 2800,
+    "base": "Furina",
+    "materials": [
+      {
+        "name": "Furina"
+      },
+      {
+        "filter": {
+          "attribute": "water"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "specialSummon"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 1000
+          }
+        ]
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "standby"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 300,
+            "player": "allOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Furina\" + 1 quái NƯỚC",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này được Triệu hồi Đặc biệt: hồi 1000 LP.",
+        "Mỗi Standby Phase của bạn: gây 300 sát thương cho mọi đối thủ."
+      ],
+      "en": [
+        "\"Furina\" + 1 WATER monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card is Special Summoned: Gain 1000 LP.",
+        "During each of your Standby Phases: Inflict 300 damage to each opponent."
+      ]
+    }
+  },
+  {
+    "id": "imbibitor-lunae",
+    "type": "fusion",
+    "name": {
+      "vi": "Imbibitor Lunae",
+      "en": "Imbibitor Lunae"
+    },
+    "game": "hsr",
+    "attribute": "water",
+    "level": 7,
+    "atk": 2800,
+    "def": 2200,
+    "base": "Dan Heng",
+    "materials": [
+      {
+        "name": "Dan Heng"
+      },
+      {
+        "filter": {
+          "attribute": "water"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "doubleAttack"
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Dan Heng\" + 1 quái NƯỚC",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Lá này được tấn công 2 lần mỗi Battle Phase."
+      ],
+      "en": [
+        "\"Dan Heng\" + 1 WATER monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "This card can make 2 attacks each Battle Phase."
+      ]
+    }
+  },
+  {
+    "id": "march-7th-the-hunt",
+    "type": "fusion",
+    "name": {
+      "vi": "March 7th (The Hunt)",
+      "en": "March 7th (The Hunt)"
+    },
+    "game": "hsr",
+    "attribute": "light",
+    "level": 6,
+    "atk": 2400,
+    "def": 1600,
+    "base": "March 7th",
+    "materials": [
+      {
+        "name": "March 7th"
+      },
+      {
+        "filter": {
+          "attribute": "light"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "specialSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "spellTrap",
+              "side": "anyone",
+              "count": 1
+            }
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "battleIndestructibleOnce"
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"March 7th\" + 1 quái ÁNH SÁNG",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này được Triệu hồi Đặc biệt: phá hủy 1 lá Spell/Trap trên sân.",
+        "Lá này không bị phá hủy trong chiến đấu lần đầu mỗi lượt."
+      ],
+      "en": [
+        "\"March 7th\" + 1 LIGHT monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card is Special Summoned: Destroy 1 Spell/Trap on the field.",
+        "This card cannot be destroyed by battle the first time each turn."
+      ]
+    }
+  },
+  {
+    "id": "sam",
+    "type": "fusion",
+    "name": {
+      "vi": "SAM",
+      "en": "SAM"
+    },
+    "game": "hsr",
+    "attribute": "fire",
+    "level": 8,
+    "atk": 3000,
+    "def": 2500,
+    "base": "Firefly",
+    "materials": [
+      {
+        "name": "Firefly"
+      },
+      {
+        "filter": {
+          "attribute": "fire"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "battleIndestructible"
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 800,
+            "player": "battledController"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Firefly\" + 1 quái LỬA",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Lá này không bị phá hủy trong chiến đấu.",
+        "Khi lá này phá hủy quái trong chiến đấu: gây 800 sát thương cho chủ quái đó."
+      ],
+      "en": [
+        "\"Firefly\" + 1 FIRE monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "This card cannot be destroyed by battle.",
+        "When this card destroys a monster by battle: Inflict 800 damage to that monster's controller."
+      ]
+    }
+  },
+  {
+    "id": "trailblazer-preservation",
+    "type": "fusion",
+    "name": {
+      "vi": "Trailblazer (Preservation)",
+      "en": "Trailblazer (Preservation)"
+    },
+    "game": "hsr",
+    "attribute": "fire",
+    "level": 6,
+    "atk": 1800,
+    "def": 2800,
+    "base": "Trailblazer",
+    "materials": [
+      {
+        "name": "Trailblazer"
+      },
+      {
+        "filter": {
+          "attribute": "fire"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "battleIndestructible"
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "you",
+          "count": "all",
+          "filter": {
+            "other": true
+          }
+        },
+        "def": 500
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Trailblazer\" + 1 quái LỬA",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Lá này không bị phá hủy trong chiến đấu.",
+        "Khi lá này ngửa trên sân: mọi quái khác của bạn +500 DEF."
+      ],
+      "en": [
+        "\"Trailblazer\" + 1 FIRE monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "This card cannot be destroyed by battle.",
+        "While this card is face-up on the field: All other monsters you control gain 500 DEF."
+      ]
+    }
+  },
+  {
+    "id": "silver-wolf-lv-999",
+    "type": "fusion",
+    "name": {
+      "vi": "Silver Wolf LV.999",
+      "en": "Silver Wolf LV.999"
+    },
+    "game": "hsr",
+    "attribute": "dark",
+    "level": 7,
+    "atk": 2600,
+    "def": 2000,
+    "base": "Silver Wolf",
+    "materials": [
+      {
+        "name": "Silver Wolf"
+      },
+      {
+        "filter": {
+          "attribute": "dark"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "specialSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "spellTrap",
+              "side": "opposite",
+              "count": "all"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Silver Wolf\" + 1 quái BÓNG TỐI",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này được Triệu hồi Đặc biệt: phá hủy mọi lá Spell/Trap của người đối diện."
+      ],
+      "en": [
+        "\"Silver Wolf\" + 1 DARK monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card is Special Summoned: Destroy all Spells/Traps the opposite player controls."
+      ]
+    }
+  },
+  {
+    "id": "herrscher-of-finality",
+    "type": "fusion",
+    "name": {
+      "vi": "Herrscher of Finality",
+      "en": "Herrscher of Finality"
+    },
+    "game": "hi3",
+    "attribute": "light",
+    "level": 8,
+    "atk": 3000,
+    "def": 2500,
+    "base": "Kiana",
+    "materials": [
+      {
+        "name": "Kiana"
+      },
+      {
+        "filter": {
+          "attribute": "light"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "specialSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            }
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "piercing"
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Kiana\" + 1 quái ÁNH SÁNG",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này được Triệu hồi Đặc biệt: phá hủy 1 quái của 1 đối thủ.",
+        "Lá này gây sát thương xuyên thủ."
+      ],
+      "en": [
+        "\"Kiana\" + 1 LIGHT monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card is Special Summoned: Destroy 1 monster an opponent controls.",
+        "This card inflicts piercing battle damage."
+      ]
+    }
+  },
+  {
+    "id": "herrscher-of-flamescion",
+    "type": "fusion",
+    "name": {
+      "vi": "Herrscher of Flamescion",
+      "en": "Herrscher of Flamescion"
+    },
+    "game": "hi3",
+    "attribute": "fire",
+    "level": 8,
+    "atk": 2900,
+    "def": 2300,
+    "base": "Kiana",
+    "materials": [
+      {
+        "name": "Kiana"
+      },
+      {
+        "filter": {
+          "attribute": "fire"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "specialSummon"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 800,
+            "player": "oneOpp"
+          }
+        ]
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "battledController"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Kiana\" + 1 quái LỬA",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này được Triệu hồi Đặc biệt: gây 800 sát thương cho 1 đối thủ.",
+        "Khi lá này phá hủy quái trong chiến đấu: gây 500 sát thương cho chủ quái đó."
+      ],
+      "en": [
+        "\"Kiana\" + 1 FIRE monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card is Special Summoned: Inflict 800 damage to 1 opponent.",
+        "When this card destroys a monster by battle: Inflict 500 damage to that monster's controller."
+      ]
+    }
+  },
+  {
+    "id": "herrscher-of-thunder",
+    "type": "fusion",
+    "name": {
+      "vi": "Herrscher of Thunder",
+      "en": "Herrscher of Thunder"
+    },
+    "game": "hi3",
+    "attribute": "light",
+    "level": 8,
+    "atk": 2900,
+    "def": 2400,
+    "base": "Raiden Mei",
+    "materials": [
+      {
+        "name": "Raiden Mei"
+      },
+      {
+        "filter": {
+          "attribute": "light"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "attacks"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "oneOpp"
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "piercing"
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Raiden Mei\" + 1 quái ÁNH SÁNG",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này tuyên bố tấn công: gây 500 sát thương cho 1 đối thủ.",
+        "Lá này gây sát thương xuyên thủ."
+      ],
+      "en": [
+        "\"Raiden Mei\" + 1 LIGHT monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card declares an attack: Inflict 500 damage to 1 opponent.",
+        "This card inflicts piercing battle damage."
+      ]
+    }
+  },
+  {
+    "id": "herrscher-of-sentience",
+    "type": "fusion",
+    "name": {
+      "vi": "Herrscher of Sentience",
+      "en": "Herrscher of Sentience"
+    },
+    "game": "hi3",
+    "attribute": "fire",
+    "level": 7,
+    "atk": 2600,
+    "def": 2600,
+    "base": "Fu Hua",
+    "materials": [
+      {
+        "name": "Fu Hua"
+      },
+      {
+        "filter": {
+          "attribute": "fire"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "battleIndestructible"
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "attacked"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "attackerController"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Fu Hua\" + 1 quái LỬA",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Lá này không bị phá hủy trong chiến đấu.",
+        "Khi lá này bị tấn công: gây 500 sát thương cho người tấn công."
+      ],
+      "en": [
+        "\"Fu Hua\" + 1 FIRE monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "This card cannot be destroyed by battle.",
+        "When this card is attacked: Inflict 500 damage to the attacking player."
+      ]
+    }
+  },
+  {
+    "id": "seele-stygian-nymph",
+    "type": "fusion",
+    "name": {
+      "vi": "Seele (Stygian Nymph)",
+      "en": "Seele (Stygian Nymph)"
+    },
+    "game": "hi3",
+    "attribute": "dark",
+    "level": 7,
+    "atk": 2700,
+    "def": 1800,
+    "base": "Seele",
+    "materials": [
+      {
+        "name": "Seele"
+      },
+      {
+        "filter": {
+          "attribute": "dark"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "specialSummon"
+        },
+        "actions": [
+          {
+            "do": "specialSummon",
+            "from": "gy",
+            "filter": {
+              "name": "Seele"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "you",
+          "count": "all",
+          "filter": {
+            "attribute": "dark",
+            "other": true
+          }
+        },
+        "atk": 300
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Seele\" + 1 quái BÓNG TỐI",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này được Triệu hồi Đặc biệt: Triệu hồi Đặc biệt 1 \"Seele\" từ mộ của bạn.",
+        "Khi lá này ngửa trên sân: mọi quái BÓNG TỐI khác của bạn +300 ATK."
+      ],
+      "en": [
+        "\"Seele\" + 1 DARK monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card is Special Summoned: Special Summon 1 \"Seele\" from your GY.",
+        "While this card is face-up on the field: All other DARK monsters you control gain 300 ATK."
+      ]
+    }
+  },
+  {
+    "id": "herrscher-of-human-ego",
+    "type": "fusion",
+    "name": {
+      "vi": "Herrscher of Human: Ego",
+      "en": "Herrscher of Human: Ego"
+    },
+    "game": "hi3",
+    "attribute": "water",
+    "level": 8,
+    "atk": 2900,
+    "def": 2600,
+    "base": "Elysia",
+    "materials": [
+      {
+        "name": "Elysia"
+      },
+      {
+        "filter": {
+          "attribute": "water"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "specialSummon"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 1500
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "you",
+          "count": "all",
+          "filter": {
+            "other": true
+          }
+        },
+        "atk": 500
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Elysia\" + 1 quái NƯỚC",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này được Triệu hồi Đặc biệt: hồi 1500 LP.",
+        "Khi lá này ngửa trên sân: mọi quái khác của bạn +500 ATK."
+      ],
+      "en": [
+        "\"Elysia\" + 1 WATER monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card is Special Summoned: Gain 1500 LP.",
+        "While this card is face-up on the field: All other monsters you control gain 500 ATK."
+      ]
+    }
+  },
+  {
+    "id": "soldier-0-anby",
+    "type": "fusion",
+    "name": {
+      "vi": "Soldier 0 Anby",
+      "en": "Soldier 0 Anby"
+    },
+    "game": "zzz",
+    "attribute": "light",
+    "level": 7,
+    "atk": 2700,
+    "def": 1800,
+    "base": "Anby",
+    "materials": [
+      {
+        "name": "Anby"
+      },
+      {
+        "filter": {
+          "attribute": "light"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "specialSummon"
+        },
+        "actions": [
+          {
+            "do": "position",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all",
+              "filter": {
+                "position": "def"
+              }
+            },
+            "to": "atk"
+          }
+        ]
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "doubleAttack"
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Anby\" + 1 quái ÁNH SÁNG",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Khi lá này được Triệu hồi Đặc biệt: đổi mọi quái tư thế phòng thủ của người đối diện sang tư thế tấn công.",
+        "Lá này được tấn công 2 lần mỗi Battle Phase."
+      ],
+      "en": [
+        "\"Anby\" + 1 LIGHT monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "When this card is Special Summoned: Change all Defense Position monsters the opposite player controls to Attack Position.",
+        "This card can make 2 attacks each Battle Phase."
+      ]
+    }
+  },
+  {
+    "id": "starlight-knight-billy",
+    "type": "fusion",
+    "name": {
+      "vi": "Starlight Knight Billy",
+      "en": "Starlight Knight Billy"
+    },
+    "game": "zzz",
+    "attribute": "earth",
+    "level": 6,
+    "atk": 2400,
+    "def": 1500,
+    "base": "Billy",
+    "materials": [
+      {
+        "name": "Billy"
+      },
+      {
+        "filter": {
+          "attribute": "earth"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "doubleAttack"
+      },
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "stImmune"
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Billy\" + 1 quái ĐẤT",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Lá này được tấn công 2 lần mỗi Battle Phase.",
+        "Lá này không bị phá hủy bởi Spell/Trap."
+      ],
+      "en": [
+        "\"Billy\" + 1 EARTH monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "This card can make 2 attacks each Battle Phase.",
+        "This card cannot be destroyed by Spell/Trap effects."
+      ]
+    }
+  },
+  {
+    "id": "ellen-shark-form",
+    "type": "fusion",
+    "name": {
+      "vi": "Ellen (Shark Form)",
+      "en": "Ellen (Shark Form)"
+    },
+    "game": "zzz",
+    "attribute": "water",
+    "level": 7,
+    "atk": 2700,
+    "def": 1900,
+    "base": "Ellen",
+    "materials": [
+      {
+        "name": "Ellen"
+      },
+      {
+        "filter": {
+          "attribute": "water"
+        }
+      }
+    ],
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "this"
+        },
+        "ability": "piercing"
+      },
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "destroysByBattle"
+        },
+        "actions": [
+          {
+            "do": "draw",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "\"Ellen\" + 1 quái NƯỚC",
+        "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ.",
+        "Lá này gây sát thương xuyên thủ.",
+        "Khi lá này phá hủy quái trong chiến đấu: rút 1 lá."
+      ],
+      "en": [
+        "\"Ellen\" + 1 WATER monster",
+        "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
+        "This card inflicts piercing battle damage.",
+        "When this card destroys a monster by battle: Draw 1 card."
+      ]
+    }
+  },
+  {
+    "id": "mora-rain",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Mưa Mora",
+      "en": "Mora Rain"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "draw",
+            "n": 2
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Rút 2 lá."
+      ],
+      "en": [
+        "Draw 2 cards."
+      ]
+    }
+  },
+  {
+    "id": "gacha-box",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Hộp Gacha",
+      "en": "Gacha Box"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "draw",
+            "n": 3
+          },
+          {
+            "do": "discard",
+            "n": 2
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Rút 3 lá, rồi bỏ 2 lá trên tay."
+      ],
+      "en": [
+        "Draw 3 cards, then discard 2 cards."
+      ]
+    }
+  },
+  {
+    "id": "sixth-street-ramen",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Mì Ramen Phố Sáu",
+      "en": "Sixth Street Ramen"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 500
+          },
+          {
+            "do": "draw",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Hồi 500 LP, rồi rút 1 lá."
+      ],
+      "en": [
+        "Gain 500 LP, then draw 1 card."
+      ]
+    }
+  },
+  {
+    "id": "stellar-jade",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Stellar Jade",
+      "en": "Stellar Jade"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "search",
+            "what": {
+              "type": "monster",
+              "filter": {
+                "maxLevel": 4
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Tìm 1 quái Lv 4 trở xuống từ deck lên tay."
+      ],
+      "en": [
+        "Add 1 Level 4 or lower monster from your Deck to your hand."
+      ]
+    }
+  },
+  {
+    "id": "adventurers-guild-commission",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Ủy Thác Hội Mạo Hiểm",
+      "en": "Adventurers' Guild Commission"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "search",
+            "what": {
+              "type": "monster",
+              "filter": {
+                "game": "genshin",
+                "maxLevel": 4
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Tìm 1 quái Genshin Lv 4 trở xuống từ deck lên tay."
+      ],
+      "en": [
+        "Add 1 Level 4 or lower Genshin monster from your Deck to your hand."
+      ]
+    }
+  },
+  {
+    "id": "astral-express-ticket",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Vé Tàu Astral Express",
+      "en": "Astral Express Ticket"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "search",
+            "what": {
+              "type": "monster",
+              "filter": {
+                "game": "hsr",
+                "maxLevel": 4
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Tìm 1 quái Star Rail Lv 4 trở xuống từ deck lên tay."
+      ],
+      "en": [
+        "Add 1 Level 4 or lower Star Rail monster from your Deck to your hand."
+      ]
+    }
+  },
+  {
+    "id": "valkyrie-deployment-order",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Lệnh Điều Động Valkyrie",
+      "en": "Valkyrie Deployment Order"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "search",
+            "what": {
+              "type": "monster",
+              "filter": {
+                "game": "hi3",
+                "maxLevel": 4
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Tìm 1 quái Honkai 3rd Lv 4 trở xuống từ deck lên tay."
+      ],
+      "en": [
+        "Add 1 Level 4 or lower Honkai 3rd monster from your Deck to your hand."
+      ]
+    }
+  },
+  {
+    "id": "inter-knot-commission",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Ủy Thác Inter-Knot",
+      "en": "Inter-Knot Commission"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "search",
+            "what": {
+              "type": "monster",
+              "filter": {
+                "game": "zzz",
+                "maxLevel": 4
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Tìm 1 quái ZZZ Lv 4 trở xuống từ deck lên tay."
+      ],
+      "en": [
+        "Add 1 Level 4 or lower ZZZ monster from your Deck to your hand."
+      ]
+    }
+  },
+  {
+    "id": "sumeru-library",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Thư Viện Sumeru",
+      "en": "Sumeru Library"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "search",
+            "what": {
+              "type": "spell"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Tìm 1 lá Spell từ deck lên tay."
+      ],
+      "en": [
+        "Add 1 Spell from your Deck to your hand."
+      ]
+    }
+  },
+  {
+    "id": "eternal-memory",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Ký Ức Vĩnh Hằng",
+      "en": "Eternal Memory"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "recover",
+            "what": {
+              "type": "monster"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Lấy 1 quái từ mộ của bạn về tay."
+      ],
+      "en": [
+        "Add 1 monster from your GY to your hand."
+      ]
+    }
+  },
+  {
+    "id": "sweet-madame",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Sweet Madame",
+      "en": "Sweet Madame"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 1000
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Hồi 1000 LP."
+      ],
+      "en": [
+        "Gain 1000 LP."
+      ]
+    }
+  },
+  {
+    "id": "wanmin-hotpot",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Lẩu Vạn Dân Đường",
+      "en": "Wanmin Hotpot"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 2000
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Hồi 2000 LP."
+      ],
+      "en": [
+        "Gain 2000 LP."
+      ]
+    }
+  },
+  {
+    "id": "jumpy-dumpty",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Jumpy Dumpty",
+      "en": "Jumpy Dumpty"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 800,
+            "player": "oneOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Gây 800 sát thương cho 1 đối thủ."
+      ],
+      "en": [
+        "Inflict 800 damage to 1 opponent."
+      ]
+    }
+  },
+  {
+    "id": "festival-fireworks",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Pháo Hoa Đêm Hội",
+      "en": "Festival Fireworks"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "allOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Gây 500 sát thương cho mọi đối thủ."
+      ],
+      "en": [
+        "Inflict 500 damage to each opponent."
+      ]
+    }
+  },
+  {
+    "id": "pardofelis-drops-by",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Pardofelis Ghé Thăm",
+      "en": "Pardofelis Drops By"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "discardRandom",
+            "player": "oneOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "1 đối thủ bỏ 1 lá ngẫu nhiên trên tay."
+      ],
+      "en": [
+        "1 opponent discards 1 random card."
+      ]
+    }
+  },
+  {
+    "id": "hollow-collapse",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Sụp Đổ Hollow",
+      "en": "Hollow Collapse"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "everyone",
+              "count": "all"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Phá hủy mọi quái trên sân."
+      ],
+      "en": [
+        "Destroy all monsters on the field."
+      ]
+    }
+  },
+  {
+    "id": "thunder-judgment",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Phán Quyết Sấm Sét",
+      "en": "Thunder Judgment"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Phá hủy mọi quái của người đối diện."
+      ],
+      "en": [
+        "Destroy all monsters the opposite player controls."
+      ]
+    }
+  },
+  {
+    "id": "heaven-s-smite",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Thiên Phạt",
+      "en": "Heaven's Smite"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Phá hủy 1 quái của 1 đối thủ."
+      ],
+      "en": [
+        "Destroy 1 monster an opponent controls."
+      ]
+    }
+  },
+  {
+    "id": "imaginary-black-hole",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Hố Đen Hư Số",
+      "en": "Imaginary Black Hole"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "banish",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1,
+              "filter": {
+                "maxLevel": 4
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Trục xuất 1 quái Lv 4 trở xuống của 1 đối thủ."
+      ],
+      "en": [
+        "Banish 1 Level 4 or lower monster an opponent controls."
+      ]
+    }
+  },
+  {
+    "id": "dvalin-s-storm",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Bão Tố Dvalin",
+      "en": "Dvalin's Storm"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "spellTrap",
+              "side": "everyone",
+              "count": "all"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Phá hủy mọi lá Spell/Trap trên sân."
+      ],
+      "en": [
+        "Destroy all Spells/Traps on the field."
+      ]
+    }
+  },
+  {
+    "id": "fontaine-flood",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Đại Hồng Thủy Fontaine",
+      "en": "Fontaine Flood"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "spellTrap",
+              "side": "opposite",
+              "count": "all"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Phá hủy mọi lá Spell/Trap của người đối diện."
+      ],
+      "en": [
+        "Destroy all Spells/Traps the opposite player controls."
+      ]
+    }
+  },
+  {
+    "id": "backwind",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Gió Ngược Dòng",
+      "en": "Backwind"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "bounce",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Đưa 1 quái của 1 đối thủ về tay chủ nó."
+      ],
+      "en": [
+        "Return 1 monster an opponent controls to the hand."
+      ]
+    }
+  },
+  {
+    "id": "galaxy-shift",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Thiên Hà Xoay Chuyển",
+      "en": "Galaxy Shift"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "position",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all"
+            },
+            "to": "switch"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Đổi tư thế mọi quái của người đối diện."
+      ],
+      "en": [
+        "Change the battle position of all monsters the opposite player controls."
+      ]
+    }
+  },
+  {
+    "id": "revival-bloom",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Hoa Hồi Sinh",
+      "en": "Revival Bloom"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "specialSummon",
+            "from": "gy"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Triệu hồi Đặc biệt 1 quái từ mộ của bạn."
+      ],
+      "en": [
+        "Special Summon 1 monster from your GY."
+      ]
+    }
+  },
+  {
+    "id": "fusion",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Dung Hợp",
+      "en": "Fusion"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "fusion",
+            "from": [
+              "hand",
+              "field"
+            ]
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Triệu hồi Dung Hợp 1 quái Fusion, dùng nguyên liệu từ tay hoặc sân của bạn."
+      ],
+      "en": [
+        "Fusion Summon 1 Fusion Monster, using materials from your hand or field."
+      ]
+    }
+  },
+  {
+    "id": "gnosis",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Gnosis",
+      "en": "Gnosis"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "fusion",
+            "from": [
+              "hand",
+              "field",
+              "deck"
+            ],
+            "game": "genshin"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Triệu hồi Dung Hợp 1 quái Fusion Genshin, dùng nguyên liệu từ tay, sân hoặc deck của bạn."
+      ],
+      "en": [
+        "Fusion Summon 1 Genshin Fusion Monster, using materials from your hand, field or Deck."
+      ]
+    }
+  },
+  {
+    "id": "stellaron",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Stellaron",
+      "en": "Stellaron"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "fusion",
+            "from": [
+              "hand",
+              "field",
+              "deck"
+            ],
+            "game": "hsr"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Triệu hồi Dung Hợp 1 quái Fusion Star Rail, dùng nguyên liệu từ tay, sân hoặc deck của bạn."
+      ],
+      "en": [
+        "Fusion Summon 1 Star Rail Fusion Monster, using materials from your hand, field or Deck."
+      ]
+    }
+  },
+  {
+    "id": "herrscher-core",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Lõi Herrscher",
+      "en": "Herrscher Core"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "fusion",
+            "from": [
+              "hand",
+              "field",
+              "deck"
+            ],
+            "game": "hi3"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Triệu hồi Dung Hợp 1 quái Fusion Honkai 3rd, dùng nguyên liệu từ tay, sân hoặc deck của bạn."
+      ],
+      "en": [
+        "Fusion Summon 1 Honkai 3rd Fusion Monster, using materials from your hand, field or Deck."
+      ]
+    }
+  },
+  {
+    "id": "ether-surge",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Bùng Nổ Ether",
+      "en": "Ether Surge"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "fusion",
+            "from": [
+              "hand",
+              "field",
+              "deck"
+            ],
+            "game": "zzz"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Triệu hồi Dung Hợp 1 quái Fusion ZZZ, dùng nguyên liệu từ tay, sân hoặc deck của bạn."
+      ],
+      "en": [
+        "Fusion Summon 1 ZZZ Fusion Monster, using materials from your hand, field or Deck."
+      ]
+    }
+  },
+  {
+    "id": "ultimate-burst",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Tuyệt Kỹ Bùng Nổ",
+      "en": "Ultimate Burst"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": 1
+            },
+            "atk": 1000,
+            "until": "turn"
+          },
+          {
+            "do": "grant",
+            "target": {
+              "kind": "same"
+            },
+            "ability": "piercing"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "1 quái của bạn +1000 ATK đến hết lượt, rồi quái đó gây sát thương xuyên thủ đến hết lượt."
+      ],
+      "en": [
+        "1 monster you control gains 1000 ATK until the end of this turn, then that monster inflicts piercing battle damage until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "chain-attack",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Đòn Liên Hoàn",
+      "en": "Chain Attack"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "grant",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": 1
+            },
+            "ability": "doubleAttack"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "1 quái của bạn được tấn công 2 lần mỗi Battle Phase đến hết lượt."
+      ],
+      "en": [
+        "1 monster you control can make 2 attacks each Battle Phase until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "hollow-raid",
+    "type": "spell",
+    "subtype": "normal",
+    "name": {
+      "vi": "Đột Kích Hollow",
+      "en": "Hollow Raid"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "grant",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": 1,
+              "filter": {
+                "maxLevel": 4
+              }
+            },
+            "ability": "directAttack"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "1 quái Lv 4 trở xuống của bạn được tấn công trực tiếp đến hết lượt."
+      ],
+      "en": [
+        "1 Level 4 or lower monster you control can attack directly until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "mondstadt-wind",
+    "type": "spell",
+    "subtype": "quickplay",
+    "name": {
+      "vi": "Gió Mondstadt",
+      "en": "Mondstadt Wind"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "spellTrap",
+              "side": "anyone",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Phá hủy 1 lá Spell/Trap trên sân."
+      ],
+      "en": [
+        "Destroy 1 Spell/Trap on the field."
+      ]
+    }
+  },
+  {
+    "id": "rescue-bangboo",
+    "type": "spell",
+    "subtype": "quickplay",
+    "name": {
+      "vi": "Bangboo Cứu Hộ",
+      "en": "Rescue Bangboo"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": 1
+            },
+            "atk": 700,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "1 quái của bạn +700 ATK đến hết lượt."
+      ],
+      "en": [
+        "1 monster you control gains 700 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "bangboo-squad",
+    "type": "spell",
+    "subtype": "quickplay",
+    "name": {
+      "vi": "Bangboo Đồng Hành",
+      "en": "Bangboo Squad"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "token",
+            "name": "Bangboo Token",
+            "attribute": "earth",
+            "level": 1,
+            "atk": 0,
+            "def": 0,
+            "count": 3,
+            "position": "def"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Triệu hồi Đặc biệt 3 \"Bangboo Token\" (ĐẤT, Lv 1, 0 / 0) tư thế phòng thủ."
+      ],
+      "en": [
+        "Special Summon 3 \"Bangboo Token\" (EARTH/Level 1/ATK 0/DEF 0) in Defense Position."
+      ]
+    }
+  },
+  {
+    "id": "perfect-dodge",
+    "type": "spell",
+    "subtype": "quickplay",
+    "name": {
+      "vi": "Né Đòn Hoàn Hảo",
+      "en": "Perfect Dodge"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "grant",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": 1
+            },
+            "ability": "battleIndestructible"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "1 quái của bạn không bị phá hủy trong chiến đấu đến hết lượt."
+      ],
+      "en": [
+        "1 monster you control cannot be destroyed by battle until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "parry",
+    "type": "spell",
+    "subtype": "quickplay",
+    "name": {
+      "vi": "Đỡ Đòn",
+      "en": "Parry"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            },
+            "atk": -700,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "1 quái của 1 đối thủ −700 ATK đến hết lượt."
+      ],
+      "en": [
+        "1 monster an opponent controls loses 700 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "teleport-waypoint",
+    "type": "spell",
+    "subtype": "quickplay",
+    "name": {
+      "vi": "Dịch Chuyển Tọa Độ",
+      "en": "Teleport Waypoint"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "bounce",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Đưa 1 quái của bạn về tay chủ nó."
+      ],
+      "en": [
+        "Return 1 monster you control to the hand."
+      ]
+    }
+  },
+  {
+    "id": "mistsplitter-reforged",
+    "type": "spell",
+    "subtype": "equip",
+    "name": {
+      "vi": "Mistsplitter Reforged",
+      "en": "Mistsplitter Reforged"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "equipped"
+        },
+        "atk": 500
+      }
+    ],
+    "text": {
+      "vi": [
+        "Quái được trang bị +500 ATK."
+      ],
+      "en": [
+        "The equipped monster gains 500 ATK."
+      ]
+    }
+  },
+  {
+    "id": "primordial-jade-cutter",
+    "type": "spell",
+    "subtype": "equip",
+    "name": {
+      "vi": "Primordial Jade Cutter",
+      "en": "Primordial Jade Cutter"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "equipped"
+        },
+        "atk": 800
+      }
+    ],
+    "equipFilter": {
+      "game": "genshin"
+    },
+    "text": {
+      "vi": [
+        "Chỉ trang bị cho 1 quái Genshin.",
+        "Quái được trang bị +800 ATK."
+      ],
+      "en": [
+        "Equip only to a Genshin monster.",
+        "The equipped monster gains 800 ATK."
+      ]
+    }
+  },
+  {
+    "id": "light-cone-in-the-name-of-the-world",
+    "type": "spell",
+    "subtype": "equip",
+    "name": {
+      "vi": "Nón Ánh Sáng: Nhân Danh Thế Giới",
+      "en": "Light Cone: In the Name of the World"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "equipped"
+        },
+        "atk": 600,
+        "ability": "piercing"
+      }
+    ],
+    "equipFilter": {
+      "game": "hsr"
+    },
+    "text": {
+      "vi": [
+        "Chỉ trang bị cho 1 quái Star Rail.",
+        "Quái được trang bị +600 ATK và gây sát thương xuyên thủ."
+      ],
+      "en": [
+        "Equip only to a Star Rail monster.",
+        "The equipped monster gains 600 ATK and inflicts piercing battle damage."
+      ]
+    }
+  },
+  {
+    "id": "elysia-stigmata",
+    "type": "spell",
+    "subtype": "equip",
+    "name": {
+      "vi": "Stigmata Elysia",
+      "en": "Elysia Stigmata"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "equipped"
+        },
+        "atk": 500,
+        "ability": "battleIndestructibleOnce"
+      }
+    ],
+    "equipFilter": {
+      "game": "hi3"
+    },
+    "text": {
+      "vi": [
+        "Chỉ trang bị cho 1 quái Honkai 3rd.",
+        "Quái được trang bị +500 ATK và không bị phá hủy trong chiến đấu lần đầu mỗi lượt."
+      ],
+      "en": [
+        "Equip only to a Honkai 3rd monster.",
+        "The equipped monster gains 500 ATK and cannot be destroyed by battle the first time each turn."
+      ]
+    }
+  },
+  {
+    "id": "w-engine-steel-cushion",
+    "type": "spell",
+    "subtype": "equip",
+    "name": {
+      "vi": "W-Engine: Đệm Thép",
+      "en": "W-Engine: Steel Cushion"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "equipped"
+        },
+        "atk": 600,
+        "ability": "stImmune"
+      }
+    ],
+    "equipFilter": {
+      "game": "zzz"
+    },
+    "text": {
+      "vi": [
+        "Chỉ trang bị cho 1 quái ZZZ.",
+        "Quái được trang bị +600 ATK và không bị phá hủy bởi Spell/Trap."
+      ],
+      "en": [
+        "Equip only to a ZZZ monster.",
+        "The equipped monster gains 600 ATK and cannot be destroyed by Spell/Trap effects."
+      ]
+    }
+  },
+  {
+    "id": "black-dragon-spear",
+    "type": "spell",
+    "subtype": "equip",
+    "name": {
+      "vi": "Thương Hắc Long",
+      "en": "Black Dragon Spear"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "equipped"
+        },
+        "atk": 300,
+        "ability": "doubleAttack"
+      }
+    ],
+    "text": {
+      "vi": [
+        "Quái được trang bị +300 ATK và được tấn công 2 lần mỗi Battle Phase."
+      ],
+      "en": [
+        "The equipped monster gains 300 ATK and can make 2 attacks each Battle Phase."
+      ]
+    }
+  },
+  {
+    "id": "blessing-of-teyvat",
+    "type": "spell",
+    "subtype": "continuous",
+    "name": {
+      "vi": "Phúc Lành Teyvat",
+      "en": "Blessing of Teyvat"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "you",
+          "count": "all",
+          "filter": {
+            "game": "genshin"
+          }
+        },
+        "atk": 300
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mọi quái Genshin của bạn +300 ATK."
+      ],
+      "en": [
+        "All Genshin monsters you control gain 300 ATK."
+      ]
+    }
+  },
+  {
+    "id": "astral-express",
+    "type": "spell",
+    "subtype": "continuous",
+    "name": {
+      "vi": "Astral Express",
+      "en": "Astral Express"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "you",
+          "count": "all",
+          "filter": {
+            "game": "hsr"
+          }
+        },
+        "atk": 300
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mọi quái Star Rail của bạn +300 ATK."
+      ],
+      "en": [
+        "All Star Rail monsters you control gain 300 ATK."
+      ]
+    }
+  },
+  {
+    "id": "hyperion",
+    "type": "spell",
+    "subtype": "continuous",
+    "name": {
+      "vi": "Hyperion",
+      "en": "Hyperion"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "you",
+          "count": "all",
+          "filter": {
+            "game": "hi3"
+          }
+        },
+        "atk": 300
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mọi quái Honkai 3rd của bạn +300 ATK."
+      ],
+      "en": [
+        "All Honkai 3rd monsters you control gain 300 ATK."
+      ]
+    }
+  },
+  {
+    "id": "new-eridu",
+    "type": "spell",
+    "subtype": "continuous",
+    "name": {
+      "vi": "New Eridu",
+      "en": "New Eridu"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "you",
+          "count": "all",
+          "filter": {
+            "game": "zzz"
+          }
+        },
+        "atk": 300
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mọi quái ZZZ của bạn +300 ATK."
+      ],
+      "en": [
+        "All ZZZ monsters you control gain 300 ATK."
+      ]
+    }
+  },
+  {
+    "id": "lantern-rite",
+    "type": "spell",
+    "subtype": "continuous",
+    "name": {
+      "vi": "Lễ Hội Hải Đăng",
+      "en": "Lantern Rite"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "standby"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 300
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi Standby Phase của bạn: hồi 300 LP."
+      ],
+      "en": [
+        "During each of your Standby Phases: Gain 300 LP."
+      ]
+    }
+  },
+  {
+    "id": "naganohara-fireworks",
+    "type": "spell",
+    "subtype": "continuous",
+    "name": {
+      "vi": "Pháo Hoa Naganohara",
+      "en": "Naganohara Fireworks"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "standby"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 200,
+            "player": "allOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi Standby Phase của bạn: gây 200 sát thương cho mọi đối thủ."
+      ],
+      "en": [
+        "During each of your Standby Phases: Inflict 200 damage to each opponent."
+      ]
+    }
+  },
+  {
+    "id": "jade-shield",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Khiên Ngọc Nham",
+      "en": "Jade Shield"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppAttack"
+        },
+        "actions": [
+          {
+            "do": "negateAttack"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi quái của 1 đối thủ tuyên bố tấn công bạn: vô hiệu đòn tấn công đó."
+      ],
+      "en": [
+        "When an opponent's monster declares an attack on you: Negate that attack."
+      ]
+    }
+  },
+  {
+    "id": "guardian-wall",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Tường Thành Bảo Hộ",
+      "en": "Guardian Wall"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppAttack",
+          "by": "opposite"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all",
+              "filter": {
+                "position": "atk"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi quái của người đối diện tuyên bố tấn công bạn: phá hủy mọi quái tư thế tấn công của người đối diện."
+      ],
+      "en": [
+        "When a monster the opposite player controls declares an attack on you: Destroy all Attack Position monsters the opposite player controls."
+      ]
+    }
+  },
+  {
+    "id": "perfect-counter",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Phản Đòn Hoàn Hảo",
+      "en": "Perfect Counter"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppAttack"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "attacker"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi quái của 1 đối thủ tuyên bố tấn công bạn: phá hủy quái tấn công."
+      ],
+      "en": [
+        "When an opponent's monster declares an attack on you: Destroy the attacking monster."
+      ]
+    }
+  },
+  {
+    "id": "reflecting-mirror",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Gương Phản Chiếu",
+      "en": "Reflecting Mirror"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppAttack"
+        },
+        "actions": [
+          {
+            "do": "negateAttack"
+          },
+          {
+            "do": "damage",
+            "n": 1000,
+            "player": "attackerController"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi quái của 1 đối thủ tuyên bố tấn công bạn: vô hiệu đòn tấn công đó, rồi gây 1000 sát thương cho người tấn công."
+      ],
+      "en": [
+        "When an opponent's monster declares an attack on you: Negate that attack, then inflict 1000 damage to the attacking player."
+      ]
+    }
+  },
+  {
+    "id": "frozen-seal",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Băng Phong",
+      "en": "Frozen Seal"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppAttack"
+        },
+        "actions": [
+          {
+            "do": "negateAttack"
+          },
+          {
+            "do": "position",
+            "target": {
+              "kind": "attacker"
+            },
+            "to": "def"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi quái của 1 đối thủ tuyên bố tấn công bạn: vô hiệu đòn tấn công đó, rồi đổi quái tấn công sang tư thế phòng thủ."
+      ],
+      "en": [
+        "When an opponent's monster declares an attack on you: Negate that attack, then change the attacking monster to Defense Position."
+      ]
+    }
+  },
+  {
+    "id": "thunder-field",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Lôi Vực",
+      "en": "Thunder Field"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppAttack"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "attacker"
+            },
+            "atk": -1000,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi quái của 1 đối thủ tuyên bố tấn công bạn: quái tấn công −1000 ATK đến hết lượt."
+      ],
+      "en": [
+        "When an opponent's monster declares an attack on you: The attacking monster loses 1000 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "tactical-retreat",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Rút Lui Chiến Thuật",
+      "en": "Tactical Retreat"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppAttack"
+        },
+        "actions": [
+          {
+            "do": "bounce",
+            "target": {
+              "kind": "attacker"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi quái của 1 đối thủ tuyên bố tấn công bạn: đưa quái tấn công về tay chủ nó."
+      ],
+      "en": [
+        "When an opponent's monster declares an attack on you: Return the attacking monster to the hand."
+      ]
+    }
+  },
+  {
+    "id": "red-alert",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Báo Động Đỏ",
+      "en": "Red Alert"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppAttack"
+        },
+        "actions": [
+          {
+            "do": "specialSummon",
+            "from": "hand",
+            "filter": {
+              "maxLevel": 4
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi quái của 1 đối thủ tuyên bố tấn công bạn: Triệu hồi Đặc biệt 1 quái Lv 4 trở xuống từ tay của bạn."
+      ],
+      "en": [
+        "When an opponent's monster declares an attack on you: Special Summon 1 Level 4 or lower monster from your hand."
+      ]
+    }
+  },
+  {
+    "id": "time-seal",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Phong Ấn Thời Gian",
+      "en": "Time Seal"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppAttack"
+        },
+        "actions": [
+          {
+            "do": "negateAttack"
+          },
+          {
+            "do": "grant",
+            "target": {
+              "kind": "attacker"
+            },
+            "ability": "cannotAttack"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi quái của 1 đối thủ tuyên bố tấn công bạn: vô hiệu đòn tấn công đó, rồi quái tấn công không thể tấn công đến hết lượt."
+      ],
+      "en": [
+        "When an opponent's monster declares an attack on you: Negate that attack, then the attacking monster cannot attack until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "hollow-trap",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Bẫy Hollow",
+      "en": "Hollow Trap"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppNormalSummon",
+          "minAtk": 1500
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "summoned"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi 1 đối thủ Triệu hồi Thường 1 quái có 1500 ATK trở lên: phá hủy quái đó."
+      ],
+      "en": [
+        "When an opponent Normal Summons a monster with 1500 or more ATK: Destroy that monster."
+      ]
+    }
+  },
+  {
+    "id": "abyss-pit",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Hố Sâu Abyss",
+      "en": "Abyss Pit"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppSpecialSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "summoned"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi 1 đối thủ Triệu hồi Đặc biệt 1 quái: phá hủy quái đó."
+      ],
+      "en": [
+        "When an opponent Special Summons a monster: Destroy that monster."
+      ]
+    }
+  },
+  {
+    "id": "thunder-torrent",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Hồng Thủy Sấm Sét",
+      "en": "Thunder Torrent"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppSummon"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "everyone",
+              "count": "all"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi 1 đối thủ Triệu hồi Thường hoặc Triệu hồi Đặc biệt 1 quái: phá hủy mọi quái trên sân."
+      ],
+      "en": [
+        "When an opponent Normal or Special Summons a monster: Destroy all monsters on the field."
+      ]
+    }
+  },
+  {
+    "id": "static-snare",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Bẫy Tĩnh Điện",
+      "en": "Static Snare"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "oppNormalSummon"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "summoned"
+            },
+            "atk": -1000,
+            "until": "field"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi 1 đối thủ Triệu hồi Thường 1 quái: quái đó −1000 ATK."
+      ],
+      "en": [
+        "When an opponent Normal Summons a monster: That monster loses 1000 ATK."
+      ]
+    }
+  },
+  {
+    "id": "emergency-backup",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Tiếp Viện Khẩn Cấp",
+      "en": "Emergency Backup"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "allyDestroyedByBattle"
+        },
+        "actions": [
+          {
+            "do": "specialSummon",
+            "from": "deck",
+            "filter": {
+              "maxLevel": 4
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi 1 quái của bạn bị phá hủy trong chiến đấu: Triệu hồi Đặc biệt 1 quái Lv 4 trở xuống từ deck của bạn."
+      ],
+      "en": [
+        "When a monster you control is destroyed by battle: Special Summon 1 Level 4 or lower monster from your Deck."
+      ]
+    }
+  },
+  {
+    "id": "detonation",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Bộc Phá",
+      "en": "Detonation"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "allyDestroyedByBattle"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 800,
+            "player": "attackerController"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi 1 quái của bạn bị phá hủy trong chiến đấu: gây 800 sát thương cho người tấn công."
+      ],
+      "en": [
+        "When a monster you control is destroyed by battle: Inflict 800 damage to the attacking player."
+      ]
+    }
+  },
+  {
+    "id": "sealed-treasure",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Kho Báu Phong Ấn",
+      "en": "Sealed Treasure"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "allyDestroyedByBattle"
+        },
+        "actions": [
+          {
+            "do": "draw",
+            "n": 2
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Khi 1 quái của bạn bị phá hủy trong chiến đấu: rút 2 lá."
+      ],
+      "en": [
+        "When a monster you control is destroyed by battle: Draw 2 cards."
+      ]
+    }
+  },
+  {
+    "id": "elysia-s-blessing",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Lời Chúc Elysia",
+      "en": "Elysia's Blessing"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "specialSummon",
+            "from": "gy"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Triệu hồi Đặc biệt 1 quái từ mộ của bạn."
+      ],
+      "en": [
+        "Special Summon 1 monster from your GY."
+      ]
+    }
+  },
+  {
+    "id": "homecoming",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Hồi Hương",
+      "en": "Homecoming"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "recover",
+            "what": {
+              "type": "monster"
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Lấy 1 quái từ mộ của bạn về tay."
+      ],
+      "en": [
+        "Add 1 monster from your GY to your hand."
+      ]
+    }
+  },
+  {
+    "id": "desert-dust-devil",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Lốc Bụi Sa Mạc",
+      "en": "Desert Dust Devil"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "spellTrap",
+              "side": "anyone",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Phá hủy 1 lá Spell/Trap trên sân."
+      ],
+      "en": [
+        "Destroy 1 Spell/Trap on the field."
+      ]
+    }
+  },
+  {
+    "id": "hollow-smoke",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Khói Mù Hollow",
+      "en": "Hollow Smoke"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "grant",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": "all"
+            },
+            "ability": "battleIndestructible"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mọi quái của bạn không bị phá hủy trong chiến đấu đến hết lượt."
+      ],
+      "en": [
+        "All monsters you control cannot be destroyed by battle until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "frostflake-volley",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Mưa Tên Băng",
+      "en": "Frostflake Volley"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "damage",
+            "n": 500,
+            "player": "allOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Gây 500 sát thương cho mọi đối thủ."
+      ],
+      "en": [
+        "Inflict 500 damage to each opponent."
+      ]
+    }
+  },
+  {
+    "id": "freeze-trap",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Bẫy Đóng Băng",
+      "en": "Freeze Trap"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "position",
+            "target": {
+              "kind": "monster",
+              "side": "opposite",
+              "count": "all",
+              "filter": {
+                "position": "atk"
+              }
+            },
+            "to": "def"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Đổi mọi quái tư thế tấn công của người đối diện sang tư thế phòng thủ."
+      ],
+      "en": [
+        "Change all Attack Position monsters the opposite player controls to Defense Position."
+      ]
+    }
+  },
+  {
+    "id": "void-swallow",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Hư Không Nuốt Chửng",
+      "en": "Void Swallow"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "banish",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Trục xuất 1 quái của 1 đối thủ."
+      ],
+      "en": [
+        "Banish 1 monster an opponent controls."
+      ]
+    }
+  },
+  {
+    "id": "ether-overload",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Mất Kiểm Soát Ether",
+      "en": "Ether Overload"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "monster",
+              "side": "oneOpp",
+              "count": 1,
+              "filter": {
+                "position": "atk"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Phá hủy 1 quái tư thế tấn công của 1 đối thủ."
+      ],
+      "en": [
+        "Destroy 1 Attack Position monster an opponent controls."
+      ]
+    }
+  },
+  {
+    "id": "unyielding-will",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Ý Chí Bất Khuất",
+      "en": "Unyielding Will"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "stat",
+            "target": {
+              "kind": "monster",
+              "side": "you",
+              "count": 1
+            },
+            "atk": 1000,
+            "until": "turn"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "1 quái của bạn +1000 ATK đến hết lượt."
+      ],
+      "en": [
+        "1 monster you control gains 1000 ATK until the end of this turn."
+      ]
+    }
+  },
+  {
+    "id": "call-the-bangboo",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Gọi Bangboo",
+      "en": "Call the Bangboo"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "token",
+            "name": "Bangboo Token",
+            "attribute": "earth",
+            "level": 1,
+            "atk": 0,
+            "def": 0,
+            "count": 2,
+            "position": "def"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Triệu hồi Đặc biệt 2 \"Bangboo Token\" (ĐẤT, Lv 1, 0 / 0) tư thế phòng thủ."
+      ],
+      "en": [
+        "Special Summon 2 \"Bangboo Token\" (EARTH/Level 1/ATK 0/DEF 0) in Defense Position."
+      ]
+    }
+  },
+  {
+    "id": "exposed-hand",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Lộ Bài",
+      "en": "Exposed Hand"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "discardRandom",
+            "player": "oneOpp"
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "1 đối thủ bỏ 1 lá ngẫu nhiên trên tay."
+      ],
+      "en": [
+        "1 opponent discards 1 random card."
+      ]
+    }
+  },
+  {
+    "id": "supply-drop",
+    "type": "trap",
+    "subtype": "normal",
+    "name": {
+      "vi": "Tiếp Tế",
+      "en": "Supply Drop"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "activate"
+        },
+        "actions": [
+          {
+            "do": "draw",
+            "n": 1
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Rút 1 lá."
+      ],
+      "en": [
+        "Draw 1 card."
+      ]
+    }
+  },
+  {
+    "id": "healing-barrier",
+    "type": "trap",
+    "subtype": "continuous",
+    "name": {
+      "vi": "Kết Giới Hồi Phục",
+      "en": "Healing Barrier"
+    },
+    "effects": [
+      {
+        "kind": "trigger",
+        "trigger": {
+          "when": "standby"
+        },
+        "actions": [
+          {
+            "do": "heal",
+            "n": 500
+          }
+        ]
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mỗi Standby Phase của bạn: hồi 500 LP."
+      ],
+      "en": [
+        "During each of your Standby Phases: Gain 500 LP."
+      ]
+    }
+  },
+  {
+    "id": "corrosive-mist",
+    "type": "trap",
+    "subtype": "continuous",
+    "name": {
+      "vi": "Sương Mù Ăn Mòn",
+      "en": "Corrosive Mist"
+    },
+    "effects": [
+      {
+        "kind": "static",
+        "target": {
+          "kind": "monster",
+          "side": "opposite",
+          "count": "all"
+        },
+        "atk": -300
+      }
+    ],
+    "text": {
+      "vi": [
+        "Mọi quái của người đối diện −300 ATK."
+      ],
+      "en": [
+        "All monsters the opposite player controls lose 300 ATK."
+      ]
+    }
+  }
+]
