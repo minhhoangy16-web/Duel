@@ -1,0 +1,14 @@
+# Cấu hình cho Render (render.com): 1 dịch vụ web miễn phí chạy cả máy chủ trò chơi lẫn trang web.
+services:
+  - type: web
+    name: duel
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start -w server
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
