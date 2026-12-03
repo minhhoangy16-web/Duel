@@ -128,6 +128,7 @@ export function targetText(t: Target, lang: Lang): string {
     case "equipped":
       return vi ? "quái được trang bị" : "the equipped monster";
     case "battled":
+      return vi ? "quái đã giao chiến với lá này" : "that monster";
     case "summoned":
     case "same":
       return vi ? "quái đó" : "that monster";
@@ -183,7 +184,9 @@ function actionText(a: Action, lang: Lang): string {
     case "destroy":
       return vi ? `phá hủy ${targetText(a.target, lang)}` : `destroy ${targetText(a.target, lang)}`;
     case "bounce":
-      return vi ? `đưa ${targetText(a.target, lang)} về tay chủ nó` : `return ${targetText(a.target, lang)} to the hand`;
+      // Quái của chính bạn thì chỉ cần "về tay"; của người khác thì nói rõ "về tay chủ nó".
+      if (vi) return `đưa ${targetText(a.target, lang)} về tay${a.target.kind === "monster" && a.target.side === "you" ? "" : " chủ nó"}`;
+      return `return ${targetText(a.target, lang)} to the hand`;
     case "banish":
       return vi ? `trục xuất ${targetText(a.target, lang)}` : `banish ${targetText(a.target, lang)}`;
     case "stat": {
@@ -327,8 +330,16 @@ export function effectText(e: Effect, lang: Lang, isMonster: boolean): string {
     if (e.def) parts.push(statText(lang, e.def, "DEF"));
     let body: string;
     if (vi) {
-      body = [parts.join(", "), e.ability ? ABILITY[e.ability].vi : ""].filter(Boolean).join(" và ");
-      body = `${who} ${body}.`;
+      if (e.ability === "battleIndestructibleOnce") {
+        // "Lần đầu mỗi lượt" đặt lên đầu câu cho dễ đọc.
+        const stats = parts.join(", ");
+        body = stats
+          ? `${who} ${stats}, và lần đầu mỗi lượt ${ABILITY[e.ability].vi.replace(/ lần đầu mỗi lượt$/, "")}.`
+          : `Lần đầu mỗi lượt, ${lcFirst(who)} ${ABILITY[e.ability].vi.replace(/ lần đầu mỗi lượt$/, "")}.`;
+      } else {
+        body = [parts.join(", "), e.ability ? ABILITY[e.ability].vi : ""].filter(Boolean).join(" và ");
+        body = `${who} ${body}.`;
+      }
     } else {
       body = [parts.join(" and "), e.ability ? ABILITY[e.ability].en : ""].filter(Boolean).join(" and ");
       body = agree(e.target, `${who} ${body}.`, lang);
@@ -344,7 +355,12 @@ export function effectText(e: Effect, lang: Lang, isMonster: boolean): string {
     const opt = vi ? "Mỗi lượt 1 lần" : "Once per turn";
     when = when ? `${opt}, ${vi ? lcFirst(when) : lcFirst(when)}` : opt;
   }
-  const acts = e.actions.map((a) => actionText(a, lang));
+  let acts = e.actions.map((a) => actionText(a, lang));
+  // "+1000 ATK đến hết lượt, rồi quái đó ... đến hết lượt" → gộp thành 1 vế.
+  const [a0, a1] = e.actions;
+  if (vi && e.actions.length === 2 && a0.do === "stat" && a0.until === "turn" && a1.do === "grant" && a1.target.kind === "same") {
+    acts = [actionText(a0, lang).replace(/ đến hết lượt$/, "") + ` và ${ABILITY[a1.ability].vi} đến hết lượt`];
+  }
   let body = joinActions(acts, lang);
   if (e.cost) body = vi ? `${costText(e.cost, lang)} để ${body}` : `${cap(costText(e.cost, lang))}; ${body}`;
   // Tiếng Việt viết thường sau dấu hai chấm (như các lá mẫu); tiếng Anh viết hoa như bài gốc.

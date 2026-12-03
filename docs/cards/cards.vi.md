@@ -63,12 +63,12 @@
 | Durandal | ĐẤT | 7 | 2700 / 2000 | Khi lá này được Triệu hồi Thường: phá hủy 1 lá Spell/Trap trên sân. Lá này được tấn công 2 lần mỗi Battle Phase. |
 | Elysia | NƯỚC | 7 | 2500 / 2200 | Khi lá này được Triệu hồi Thường: hồi 1000 LP, rồi mọi quái của bạn +500 ATK đến hết lượt. Khi lá này bị phá hủy: Triệu hồi Đặc biệt 1 quái Lv 4 trở xuống từ mộ của bạn. |
 | Aponia | BÓNG TỐI | 5 | 2000 / 2000 | Mỗi lượt 1 lần, trong Main Phase của bạn: đổi tư thế 1 quái của 1 đối thủ. |
-| Murata Himeko | LỬA | 5 | 2100 / 1500 | Khi lá này bị phá hủy trong chiến đấu: phá hủy quái đó. |
+| Murata Himeko | LỬA | 5 | 2100 / 1500 | Khi lá này bị phá hủy trong chiến đấu: phá hủy quái đã giao chiến với lá này. |
 | Kalpas | LỬA | 6 | 2400 / 1200 | Khi lá này tuyên bố tấn công: trả 500 LP để lá này +600 ATK đến hết lượt. |
 | Sirin | BÓNG TỐI | 5 | 2000 / 1500 | Khi lá này được Triệu hồi Thường: trục xuất 1 lá Spell/Trap trên sân. |
 | Kiana | ÁNH SÁNG | 4 | 1700 / 1000 | Khi lá này bị phá hủy trong chiến đấu: rút 1 lá. |
 | Raiden Mei | ÁNH SÁNG | 4 | 1600 / 1200 | Khi lá này tuyên bố tấn công: lá này +400 ATK đến hết lượt. |
-| Fu Hua | LỬA | 4 | 1500 / 1600 | Lá này không bị phá hủy trong chiến đấu lần đầu mỗi lượt. |
+| Fu Hua | LỬA | 4 | 1500 / 1600 | Lần đầu mỗi lượt, lá này không bị phá hủy trong chiến đấu. |
 | Seele | BÓNG TỐI | 3 | 1000 / 1000 | Khi lá này bị phá hủy: Triệu hồi Đặc biệt 1 quái Lv 4 trở xuống từ tay của bạn. |
 | Theresa | NƯỚC | 4 | 1200 / 1500 | Khi lá này ngửa trên sân: mọi quái Honkai 3rd khác của bạn +200 ATK. |
 | Rita | NƯỚC | 4 | 1500 / 1300 | Khi lá này được Triệu hồi Thường: đổi 1 quái tư thế tấn công của 1 đối thủ sang tư thế phòng thủ. |
@@ -111,7 +111,7 @@
 | Tartaglia (Foul Legacy) | NƯỚC | 7 | 2700 / 2000 | "Childe" + 1 quái NƯỚC. Lá này được tấn công 2 lần mỗi Battle Phase. |
 | Focalors | NƯỚC | 8 | 2600 / 2800 | "Furina" + 1 quái NƯỚC. Khi lá này được Triệu hồi Đặc biệt: hồi 1000 LP. Mỗi Standby Phase của bạn: gây 300 sát thương cho mọi đối thủ. |
 | Imbibitor Lunae | NƯỚC | 7 | 2800 / 2200 | "Dan Heng" + 1 quái NƯỚC. Lá này được tấn công 2 lần mỗi Battle Phase. |
-| March 7th (The Hunt) | ÁNH SÁNG | 6 | 2400 / 1600 | "March 7th" + 1 quái ÁNH SÁNG. Khi lá này được Triệu hồi Đặc biệt: phá hủy 1 lá Spell/Trap trên sân. Lá này không bị phá hủy trong chiến đấu lần đầu mỗi lượt. |
+| March 7th (The Hunt) | ÁNH SÁNG | 6 | 2400 / 1600 | "March 7th" + 1 quái ÁNH SÁNG. Khi lá này được Triệu hồi Đặc biệt: phá hủy 1 lá Spell/Trap trên sân. Lần đầu mỗi lượt, lá này không bị phá hủy trong chiến đấu. |
 | SAM | LỬA | 8 | 3000 / 2500 | "Firefly" + 1 quái LỬA. Lá này không bị phá hủy trong chiến đấu. Khi lá này phá hủy quái trong chiến đấu: gây 800 sát thương cho chủ quái đó. |
 | Trailblazer (Preservation) | LỬA | 6 | 1800 / 2800 | "Trailblazer" + 1 quái LỬA. Lá này không bị phá hủy trong chiến đấu. Khi lá này ngửa trên sân: mọi quái khác của bạn +500 DEF. |
 | Silver Wolf LV.999 | BÓNG TỐI | 7 | 2600 / 2000 | "Silver Wolf" + 1 quái BÓNG TỐI. Khi lá này được Triệu hồi Đặc biệt: phá hủy mọi lá Spell/Trap của người đối diện. |
@@ -158,7 +158,7 @@
 | Stellaron | Spell | Triệu hồi Dung Hợp 1 quái Fusion Star Rail, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn. |
 | Lõi Herrscher | Spell | Triệu hồi Dung Hợp 1 quái Fusion Honkai 3rd, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn. |
 | Bùng Nổ Ether | Spell | Triệu hồi Dung Hợp 1 quái Fusion ZZZ, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn. |
-| Tuyệt Kỹ Bùng Nổ | Spell | 1 quái của bạn +1000 ATK đến hết lượt, rồi quái đó gây sát thương xuyên thủ đến hết lượt. |
+| Tuyệt Kỹ Bùng Nổ | Spell | 1 quái của bạn +1000 ATK và gây sát thương xuyên thủ đến hết lượt. |
 | Đòn Liên Hoàn | Spell | 1 quái của bạn được tấn công 2 lần mỗi Battle Phase đến hết lượt. |
 | Đột Kích Hollow | Spell | 1 quái Lv 4 trở xuống của bạn được tấn công trực tiếp đến hết lượt. |
 | Gió Mondstadt | Quick-Play Spell | Phá hủy 1 lá Spell/Trap trên sân. |
@@ -166,11 +166,11 @@
 | Bangboo Đồng Hành | Quick-Play Spell | Triệu hồi Đặc biệt 3 "Bangboo Token" (ĐẤT, Lv 1, 0 / 0) tư thế phòng thủ. |
 | Né Đòn Hoàn Hảo | Quick-Play Spell | 1 quái của bạn không bị phá hủy trong chiến đấu đến hết lượt. |
 | Đỡ Đòn | Quick-Play Spell | 1 quái của 1 đối thủ −700 ATK đến hết lượt. |
-| Dịch Chuyển Tọa Độ | Quick-Play Spell | Đưa 1 quái của bạn về tay chủ nó. |
+| Dịch Chuyển Tọa Độ | Quick-Play Spell | Đưa 1 quái của bạn về tay. |
 | Mistsplitter Reforged | Equip Spell | Quái được trang bị +500 ATK. |
 | Primordial Jade Cutter | Equip Spell | Quái được trang bị +800 ATK. |
 | Nón Ánh Sáng: Nhân Danh Thế Giới | Equip Spell | Quái được trang bị +600 ATK. |
-| Stigmata Elysia | Equip Spell | Quái được trang bị +500 ATK và không bị phá hủy trong chiến đấu lần đầu mỗi lượt. |
+| Stigmata Elysia | Equip Spell | Quái được trang bị +500 ATK, và lần đầu mỗi lượt không bị phá hủy trong chiến đấu. |
 | W-Engine: Đệm Thép | Equip Spell | Quái được trang bị +500 ATK và không bị phá hủy bởi Spell/Trap. |
 | Thương Hắc Long | Equip Spell | Quái được trang bị +300 ATK và được tấn công 2 lần mỗi Battle Phase. |
 | Phúc Lành Teyvat | Continuous Spell | Mọi quái của bạn +200 ATK. |
