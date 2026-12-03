@@ -1,6 +1,9 @@
 // Logic phòng chờ, tách riêng khỏi Colyseus để kiểm thử dễ dàng.
 import {
+  DEFAULT_DRAFT_SETTINGS,
   MAX_PLAYERS,
+  cleanSettings,
+  type DraftSettings,
   MIN_PLAYERS_TO_START,
   type LobbyView,
   type RoomPhase,
@@ -12,12 +15,15 @@ export interface LobbyPlayer {
   seat: number;
   connected: boolean;
   joinedAt: number;
+  /** Đã rời hẳn sau khi trận bắt đầu (giữ lại để draft/deck chạy tiếp). */
+  left: boolean;
 }
 
 export class Lobby {
   readonly players = new Map<string, LobbyPlayer>();
   phase: RoomPhase = "lobby";
   hostId: string | null = null;
+  settings: DraftSettings = { ...DEFAULT_DRAFT_SETTINGS };
   private clock = 0;
 
   constructor(readonly roomId: string) {}
@@ -39,19 +45,47 @@ export class Lobby {
       seat,
       connected: true,
       joinedAt: this.clock++,
+      left: false,
     };
     this.players.set(id, player);
     if (this.hostId === null) this.hostId = id;
     return player;
   }
 
-  /** Người chơi rời hẳn phòng. Nếu là chủ phòng, người vào sớm nhất còn lại làm chủ. */
+  /**
+   * Người chơi rời hẳn phòng. Nếu là chủ phòng, người vào sớm nhất còn lại làm chủ.
+   * Sau khi trận đã bắt đầu thì giữ chỗ (đánh dấu đã rời) để draft và xếp deck chạy tiếp.
+   */
   removePlayer(id: string): void {
-    this.players.delete(id);
+    const p = this.players.get(id);
+    if (!p) return;
+    if (this.phase === "lobby") {
+      this.players.delete(id);
+    } else {
+      p.left = true;
+      p.connected = false;
+    }
     if (this.hostId === id) {
-      const next = [...this.players.values()].sort((a, b) => a.joinedAt - b.joinedAt)[0];
+      const next = [...this.players.values()].filter((x) => !x.left).sort((a, b) => a.joinedAt - b.joinedAt)[0];
       this.hostId = next ? next.id : null;
     }
+  }
+
+  isGone(id: string): boolean {
+    return this.players.get(id)?.left ?? true;
+  }
+
+  /** Chủ phòng đổi cài đặt draft, chỉ khi còn ở phòng chờ. */
+  setSettings(byId: string, raw: unknown): "not_host" | "wrong_phase" | null {
+    if (this.phase !== "lobby") return "wrong_phase";
+    if (byId !== this.hostId) return "not_host";
+    this.settings = cleanSettings(raw, this.settings);
+    return null;
+  }
+
+  /** Người chơi theo thứ tự ghế (chiều kim đồng hồ). */
+  seated(): LobbyPlayer[] {
+    return [...this.players.values()].sort((a, b) => a.seat - b.seat);
   }
 
   setConnected(id: string, connected: boolean): void {
@@ -96,6 +130,7 @@ export class Lobby {
       players,
       maxPlayers: MAX_PLAYERS,
       canStart: this.canStart(),
+      settings: { ...this.settings },
     };
   }
 

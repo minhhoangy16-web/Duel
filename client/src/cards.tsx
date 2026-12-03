@@ -1,0 +1,105 @@
+// Hiển thị lá bài: ô bài đầy đủ (khi chọn) và dòng bài gọn (trong danh sách).
+import { ATTRIBUTE_NAMES, CARD_BY_ID, GAME_NAMES, cardText, type Card } from "@duel/shared";
+import { t, type Lang } from "./i18n.ts";
+
+const TYPE_ORDER: Record<Card["type"], number> = { monster: 0, fusion: 1, spell: 2, trap: 3 };
+
+/** Sắp xếp: quái (cấp cao trước), Fusion, Spell, Trap; cùng loại thì theo tên. */
+export function sortCards(ids: readonly string[], lang: Lang): string[] {
+  return [...ids].sort((a, b) => {
+    const x = CARD_BY_ID.get(a)!;
+    const y = CARD_BY_ID.get(b)!;
+    if (x.type !== y.type) return TYPE_ORDER[x.type] - TYPE_ORDER[y.type];
+    const lx = "level" in x ? x.level : 0;
+    const ly = "level" in y ? y.level : 0;
+    if (lx !== ly) return ly - lx;
+    return x.name[lang].localeCompare(y.name[lang]);
+  });
+}
+
+function typeLine(card: Card, lang: Lang): string {
+  if (card.type === "monster" || card.type === "fusion") {
+    const kind = card.type === "fusion" ? ` · ${t(lang, "fusion")}` : "";
+    return `${GAME_NAMES[card.game]} · ${ATTRIBUTE_NAMES[card.attribute][lang]}${kind}`;
+  }
+  return `${t(lang, card.type)} · ${t(lang, `sub_${card.subtype}`)}`;
+}
+
+export function CardTile({
+  id,
+  lang,
+  selected,
+  onClick,
+}: {
+  id: string;
+  lang: Lang;
+  selected?: boolean;
+  onClick?: () => void;
+}) {
+  const card = CARD_BY_ID.get(id);
+  if (!card) return null;
+  const isMonster = card.type === "monster" || card.type === "fusion";
+  return (
+    <button
+      type="button"
+      className={`tile ${card.type} ${selected ? "selected" : ""}`}
+      onClick={onClick}
+      aria-pressed={selected}
+    >
+      <span className="tile-head">
+        <span className="tile-name">{card.name[lang]}</span>
+        {isMonster && <span className="tile-level">★{card.level}</span>}
+      </span>
+      <span className="tile-type">{typeLine(card, lang)}</span>
+      <span className="tile-text">
+        {cardText(card, lang).map((line, i) => (
+          <span key={i}>{line}</span>
+        ))}
+      </span>
+      {isMonster && (
+        <span className="tile-stats">
+          ATK {card.atk} / DEF {card.def}
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** Dòng bài gọn; di chuột vào để xem hiệu ứng. */
+export function CardRow({ id, lang, onClick, action }: { id: string; lang: Lang; onClick?: () => void; action?: string }) {
+  const card = CARD_BY_ID.get(id);
+  if (!card) return null;
+  const isMonster = card.type === "monster" || card.type === "fusion";
+  const body = (
+    <>
+      <span className={`dot ${card.type}`} />
+      <span className="row-name">{card.name[lang]}</span>
+      <span className="row-meta">{isMonster ? `★${card.level} ${card.atk}/${card.def}` : `${t(lang, card.type)} · ${t(lang, `sub_${card.subtype}`)}`}</span>
+      {action && <span className="row-action">{action}</span>}
+    </>
+  );
+  const title = `${card.name[lang]}\n${typeLine(card, lang)}\n\n${cardText(card, lang).join("\n")}`;
+  return (
+    <li>
+      {onClick ? (
+        <button type="button" className="row" title={title} onClick={onClick}>
+          {body}
+        </button>
+      ) : (
+        <span className="row" title={title}>
+          {body}
+        </span>
+      )}
+    </li>
+  );
+}
+
+/** Đếm số quái / Spell / Trap. */
+export function countTypes(ids: readonly string[]): Record<Card["type"], number> {
+  const out = { monster: 0, fusion: 0, spell: 0, trap: 0 };
+  for (const id of ids) {
+    const c = CARD_BY_ID.get(id);
+    if (c) out[c.type]++;
+  }
+  return out;
+}
