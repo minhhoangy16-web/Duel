@@ -4,13 +4,17 @@ import {
   ClientMsg,
   MAX_PLAYERS,
   NICKNAME_MAX_LENGTH,
+  PICK_SECONDS_OPTIONS,
   ServerMsg,
   cleanNickname,
+  type DraftSettings,
   type ErrorPayload,
   type LobbyView,
 } from "@duel/shared";
 import { createRoom, forget, joinRoom, tryReconnect } from "./net.ts";
 import { t, type Lang, type TextKey } from "./i18n.ts";
+import { DraftScreen } from "./Draft.tsx";
+import { DeckBuilder } from "./DeckBuilder.tsx";
 
 function load(key: string, fallback: string): string {
   try {
@@ -64,6 +68,7 @@ export function App() {
     setRoom(r);
     r.onMessage(ServerMsg.Lobby, (view: LobbyView) => {
       setLobby(view);
+      setError(null);
       const url = new URL(location.href);
       url.searchParams.set("room", view.roomId);
       history.replaceState(null, "", url);
@@ -154,6 +159,43 @@ export function App() {
 
   const me = lobby.players.find((p) => p.isYou);
   const seats = Array.from({ length: MAX_PLAYERS }, (_, i) => lobby.players.find((p) => p.seat === i) ?? null);
+  const errorLine = error && <p className="error">{t(lang, error)}</p>;
+  const leaveButton = (
+    <button type="button" className="ghost leave" onClick={leave}>
+      {t(lang, "leave")}
+    </button>
+  );
+
+  if (lobby.phase === "draft" && lobby.draft) {
+    return (
+      <div className="page">
+        {header}
+        <main className="wide">
+          <DraftScreen view={lobby.draft} room={room} lang={lang} />
+          {errorLine}
+          {leaveButton}
+        </main>
+      </div>
+    );
+  }
+
+  if ((lobby.phase === "deckbuild" || lobby.phase === "duel") && lobby.deck) {
+    return (
+      <div className="page">
+        {header}
+        <main className="wide">
+          {lobby.phase === "duel" && <p className="card notice">{t(lang, "duelSoon")}</p>}
+          <DeckBuilder view={lobby.deck} room={room} lang={lang} locked={lobby.phase === "duel"} />
+          {errorLine}
+          {leaveButton}
+        </main>
+      </div>
+    );
+  }
+
+  const isHost = !!me?.isHost;
+  const setSettings = (patch: Partial<DraftSettings>) => room.send(ClientMsg.SetSettings, patch);
+  const st = lobby.settings;
 
   return (
     <div className="page">
@@ -188,9 +230,67 @@ export function App() {
           ))}
         </ul>
 
-        {lobby.phase === "draft" ? (
-          <p className="card notice">{t(lang, "draftSoon")}</p>
-        ) : me?.isHost ? (
+        <section className="card settings">
+          <h2>{t(lang, "settings")}</h2>
+          <div className="setting">
+            <span className="label">{t(lang, "draftMode")}</span>
+            <div className="seg" role="radiogroup">
+              {(["pass", "open"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={st.mode === m}
+                  className={st.mode === m ? "on" : ""}
+                  disabled={!isHost}
+                  onClick={() => setSettings({ mode: m })}
+                >
+                  {t(lang, m === "pass" ? "modePass" : "modeOpen")}
+                </button>
+              ))}
+            </div>
+            <span className="muted small">{t(lang, st.mode === "pass" ? "modePassHint" : "modeOpenHint")}</span>
+          </div>
+          <div className="setting">
+            <span className="label">{t(lang, "backDraft")}</span>
+            <div className="seg" role="radiogroup">
+              {[true, false].map((v) => (
+                <button
+                  key={String(v)}
+                  type="button"
+                  role="radio"
+                  aria-checked={st.backDraft === v}
+                  className={st.backDraft === v ? "on" : ""}
+                  disabled={!isHost}
+                  onClick={() => setSettings({ backDraft: v })}
+                >
+                  {t(lang, v ? "on" : "off")}
+                </button>
+              ))}
+            </div>
+            <span className="muted small">{t(lang, "backDraftHint")}</span>
+          </div>
+          <div className="setting">
+            <span className="label">{t(lang, "pickTime")}</span>
+            <div className="seg" role="radiogroup">
+              {PICK_SECONDS_OPTIONS.map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  role="radio"
+                  aria-checked={st.pickSeconds === sec}
+                  className={st.pickSeconds === sec ? "on" : ""}
+                  disabled={!isHost}
+                  onClick={() => setSettings({ pickSeconds: sec })}
+                >
+                  {sec} {t(lang, "seconds")}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {isHost ? (
           <div className="actions">
             <button
               type="button"
@@ -206,10 +306,8 @@ export function App() {
           <p className="muted">{t(lang, "waitHost")}</p>
         )}
 
-        {error && <p className="error">{t(lang, error)}</p>}
-        <button type="button" className="ghost leave" onClick={leave}>
-          {t(lang, "leave")}
-        </button>
+        {errorLine}
+        {leaveButton}
       </main>
     </div>
   );

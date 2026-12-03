@@ -2,6 +2,8 @@
 // Máy chủ là "trọng tài": nó giữ toàn bộ trạng thái và chỉ gửi cho mỗi người
 // phần họ được phép thấy.
 
+import type { DeckView, DraftSettings, DraftView } from "./draft.ts";
+
 export const ROOM_NAME = "duel";
 export const MAX_PLAYERS = 4;
 export const MIN_PLAYERS_TO_START = 2;
@@ -9,7 +11,7 @@ export const NICKNAME_MAX_LENGTH = 16;
 /** Số giây giữ chỗ cho người rớt mạng trước khi coi như rời phòng. */
 export const RECONNECT_SECONDS = 120;
 
-export type RoomPhase = "lobby" | "draft";
+export type RoomPhase = "lobby" | "draft" | "deckbuild" | "duel";
 
 export interface LobbyPlayerView {
   id: string;
@@ -26,6 +28,11 @@ export interface LobbyView {
   players: LobbyPlayerView[];
   maxPlayers: number;
   canStart: boolean;
+  settings: DraftSettings;
+  /** Chỉ có khi đang draft. */
+  draft?: DraftView;
+  /** Chỉ có khi đang xếp deck hoặc đã xếp xong. */
+  deck?: DeckView;
 }
 
 /** Tùy chọn gửi khi tạo hoặc vào phòng. */
@@ -37,6 +44,14 @@ export interface JoinOptions {
 export const ClientMsg = {
   StartGame: "startGame",
   Rename: "rename",
+  /** Chủ phòng đổi cài đặt draft: Partial<DraftSettings>. */
+  SetSettings: "setSettings",
+  /** Chọn lá trong draft: string[] mã lá. */
+  Pick: "pick",
+  /** Đặt deck chính: string[] mã lá. */
+  SetDeck: "setDeck",
+  /** Báo đã xếp xong deck: boolean. */
+  Ready: "ready",
 } as const;
 
 /** Tin nhắn server -> client. */
@@ -46,7 +61,7 @@ export const ServerMsg = {
 } as const;
 
 export interface ErrorPayload {
-  code: "not_host" | "not_enough_players" | "bad_nickname" | "wrong_phase";
+  code: "not_host" | "not_enough_players" | "bad_nickname" | "wrong_phase" | "bad_pick" | "not_your_turn" | "bad_deck";
 }
 
 /** Làm sạch nickname: bỏ khoảng trắng thừa, cắt độ dài. Trả về null nếu rỗng. */
@@ -57,3 +72,4 @@ export function cleanNickname(raw: unknown): string | null {
 }
 
 export * from "./cards/index.ts";
+export * from "./draft.ts";
