@@ -1,5 +1,6 @@
 // Màn hình draft: chọn 5 lá mỗi lần.
 import { useEffect, useState } from "react";
+import { CardZoom } from "./CardZoom.tsx";
 import type { Room } from "@colyseus/sdk";
 import { ClientMsg, type DraftView } from "@duel/shared";
 import { t, type Lang } from "./i18n.ts";
@@ -28,6 +29,7 @@ export function Countdown({ deadline, lang }: { deadline: number | null; lang: L
 }
 
 export function DraftScreen({ view, room, lang }: { view: DraftView; room: Room; lang: Lang }) {
+  const [zoomId, setZoomId] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
   const packKey = view.pack?.join(",") ?? "";
   // Gói mới thì bỏ chọn cũ.
@@ -51,6 +53,7 @@ export function DraftScreen({ view, room, lang }: { view: DraftView; room: Room;
 
   return (
     <div className="draft">
+      {zoomId && <CardZoom id={zoomId} lang={lang} onClose={() => setZoomId(null)} />}
       <div className="draft-bar card">
         <strong>
           {view.mode === "pass" ? t(lang, "modePass") : t(lang, "modeOpen")} · {stepLabel} {view.step}/{view.totalSteps}
@@ -87,7 +90,7 @@ export function DraftScreen({ view, room, lang }: { view: DraftView; room: Room;
           </div>
           <div className="tiles">
             {sortCards(view.pack, lang).map((id) => (
-              <CardTile key={id} id={id} lang={lang} selected={chosen.includes(id)} onClick={() => toggle(id)} />
+              <CardTile key={id} id={id} lang={lang} onZoom={setZoomId} selected={chosen.includes(id)} onClick={() => toggle(id)} />
             ))}
           </div>
         </>
@@ -106,7 +109,7 @@ export function DraftScreen({ view, room, lang }: { view: DraftView; room: Room;
         </h2>
         <ul className="rows">
           {sortCards(view.pool, lang).map((id) => (
-            <CardRow key={id} id={id} lang={lang} />
+            <CardRow key={id} id={id} lang={lang} onZoom={setZoomId} />
           ))}
         </ul>
       </section>
