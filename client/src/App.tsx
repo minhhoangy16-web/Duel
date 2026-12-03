@@ -242,15 +242,26 @@ export function App() {
                   <span className="tags">
                     {p.isHost && <span className="tag gold">{t(lang, "host")}</span>}
                     {p.isYou && <span className="tag">{t(lang, "you")}</span>}
+                    {p.isBot && <span className="tag bot">{t(lang, "bot")}</span>}
                     {!p.connected && <span className="tag warn">{t(lang, "offline")}</span>}
                   </span>
+                  {p.isBot && isHost && (
+                    <button type="button" className="ghost small" onClick={() => room.send(ClientMsg.RemoveBot, p.id)}>
+                      {t(lang, "removeBot")}
+                    </button>
+                  )}
                 </>
+              ) : isHost ? (
+                <button type="button" className="ghost" onClick={() => room.send(ClientMsg.AddBot)}>
+                  {t(lang, "addBot")}
+                </button>
               ) : (
                 <span className="muted">{t(lang, "emptySeat")}</span>
               )}
             </li>
           ))}
         </ul>
+        <p className="muted small bot-hint">{t(lang, "botHint")}</p>
 
         <section className="card settings">
           <h2>{t(lang, "settings")}</h2>
