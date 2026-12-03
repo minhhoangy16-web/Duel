@@ -182,13 +182,22 @@ export function App() {
 
   if (lobby.phase === "duel" && lobby.duel) {
     return (
-      <div className="page">
-        {header}
-        <Board view={lobby.duel} room={room} lang={lang} me={room.sessionId} />
-        <div className="board-foot">
-          {errorLine}
-          {leaveButton}
-        </div>
+      <div className="page duel-page">
+        <Board
+          view={lobby.duel}
+          room={room}
+          lang={lang}
+          me={room.sessionId}
+          controls={
+            <>
+              {errorLine}
+              <button type="button" className="ghost" onClick={switchLang} aria-label="Language">
+                {lang === "vi" ? "VI | en" : "vi | EN"}
+              </button>
+              {leaveButton}
+            </>
+          }
+        />
       </div>
     );
   }
