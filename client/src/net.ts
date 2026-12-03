@@ -2,8 +2,10 @@
 import { Client, type Room } from "@colyseus/sdk";
 import { ROOM_NAME, type JoinOptions } from "@duel/shared";
 
+// Khi chạy thử trên máy: máy chủ ở cổng 2567. Khi đã đưa lên mạng: máy chủ phục vụ luôn trang web, nên dùng cùng địa chỉ.
+const WS = location.protocol === "https:" ? "wss" : "ws";
 const SERVER_URL: string =
-  import.meta.env.VITE_SERVER_URL ?? `${location.protocol === "https:" ? "wss" : "ws"}://${location.hostname}:2567`;
+  import.meta.env.VITE_SERVER_URL ?? (import.meta.env.DEV ? `${WS}://${location.hostname}:2567` : `${WS}://${location.host}`);
 
 const client = new Client(SERVER_URL);
 const TOKEN_KEY = "duel.reconnectionToken";
