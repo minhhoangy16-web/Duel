@@ -1,0 +1,69 @@
+/* Màu và phong cách theo bản phác giao diện bàn đấu đã duyệt. */
+:root {
+  --bg: #101119;
+  --panel: #171926;
+  --panel-2: #1f2130;
+  --line: #262838;
+  --line-2: #3a3d52;
+  --text: #eceef4;
+  --muted: #a6abbd;
+  --gold: #f0c35a;
+  --blue: #6aa8ff;
+  --warn: #e5734a;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+h1 { margin: 0; font-size: 28px; }
+.muted { color: var(--muted); }
+.error { color: var(--warn); margin: 0; }
+
+.page { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar {
+  height: 56px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--line); background: #161721;
+}
+.brand { font-weight: 700; letter-spacing: 0.04em; }
+
+button { font-family: inherit; font-size: 14px; cursor: pointer; border-radius: 10px; min-height: 44px; padding: 0 16px; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.primary { border: none; background: var(--gold); color: #1a1408; font-weight: 700; }
+.ghost { border: 1px solid var(--line-2); background: transparent; color: var(--text); }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+
+.home, .lobby { width: 100%; max-width: 760px; margin: 0 auto; padding: 40px 16px; display: flex; flex-direction: column; gap: 16px; }
+.form { display: flex; flex-direction: column; gap: 12px; max-width: 420px; }
+.form label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 13px; }
+input {
+  height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2);
+  background: var(--panel-2); color: var(--text); font-family: inherit; font-size: 15px;
+}
+
+.invite { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.invite code { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+
+.seats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.seat { display: flex; align-items: center; gap: 12px; min-height: 72px; }
+.seat.you { border-color: var(--gold); }
+.seat.empty { border-style: dashed; justify-content: center; }
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--panel-2); font-weight: 700;
+}
+.name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+.tag.gold { color: var(--gold); }
+.tag.warn { color: var(--warn); }
+
+.actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.notice { border-color: var(--gold); }
+.leave { align-self: flex-start; }
+
+@media (max-width: 520px) {
+  .seats { grid-template-columns: minmax(0, 1fr); }
+}

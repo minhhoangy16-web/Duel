@@ -1,0 +1,71 @@
+// Chữ hiển thị bằng tiếng Việt và tiếng Anh.
+export type Lang = "vi" | "en";
+
+const dict = {
+  vi: {
+    tagline: "Đấu bài cube draft, tối đa 4 người",
+    nickname: "Tên của bạn",
+    nicknamePlaceholder: "Ví dụ: Minh",
+    createRoom: "Tạo phòng",
+    joinRoom: "Vào phòng",
+    joining: "Đang kết nối...",
+    invitedTo: "Bạn được mời vào một phòng.",
+    lobby: "Phòng chờ",
+    inviteLink: "Link mời bạn bè",
+    copy: "Sao chép",
+    copied: "Đã chép",
+    emptySeat: "Ghế trống",
+    host: "Chủ phòng",
+    you: "Bạn",
+    offline: "Mất kết nối",
+    start: "Bắt đầu draft",
+    waitHost: "Chờ chủ phòng bắt đầu",
+    needPlayers: "Cần ít nhất 2 người, tất cả đang kết nối",
+    leave: "Rời phòng",
+    draftSoon: "Đã bắt đầu! Phần draft sẽ có ở mốc M2.",
+    reconnecting: "Đang kết nối lại...",
+    err_room_full: "Phòng đã đủ 4 người.",
+    err_not_found: "Không tìm thấy phòng. Có thể phòng đã đóng.",
+    err_bad_nickname: "Hãy nhập tên.",
+    err_not_host: "Chỉ chủ phòng mới bắt đầu được.",
+    err_not_enough_players: "Cần ít nhất 2 người đang kết nối.",
+    err_wrong_phase: "Trận đã bắt đầu.",
+    err_generic: "Có lỗi kết nối. Thử lại nhé.",
+  },
+  en: {
+    tagline: "Cube draft card duels, up to 4 players",
+    nickname: "Your name",
+    nicknamePlaceholder: "e.g. Minh",
+    createRoom: "Create room",
+    joinRoom: "Join room",
+    joining: "Connecting...",
+    invitedTo: "You were invited to a room.",
+    lobby: "Lobby",
+    inviteLink: "Invite link",
+    copy: "Copy",
+    copied: "Copied",
+    emptySeat: "Empty seat",
+    host: "Host",
+    you: "You",
+    offline: "Disconnected",
+    start: "Start draft",
+    waitHost: "Waiting for the host to start",
+    needPlayers: "Needs at least 2 players, all connected",
+    leave: "Leave room",
+    draftSoon: "Started! Drafting arrives in milestone M2.",
+    reconnecting: "Reconnecting...",
+    err_room_full: "The room already has 4 players.",
+    err_not_found: "Room not found. It may have closed.",
+    err_bad_nickname: "Please enter a name.",
+    err_not_host: "Only the host can start.",
+    err_not_enough_players: "Needs at least 2 connected players.",
+    err_wrong_phase: "The game has already started.",
+    err_generic: "Connection error. Please try again.",
+  },
+} as const;
+
+export type TextKey = keyof (typeof dict)["vi"];
+
+export function t(lang: Lang, key: TextKey): string {
+  return dict[lang][key];
+}
