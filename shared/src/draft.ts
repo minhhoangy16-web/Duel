@@ -1,9 +1,13 @@
 // Kiểu dữ liệu và con số cho phần draft và xếp deck.
 
-export type DraftMode = "pass" | "open";
+export type DraftMode = "pass" | "open" | "sealed" | "tower" | "auction";
+export const DRAFT_MODES: readonly DraftMode[] = ["pass", "open", "sealed", "tower", "auction"];
 
 export interface DraftSettings {
-  /** "pass" = Draft and Pass, "open" = Open Pack. */
+  /**
+   * "pass" = Draft and Pass, "open" = Open Pack, "sealed" = Sealed (nhận sẵn bài),
+   * "tower" = Tower Draft (chồng bài chung), "auction" = Auction Draft (đấu giá).
+   */
   mode: DraftMode;
   /** Draft xong, mỗi người đưa toàn bộ bài đã chọn cho người bên trái. */
   backDraft: boolean;
@@ -27,10 +31,26 @@ export const passRounds = (players: number) => Math.ceil(POOL_TARGET / packSize(
 /** Open Pack: mỗi gói cho mỗi người 5 lá, nên cần 8 gói. */
 export const openPacks = () => Math.ceil(POOL_TARGET / PICK_SIZE);
 
+/** Sealed: mỗi người nhận sẵn ngần này lá (4 người: 45 lá vì cube chỉ có 180). */
+export const sealedSize = (players: number, cubeSize: number) => Math.min(60, Math.floor(cubeSize / players));
+
+/** Tower Draft: mỗi lượt xem 6 lá trên cùng của chồng bài chung, lấy 2; 4 lá còn lại xuống đáy chồng. */
+export const TOWER_VIEW = 6;
+export const TOWER_TAKE = 2;
+/** Chồng bài có 40 lá cho mỗi người. */
+export const towerSize = (players: number) => POOL_TARGET * players;
+/** Tower và Auction có nhiều lượt ngắn, nên mỗi lượt có thời gian cố định. */
+export const QUICK_SECONDS = 30;
+
+/** Auction Draft: mỗi lô 5 lá, mỗi người có 100 điểm, ai cũng nhận đúng 8 lô (40 lá). */
+export const AUCTION_LOT = 5;
+export const AUCTION_BUDGET = 100;
+export const auctionLotsEach = () => Math.ceil(POOL_TARGET / AUCTION_LOT);
+
 export function cleanSettings(raw: unknown, current: DraftSettings): DraftSettings {
   const r = (raw ?? {}) as Partial<DraftSettings>;
   return {
-    mode: r.mode === "pass" || r.mode === "open" ? r.mode : current.mode,
+    mode: DRAFT_MODES.includes(r.mode as DraftMode) ? (r.mode as DraftMode) : current.mode,
     backDraft: typeof r.backDraft === "boolean" ? r.backDraft : current.backDraft,
     pickSeconds: PICK_SECONDS_OPTIONS.includes(r.pickSeconds as 60) ? (r.pickSeconds as number) : current.pickSeconds,
   };
@@ -43,8 +63,23 @@ export interface DraftPlayerView {
   poolSize: number;
   /** Draft and Pass: số gói đang chờ người này chọn. */
   waiting: number;
-  /** Open Pack: tới lượt người này. */
+  /** Open Pack / Tower: tới lượt người này. */
   picking: boolean;
+  /** Auction: điểm còn lại. */
+  points?: number;
+  /** Auction: đã đặt giá cho lô hiện tại chưa. */
+  bid?: boolean;
+  /** Auction: đã đủ lô, không đấu giá nữa. */
+  full?: boolean;
+}
+
+/** Kết quả lô đấu giá vừa xong. */
+export interface AuctionResult {
+  winner: string;
+  price: number;
+  lot: string[];
+  /** Giá của từng người (id → điểm), lộ ra sau khi chốt. */
+  bids: Record<string, number>;
 }
 
 export interface DraftView {
@@ -63,6 +98,17 @@ export interface DraftView {
   /** Bài bạn đã chọn. */
   pool: string[];
   players: DraftPlayerView[];
+  /** Tower: số lá còn trong chồng. */
+  towerLeft?: number;
+  /** Auction: thông tin đấu giá. */
+  auction?: {
+    /** Điểm bạn còn. */
+    points: number;
+    /** Giá bạn đã đặt cho lô này (null nếu chưa). */
+    myBid: number | null;
+    /** Lô vừa chốt. */
+    last: AuctionResult | null;
+  };
 }
 
 export interface DeckPlayerView {

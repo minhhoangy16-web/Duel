@@ -29,6 +29,30 @@ export function botDraftPick(pack: string[], n: number, rng: () => number): stri
     .map((x) => x.id);
 }
 
+/** Điểm trung bình của một lá trong cube, để so lô đấu giá. */
+let avgScore = 0;
+function averageScore(): number {
+  if (!avgScore) {
+    const all = [...CARD_BY_ID.keys()].map(cardScore);
+    avgScore = all.reduce((a, b) => a + b, 0) / all.length;
+  }
+  return avgScore;
+}
+
+/**
+ * Auction Draft: giá máy đặt cho một lô. Chia đều điểm cho số lô còn thiếu,
+ * lô càng mạnh so với trung bình thì trả càng nhiều; thêm chút ngẫu nhiên.
+ */
+export function botBid(lot: string[], points: number, lotsNeeded: number, rng: () => number): number {
+  if (points <= 0 || lot.length === 0) return 0;
+  // Lô mạnh nhờ vài lá tốt nhất, nên tính 3 lá mạnh nhất.
+  const top = lot.map(cardScore).sort((a, b) => b - a).slice(0, 3);
+  const ratio = top.reduce((a, b) => a + b, 0) / (averageScore() * top.length);
+  const base = points / Math.max(1, lotsNeeded);
+  const want = base * Math.max(0, Math.min(3, ratio ** 4)) * (0.7 + 0.6 * rng());
+  return Math.max(0, Math.min(points, Math.round(want)));
+}
+
 /** Xếp deck 30 lá từ bài đã draft: khoảng 16 quái (ít quái cấp cao), còn lại Spell/Trap. */
 export function botBuildDeck(pool: string[]): string[] {
   const byScore = (ids: string[]) => [...ids].sort((a, b) => cardScore(b) - cardScore(a));

@@ -53,6 +53,8 @@ export const ClientMsg = {
   SetSettings: "setSettings",
   /** Chọn lá trong draft: string[] mã lá. */
   Pick: "pick",
+  /** Auction Draft: đặt giá cho lô hiện tại: number điểm. */
+  Bid: "bid",
   /** Đặt deck chính: string[] mã lá. */
   SetDeck: "setDeck",
   /** Báo đã xếp xong deck: boolean. */
