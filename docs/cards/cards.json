@@ -2028,7 +2028,7 @@
     ],
     "text": {
       "vi": [
-        "Khi lá này bị phá hủy trong chiến đấu: phá hủy quái đó."
+        "Khi lá này bị phá hủy trong chiến đấu: phá hủy quái đã giao chiến với lá này."
       ],
       "en": [
         "If this card is destroyed by battle: Destroy that monster."
@@ -2213,7 +2213,7 @@
     ],
     "text": {
       "vi": [
-        "Lá này không bị phá hủy trong chiến đấu lần đầu mỗi lượt."
+        "Lần đầu mỗi lượt, lá này không bị phá hủy trong chiến đấu."
       ],
       "en": [
         "This card cannot be destroyed by battle the first time each turn."
@@ -3624,7 +3624,7 @@
       "vi": [
         "\"March 7th\" + 1 quái ÁNH SÁNG",
         "Khi lá này được Triệu hồi Đặc biệt: phá hủy 1 lá Spell/Trap trên sân.",
-        "Lá này không bị phá hủy trong chiến đấu lần đầu mỗi lượt."
+        "Lần đầu mỗi lượt, lá này không bị phá hủy trong chiến đấu."
       ],
       "en": [
         "\"March 7th\" + 1 LIGHT monster",
@@ -5372,7 +5372,7 @@
     ],
     "text": {
       "vi": [
-        "1 quái của bạn +1000 ATK đến hết lượt, rồi quái đó gây sát thương xuyên thủ đến hết lượt."
+        "1 quái của bạn +1000 ATK và gây sát thương xuyên thủ đến hết lượt."
       ],
       "en": [
         "1 monster you control gains 1000 ATK until the end of this turn, then that monster inflicts piercing battle damage until the end of this turn."
@@ -5664,7 +5664,7 @@
     ],
     "text": {
       "vi": [
-        "Đưa 1 quái của bạn về tay chủ nó."
+        "Đưa 1 quái của bạn về tay bạn."
       ],
       "en": [
         "Return 1 monster you control to the hand."
@@ -5769,7 +5769,7 @@
     ],
     "text": {
       "vi": [
-        "Quái được trang bị +500 ATK và không bị phá hủy trong chiến đấu lần đầu mỗi lượt."
+        "Quái được trang bị +500 ATK và lần đầu mỗi lượt không bị phá hủy trong chiến đấu."
       ],
       "en": [
         "The equipped monster gains 500 ATK and cannot be destroyed by battle the first time each turn."
