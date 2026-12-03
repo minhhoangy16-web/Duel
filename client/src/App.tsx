@@ -179,13 +179,25 @@ export function App() {
     );
   }
 
-  if ((lobby.phase === "deckbuild" || lobby.phase === "duel") && lobby.deck) {
+  if (lobby.phase === "duel") {
     return (
       <div className="page">
         {header}
         <main className="wide">
-          {lobby.phase === "duel" && <p className="card notice">{t(lang, "duelSoon")}</p>}
-          <DeckBuilder view={lobby.deck} room={room} lang={lang} locked={lobby.phase === "duel"} />
+          <p className="card notice">{t(lang, "duelSoon")}</p>
+          {errorLine}
+          {leaveButton}
+        </main>
+      </div>
+    );
+  }
+
+  if (lobby.phase === "deckbuild" && lobby.deck) {
+    return (
+      <div className="page">
+        {header}
+        <main className="wide">
+          <DeckBuilder view={lobby.deck} room={room} lang={lang} locked={false} />
           {errorLine}
           {leaveButton}
         </main>

@@ -14,12 +14,14 @@ import {
 import { Lobby } from "./lobby.ts";
 import { Draft, type DraftSeat } from "./draft.ts";
 import { DeckBuild } from "./deckbuild.ts";
+import { Duel } from "./duel/engine.ts";
 
 export class DuelRoom extends Room {
   maxClients = MAX_PLAYERS;
   private lobby!: Lobby;
   private draft: Draft | null = null;
   private deckBuild: DeckBuild | null = null;
+  private duel: Duel | null = null;
   private seats: DraftSeat[] = [];
   private timer: Delayed | null = null;
 
@@ -63,6 +65,13 @@ export class DuelRoom extends Room {
       this.broadcastState();
     });
 
+    this.onMessage(ClientMsg.Answer, (client, ids: unknown) => {
+      if (!this.duel || this.lobby.phase !== "duel") return this.sendError(client, "wrong_phase");
+      const err = this.duel.answer(client.sessionId, ids);
+      if (err) return this.sendError(client, err);
+      this.afterDuelChange();
+    });
+
     this.onMessage(ClientMsg.Ready, (client, ready: unknown) => {
       if (!this.deckBuild || this.lobby.phase !== "deckbuild") return this.sendError(client, "wrong_phase");
       const err = this.deckBuild.setReady(client.sessionId, ready);
@@ -82,6 +91,7 @@ export class DuelRoom extends Room {
   /** Rớt mạng (không chủ động rời): giữ chỗ RECONNECT_SECONDS giây. */
   async onDrop(client: Client): Promise<void> {
     this.lobby.setConnected(client.sessionId, false);
+    this.duel?.setConnected(client.sessionId, false);
     this.broadcastState();
     try {
       await this.allowReconnection(client, RECONNECT_SECONDS);
@@ -92,6 +102,7 @@ export class DuelRoom extends Room {
 
   onReconnect(client: Client): void {
     this.lobby.setConnected(client.sessionId, true);
+    this.duel?.setConnected(client.sessionId, true);
     this.broadcastState();
   }
 
@@ -107,7 +118,10 @@ export class DuelRoom extends Room {
 
   private playerGone(id: string): void {
     this.lobby.removePlayer(id);
-    if (this.lobby.phase === "draft") this.afterDraftChange();
+    if (this.lobby.phase === "duel" && this.duel) {
+      this.duel.concede(id);
+      this.afterDuelChange();
+    } else if (this.lobby.phase === "draft") this.afterDraftChange();
     else {
       if (this.lobby.phase === "deckbuild") this.checkAllReady();
       this.broadcastState();
@@ -149,12 +163,15 @@ export class DuelRoom extends Room {
   private scheduleTimer(): void {
     this.timer?.clear();
     this.timer = null;
-    const at = this.draft?.nextDeadline();
+    const at = this.lobby.phase === "duel" ? this.duel?.nextDeadline() : this.draft?.nextDeadline();
     if (at == null) return;
     const wait = Math.max(0, at - Date.now()) + 50;
     this.timer = this.clock.setTimeout(() => {
       this.timer = null;
-      if (this.draft?.tick()) this.afterDraftChange();
+      if (this.lobby.phase === "duel") {
+        this.duel?.tick();
+        this.afterDuelChange();
+      } else if (this.draft?.tick()) this.afterDraftChange();
       else this.scheduleTimer();
     }, wait);
   }
@@ -163,9 +180,26 @@ export class DuelRoom extends Room {
 
   private checkAllReady(): void {
     if (this.deckBuild && this.lobby.phase === "deckbuild" && this.deckBuild.allReady((id) => this.lobby.isGone(id))) {
-      // Bàn đấu tự động sẽ có ở M3. Tạm thời dừng ở đây, deck đã được giữ trên máy chủ.
-      this.lobby.phase = "duel";
+      this.startDuel();
     }
+  }
+
+  // ---------- Trận đấu ----------
+
+  private startDuel(): void {
+    const build = this.deckBuild!;
+    const seats = this.seats
+      .filter((s) => !this.lobby.isGone(s.id))
+      .map((s) => ({ id: s.id, nickname: this.lobby.players.get(s.id)?.nickname ?? s.nickname, ...build.deckOf(s.id)! }));
+    this.lobby.phase = "duel";
+    this.duel = new Duel(seats);
+    for (const s of seats) if (!this.lobby.players.get(s.id)?.connected) this.duel.setConnected(s.id, false);
+    this.scheduleTimer();
+  }
+
+  private afterDuelChange(): void {
+    this.scheduleTimer();
+    this.broadcastState();
   }
 
   // ---------- Gửi trạng thái ----------
@@ -175,9 +209,8 @@ export class DuelRoom extends Room {
       const id = client.sessionId;
       const view: LobbyView = this.lobby.viewFor(id);
       if (this.lobby.phase === "draft" && this.draft) view.draft = this.draft.viewFor(id);
-      if ((this.lobby.phase === "deckbuild" || this.lobby.phase === "duel") && this.deckBuild) {
-        view.deck = this.deckBuild.viewFor(id);
-      }
+      if (this.lobby.phase === "deckbuild" && this.deckBuild) view.deck = this.deckBuild.viewFor(id);
+      if (this.lobby.phase === "duel" && this.duel) view.duel = this.duel.viewFor(id);
       client.send(ServerMsg.Lobby, view);
     }
   }
