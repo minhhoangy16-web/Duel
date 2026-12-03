@@ -3,6 +3,7 @@
 // phần họ được phép thấy.
 
 import type { DeckView, DraftSettings, DraftView } from "./draft.ts";
+import type { DuelView } from "./duel.ts";
 
 export const ROOM_NAME = "duel";
 export const MAX_PLAYERS = 4;
@@ -33,6 +34,8 @@ export interface LobbyView {
   draft?: DraftView;
   /** Chỉ có khi đang xếp deck hoặc đã xếp xong. */
   deck?: DeckView;
+  /** Chỉ có khi đang đấu. */
+  duel?: DuelView;
 }
 
 /** Tùy chọn gửi khi tạo hoặc vào phòng. */
@@ -52,6 +55,8 @@ export const ClientMsg = {
   SetDeck: "setDeck",
   /** Báo đã xếp xong deck: boolean. */
   Ready: "ready",
+  /** Trả lời câu hỏi trong trận: string[] id lựa chọn. */
+  Answer: "answer",
 } as const;
 
 /** Tin nhắn server -> client. */
@@ -61,7 +66,7 @@ export const ServerMsg = {
 } as const;
 
 export interface ErrorPayload {
-  code: "not_host" | "not_enough_players" | "bad_nickname" | "wrong_phase" | "bad_pick" | "not_your_turn" | "bad_deck";
+  code: "not_host" | "not_enough_players" | "bad_nickname" | "wrong_phase" | "bad_pick" | "not_your_turn" | "bad_deck" | "bad_answer";
 }
 
 /** Làm sạch nickname: bỏ khoảng trắng thừa, cắt độ dài. Trả về null nếu rỗng. */
@@ -73,3 +78,4 @@ export function cleanNickname(raw: unknown): string | null {
 
 export * from "./cards/index.ts";
 export * from "./draft.ts";
+export * from "./duel.ts";
