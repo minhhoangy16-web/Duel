@@ -33,6 +33,8 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
   const T = dt(lang);
   const [selected, setSelected] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
+  // Đang xem Mộ / Trục xuất của ai.
+  const [pile, setPile] = useState<{ owner: string; kind: "gy" | "banished" } | null>(null);
 
   const players = view.players;
   const self = players.find((p) => p.id === me);
@@ -131,6 +133,7 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
                 isTarget={isTarget}
                 picked={picked}
                 attack={view.attack}
+                onPile={(kind) => setPile({ owner: p.id, kind })}
               />
             ))}
           </section>
@@ -143,11 +146,16 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
                 <span className="lp-big">{self.lp} LP</span>
                 <span className="grow" />
                 <span className="muted small">
-                  {T.deck} {self.deckCount} · {T.extra} {self.extraCount} · {T.gy} {self.gy.length} · {T.banished} {self.banished.length}
+                  {T.hand} {(self.hand ?? []).length}
                 </span>
               </div>
+              {/* Như sân thật: ô quái ở trên, ô Spell/Trap ngay dưới; Extra/Deck bên trái, Mộ/Trục xuất bên phải. */}
               <div className="zones">
-                <div className="zone-col">
+                <div className="pile-col">
+                  <Pile label={T.extra} count={self.extraCount} lang={lang} />
+                  <Pile label={T.deck} count={self.deckCount} lang={lang} />
+                </div>
+                <div className="zone-grid">
                   <span className="zone-label">{T.monsters}</span>
                   <div className="zone-row">
                     {self.monsters.map((c, i) => (
@@ -155,8 +163,6 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
                         state={c ? stateOf(c.uid, selected, isTarget, picked, options, view.attack) : ""} />
                     ))}
                   </div>
-                </div>
-                <div className="zone-col">
                   <span className="zone-label">{T.spellTraps}</span>
                   <div className="zone-row">
                     {self.spellTraps.map((c, i) => (
@@ -164,6 +170,10 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
                         state={c ? stateOf(c.uid, selected, isTarget, picked, options, view.attack) : ""} />
                     ))}
                   </div>
+                </div>
+                <div className="pile-col">
+                  <Pile label={T.gy} count={self.gy.length} top={self.gy.at(-1)} lang={lang} onClick={() => setPile({ owner: self.id, kind: "gy" })} />
+                  <Pile label={T.banished} count={self.banished.length} top={self.banished.at(-1)} lang={lang} onClick={() => setPile({ owner: self.id, kind: "banished" })} />
                 </div>
               </div>
 
@@ -230,6 +240,31 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
         </aside>
       </div>
 
+      {pile && (() => {
+        const owner = players.find((p) => p.id === pile.owner);
+        const cards = owner ? [...owner[pile.kind]].reverse() : [];
+        return (
+          <div className="overlay" role="dialog" aria-modal="true" aria-label={T[pile.kind]} onClick={() => setPile(null)}>
+            <div className="card pile-view" onClick={(e) => e.stopPropagation()}>
+              <div className="pile-head">
+                <strong>
+                  {T[pile.kind]} {T.pileOf} {nameOf(pile.owner)} ({cards.length})
+                </strong>
+                <button type="button" className="ghost" onClick={() => setPile(null)}>
+                  {T.close}
+                </button>
+              </div>
+              <div className="pile-list">
+                {cards.length === 0 && <span className="muted small">{T.empty}</span>}
+                {cards.map((c) => (
+                  <HandCard key={c.uid} v={c} lang={lang} selected={selected === c.uid} usable={false} onClick={() => { setSelected(c.uid); setPile(null); }} />
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       {view.over && (
         <div className="overlay" role="dialog" aria-modal="true">
           <div className="card over-card">
@@ -295,6 +330,23 @@ function FieldCard({ v, lang, big, st, onClick, state }: { v: CardView | null; l
   );
 }
 
+/** Một chồng bài (Deck, Extra, Mộ, Trục xuất): tên, số lá, lá trên cùng. */
+function Pile({ label, count, top, lang, onClick }: { label: string; count: number; top?: CardView; lang: Lang; onClick?: () => void }) {
+  const body = (
+    <>
+      <span className="pile-label">{label}</span>
+      <span className="pile-count">{count}</span>
+      {top && <span className="pile-top">{cardName(top.cardId, lang, top.token)}</span>}
+    </>
+  );
+  if (!onClick) return <div className="pile">{body}</div>;
+  return (
+    <button type="button" className="pile" style={top ? { borderColor: cardColor(top) } : undefined} onClick={onClick}>
+      {body}
+    </button>
+  );
+}
+
 function HandCard({ v, lang, selected, usable, onClick }: { v: CardView; lang: Lang; selected: boolean; usable: boolean; onClick: () => void }) {
   const c = v.cardId ? CARD_BY_ID.get(v.cardId) : undefined;
   const stat = c && (c.type === "monster" || c.type === "fusion") ? `★${c.level} · ${c.atk}/${c.def}` : c ? (c.type === "spell" ? "Spell" : "Trap") : "";
@@ -316,6 +368,7 @@ function OpponentPanel({
   isTarget,
   picked,
   attack,
+  onPile,
 }: {
   p: DuelPlayerView;
   lang: Lang;
@@ -325,6 +378,7 @@ function OpponentPanel({
   isTarget: (uid: string) => boolean;
   picked: string[];
   attack: DuelView["attack"];
+  onPile: (kind: "gy" | "banished") => void;
 }) {
   const T = dt(lang);
   const st = (uid: string) => {
@@ -345,7 +399,7 @@ function OpponentPanel({
             {!p.connected && <span className="seat-tag warn"> {T.offline}</span>}
           </span>
           <span className="muted small">
-            {T.hand} {p.handCount} · {T.deck} {p.deckCount} · {T.gy} {p.gy.length}
+            {T.hand} {p.handCount} · {T.deck} {p.deckCount} · {T.extra} {p.extraCount}
           </span>
         </div>
         <span className="lp-mid">{p.eliminated ? T.eliminated : p.lp}</span>
@@ -360,6 +414,14 @@ function OpponentPanel({
         {p.spellTraps.map((c, i) => (
           <FieldCard key={c?.uid ?? `s${i}`} v={c} lang={lang} st onClick={c ? () => onCard(c.uid) : undefined} state={c ? st(c.uid) : ""} />
         ))}
+      </div>
+      <div className="opp-piles">
+        <button type="button" className="chip" onClick={() => onPile("gy")}>
+          {T.gy} {p.gy.length}
+        </button>
+        <button type="button" className="chip" onClick={() => onPile("banished")}>
+          {T.banished} {p.banished.length}
+        </button>
       </div>
     </div>
   );
