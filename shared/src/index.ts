@@ -21,6 +21,8 @@ export interface LobbyPlayerView {
   isHost: boolean;
   connected: boolean;
   isYou: boolean;
+  /** Người chơi máy (chủ phòng thêm vào ghế trống). */
+  isBot: boolean;
 }
 
 export interface LobbyView {
@@ -57,6 +59,10 @@ export const ClientMsg = {
   Ready: "ready",
   /** Trả lời câu hỏi trong trận: string[] id lựa chọn. */
   Answer: "answer",
+  /** Chủ phòng thêm 1 máy vào ghế trống. */
+  AddBot: "addBot",
+  /** Chủ phòng bỏ 1 máy: string id của máy. */
+  RemoveBot: "removeBot",
 } as const;
 
 /** Tin nhắn server -> client. */
@@ -66,7 +72,7 @@ export const ServerMsg = {
 } as const;
 
 export interface ErrorPayload {
-  code: "not_host" | "not_enough_players" | "bad_nickname" | "wrong_phase" | "bad_pick" | "not_your_turn" | "bad_deck" | "bad_answer";
+  code: "not_host" | "not_enough_players" | "bad_nickname" | "wrong_phase" | "bad_pick" | "not_your_turn" | "bad_deck" | "bad_answer" | "room_full";
 }
 
 /** Làm sạch nickname: bỏ khoảng trắng thừa, cắt độ dài. Trả về null nếu rỗng. */
