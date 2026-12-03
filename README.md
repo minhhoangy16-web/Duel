@@ -17,6 +17,8 @@ Tài liệu thiết kế:
 | `shared/` | Kiểu dữ liệu và hằng số dùng chung cho máy chủ và trang web |
 | `server/` | Máy chủ trận đấu (Colyseus). Giữ phòng, là "trọng tài" quyết định mọi thứ |
 | `client/` | Trang web người chơi mở (React + Vite), có tiếng Việt và tiếng Anh |
+| `shared/src/cards/` | Cube 180 lá. Hiệu ứng ghép từ khối, chữ trên bài tự sinh bằng tiếng Việt và tiếng Anh |
+| `docs/cards/` | Danh sách lá xuất ra để đọc (`cards.vi.md`, `cards.en.md`) và cho máy (`cards.json`). Tạo lại: `npm run cards:export -w server` |
 
 ## Chạy thử trên máy (dành cho lập trình viên)
 
@@ -35,6 +37,7 @@ Trang web tự tìm máy chủ ở cùng địa chỉ, cổng 2567. Khi đưa l�
 ## Tiến độ
 
 - [x] M1: phòng chờ tối đa 4 người, link mời, vào lại khi tải lại trang hoặc rớt mạng (giữ chỗ 2 phút)
+- [x] Bộ bài: đủ 180 lá dạng dữ liệu (80 quái, 20 Fusion, 50 Spell, 30 Trap)
 - [ ] M2: draft online và xếp deck
 - [ ] M3: bàn đấu tự động
 - [ ] M4: luật battle royale và đủ bộ bài
