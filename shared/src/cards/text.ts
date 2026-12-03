@@ -357,11 +357,6 @@ export function cardText(card: Card, lang: Lang): string[] {
   const vi = lang === "vi";
   if (card.type === "fusion") {
     lines.push(card.materials.map((m) => materialText(m, lang)).join(" + "));
-    lines.push(
-      vi
-        ? "Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ."
-        : "Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY.",
-    );
   }
   if (card.type === "spell" && card.subtype === "equip" && card.equipFilter) {
     lines.push(vi ? `Chỉ trang bị cho ${monsterPhrase(lang, 1, card.equipFilter)}.` : `Equip only to ${monsterPhrase(lang, 1, card.equipFilter).replace(/^1 /, "a ")}.`);

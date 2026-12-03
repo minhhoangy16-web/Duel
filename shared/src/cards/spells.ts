@@ -1,8 +1,9 @@
-// Spell. Tên riêng trong game (Sweet Madame, Stellar Jade...) giữ nguyên ở cả 2 ngôn ngữ.
+// Spell. Trừ lá Dung Hợp, mọi Spell đều dùng được cho quái của cả 4 game.
+// Tên riêng trong game (Sweet Madame, Stellar Jade...) giữ nguyên ở cả 2 ngôn ngữ.
 import {
   EQUIPPED, SAME, STANDBY,
   act, all, aura, banish, bounce, buff, damage, destroy, discard, draw, equip, flipPos, grant, heal,
-  mon, on, randomDiscard, recoverMon, searchMon, searchSpell, spell, st, summonFrom, token,
+  mon, on, randomDiscard, recoverMon, searchMon, searchSpell, searchTrap, spell, st, summonFrom, token,
 } from "./build.ts";
 import type { SpellCard } from "./types.ts";
 
@@ -15,10 +16,10 @@ export const SPELLS: SpellCard[] = [
   spell({ vi: "Hộp Gacha", en: "Gacha Box" }, "normal", act(draw(3), discard(2))),
   spell({ vi: "Mì Ramen Phố Sáu", en: "Sixth Street Ramen" }, "normal", act(heal(500), draw(1))),
   spell("Stellar Jade", "normal", act(searchMon({ maxLevel: 4 }))),
-  spell({ vi: "Ủy Thác Hội Mạo Hiểm", en: "Adventurers' Guild Commission" }, "normal", act(searchMon({ game: "genshin", maxLevel: 4 }))),
-  spell({ vi: "Vé Tàu Astral Express", en: "Astral Express Ticket" }, "normal", act(searchMon({ game: "hsr", maxLevel: 4 }))),
-  spell({ vi: "Lệnh Điều Động Valkyrie", en: "Valkyrie Deployment Order" }, "normal", act(searchMon({ game: "hi3", maxLevel: 4 }))),
-  spell({ vi: "Ủy Thác Inter-Knot", en: "Inter-Knot Commission" }, "normal", act(searchMon({ game: "zzz", maxLevel: 4 }))),
+  spell({ vi: "Ủy Thác Hội Mạo Hiểm", en: "Adventurers' Guild Commission" }, "normal", act(searchMon({ maxAtk: 1500 }))),
+  spell({ vi: "Vé Tàu Astral Express", en: "Astral Express Ticket" }, "normal", act(searchTrap)),
+  spell({ vi: "Lệnh Điều Động Valkyrie", en: "Valkyrie Deployment Order" }, "normal", act(summonFrom("hand", { maxLevel: 4 }))),
+  spell({ vi: "Ủy Thác Inter-Knot", en: "Inter-Knot Commission" }, "normal", act(searchMon({ minLevel: 5 }))),
   spell({ vi: "Thư Viện Sumeru", en: "Sumeru Library" }, "normal", act(searchSpell)),
   spell({ vi: "Ký Ức Vĩnh Hằng", en: "Eternal Memory" }, "normal", act(recoverMon())),
   // ---------- Normal Spell: hồi LP, sát thương ----------
@@ -56,16 +57,16 @@ export const SPELLS: SpellCard[] = [
   spell({ vi: "Dịch Chuyển Tọa Độ", en: "Teleport Waypoint" }, "quickplay", act(bounce(mon("you")))),
   // ---------- Equip Spell ----------
   equip("Mistsplitter Reforged", undefined, aura(EQUIPPED, 500)),
-  equip("Primordial Jade Cutter", { game: "genshin" }, aura(EQUIPPED, 800)),
-  equip({ vi: "Nón Ánh Sáng: Nhân Danh Thế Giới", en: "Light Cone: In the Name of the World" }, { game: "hsr" }, aura(EQUIPPED, 600, undefined, "piercing")),
-  equip({ vi: "Stigmata Elysia", en: "Elysia Stigmata" }, { game: "hi3" }, aura(EQUIPPED, 500, undefined, "battleIndestructibleOnce")),
-  equip({ vi: "W-Engine: Đệm Thép", en: "W-Engine: Steel Cushion" }, { game: "zzz" }, aura(EQUIPPED, 600, undefined, "stImmune")),
+  equip("Primordial Jade Cutter", undefined, aura(EQUIPPED, 800)),
+  equip({ vi: "Nón Ánh Sáng: Nhân Danh Thế Giới", en: "Light Cone: In the Name of the World" }, undefined, aura(EQUIPPED, 500, undefined, "piercing")),
+  equip({ vi: "Stigmata Elysia", en: "Elysia Stigmata" }, undefined, aura(EQUIPPED, 500, undefined, "battleIndestructibleOnce")),
+  equip({ vi: "W-Engine: Đệm Thép", en: "W-Engine: Steel Cushion" }, undefined, aura(EQUIPPED, 500, undefined, "stImmune")),
   equip({ vi: "Thương Hắc Long", en: "Black Dragon Spear" }, undefined, aura(EQUIPPED, 300, undefined, "doubleAttack")),
   // ---------- Continuous Spell ----------
-  spell({ vi: "Phúc Lành Teyvat", en: "Blessing of Teyvat" }, "continuous", aura(all("you", { game: "genshin" }), 300)),
-  spell("Astral Express", "continuous", aura(all("you", { game: "hsr" }), 300)),
-  spell("Hyperion", "continuous", aura(all("you", { game: "hi3" }), 300)),
-  spell("New Eridu", "continuous", aura(all("you", { game: "zzz" }), 300)),
+  spell({ vi: "Phúc Lành Teyvat", en: "Blessing of Teyvat" }, "continuous", aura(all("you"), 200)),
+  spell("Astral Express", "continuous", aura(all("you", { maxLevel: 4 }), 300)),
+  spell("Hyperion", "continuous", aura(all("you", { minLevel: 5 }), 500)),
+  spell("New Eridu", "continuous", aura(all("you"), undefined, 500)),
   spell({ vi: "Lễ Hội Hải Đăng", en: "Lantern Rite" }, "continuous", on(STANDBY, heal(300))),
   spell({ vi: "Pháo Hoa Naganohara", en: "Naganohara Fireworks" }, "continuous", on(STANDBY, damage(200, "allOpp"))),
 ];

@@ -104,26 +104,26 @@
 
 | Tên | Thuộc tính | Lv | ATK / DEF | Hiệu ứng |
 | --- | --- | --- | --- | --- |
-| Barbatos | GIÓ | 8 | 2800 / 2200 | "Venti" + 1 quái GIÓ. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này được Triệu hồi Đặc biệt: đưa mọi lá Spell/Trap của người đối diện về tay chủ nó. Lá này được tấn công trực tiếp. |
-| Morax | ĐẤT | 10 | 3300 / 3000 | "Zhongli" + 1 quái ĐẤT. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này được Triệu hồi Đặc biệt: đổi mọi quái của người đối diện sang tư thế phòng thủ. Lá này không bị phá hủy bởi Spell/Trap. |
-| Raiden Ei | ÁNH SÁNG | 9 | 3200 / 2600 | "Raiden Shogun" + 1 quái ÁNH SÁNG. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Lá này gây sát thương xuyên thủ. Lá này được tấn công 2 lần mỗi Battle Phase. |
-| Darknight Hero Diluc | LỬA | 6 | 2500 / 1800 | "Diluc" + 1 quái LỬA. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Lá này gây sát thương xuyên thủ. Khi lá này phá hủy quái trong chiến đấu: gây 500 sát thương cho chủ quái đó. |
-| Tartaglia (Foul Legacy) | NƯỚC | 7 | 2700 / 2000 | "Childe" + 1 quái NƯỚC. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Lá này được tấn công 2 lần mỗi Battle Phase. |
-| Focalors | NƯỚC | 8 | 2600 / 2800 | "Furina" + 1 quái NƯỚC. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này được Triệu hồi Đặc biệt: hồi 1000 LP. Mỗi Standby Phase của bạn: gây 300 sát thương cho mọi đối thủ. |
-| Imbibitor Lunae | NƯỚC | 7 | 2800 / 2200 | "Dan Heng" + 1 quái NƯỚC. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Lá này được tấn công 2 lần mỗi Battle Phase. |
-| March 7th (The Hunt) | ÁNH SÁNG | 6 | 2400 / 1600 | "March 7th" + 1 quái ÁNH SÁNG. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này được Triệu hồi Đặc biệt: phá hủy 1 lá Spell/Trap trên sân. Lá này không bị phá hủy trong chiến đấu lần đầu mỗi lượt. |
-| SAM | LỬA | 8 | 3000 / 2500 | "Firefly" + 1 quái LỬA. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Lá này không bị phá hủy trong chiến đấu. Khi lá này phá hủy quái trong chiến đấu: gây 800 sát thương cho chủ quái đó. |
-| Trailblazer (Preservation) | LỬA | 6 | 1800 / 2800 | "Trailblazer" + 1 quái LỬA. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Lá này không bị phá hủy trong chiến đấu. Khi lá này ngửa trên sân: mọi quái khác của bạn +500 DEF. |
-| Silver Wolf LV.999 | BÓNG TỐI | 7 | 2600 / 2000 | "Silver Wolf" + 1 quái BÓNG TỐI. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này được Triệu hồi Đặc biệt: phá hủy mọi lá Spell/Trap của người đối diện. |
-| Herrscher of Finality | ÁNH SÁNG | 8 | 3000 / 2500 | "Kiana" + 1 quái ÁNH SÁNG. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này được Triệu hồi Đặc biệt: phá hủy 1 quái của 1 đối thủ. Lá này gây sát thương xuyên thủ. |
-| Herrscher of Flamescion | LỬA | 8 | 2900 / 2300 | "Kiana" + 1 quái LỬA. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này được Triệu hồi Đặc biệt: gây 800 sát thương cho 1 đối thủ. Khi lá này phá hủy quái trong chiến đấu: gây 500 sát thương cho chủ quái đó. |
-| Herrscher of Thunder | ÁNH SÁNG | 8 | 2900 / 2400 | "Raiden Mei" + 1 quái ÁNH SÁNG. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này tuyên bố tấn công: gây 500 sát thương cho 1 đối thủ. Lá này gây sát thương xuyên thủ. |
-| Herrscher of Sentience | LỬA | 7 | 2600 / 2600 | "Fu Hua" + 1 quái LỬA. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Lá này không bị phá hủy trong chiến đấu. Khi lá này bị tấn công: gây 500 sát thương cho người tấn công. |
-| Seele (Stygian Nymph) | BÓNG TỐI | 7 | 2700 / 1800 | "Seele" + 1 quái BÓNG TỐI. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này được Triệu hồi Đặc biệt: Triệu hồi Đặc biệt 1 "Seele" từ mộ của bạn. Khi lá này ngửa trên sân: mọi quái BÓNG TỐI khác của bạn +300 ATK. |
-| Herrscher of Human: Ego | NƯỚC | 8 | 2900 / 2600 | "Elysia" + 1 quái NƯỚC. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này được Triệu hồi Đặc biệt: hồi 1500 LP. Khi lá này ngửa trên sân: mọi quái khác của bạn +500 ATK. |
-| Soldier 0 Anby | ÁNH SÁNG | 7 | 2700 / 1800 | "Anby" + 1 quái ÁNH SÁNG. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Khi lá này được Triệu hồi Đặc biệt: đổi mọi quái tư thế phòng thủ của người đối diện sang tư thế tấn công. Lá này được tấn công 2 lần mỗi Battle Phase. |
-| Starlight Knight Billy | ĐẤT | 6 | 2400 / 1500 | "Billy" + 1 quái ĐẤT. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Lá này được tấn công 2 lần mỗi Battle Phase. Lá này không bị phá hủy bởi Spell/Trap. |
-| Ellen (Shark Form) | NƯỚC | 7 | 2700 / 1900 | "Ellen" + 1 quái NƯỚC. Cũng có thể Triệu hồi Đặc biệt từ Extra Deck bằng cách gửi các nguyên liệu trên từ sân của bạn vào mộ. Lá này gây sát thương xuyên thủ. Khi lá này phá hủy quái trong chiến đấu: rút 1 lá. |
+| Barbatos | GIÓ | 8 | 2800 / 2200 | "Venti" + 1 quái GIÓ. Khi lá này được Triệu hồi Đặc biệt: đưa mọi lá Spell/Trap của người đối diện về tay chủ nó. Lá này được tấn công trực tiếp. |
+| Morax | ĐẤT | 10 | 3300 / 3000 | "Zhongli" + 1 quái ĐẤT. Khi lá này được Triệu hồi Đặc biệt: đổi mọi quái của người đối diện sang tư thế phòng thủ. Lá này không bị phá hủy bởi Spell/Trap. |
+| Raiden Ei | ÁNH SÁNG | 9 | 3200 / 2600 | "Raiden Shogun" + 1 quái ÁNH SÁNG. Lá này gây sát thương xuyên thủ. Lá này được tấn công 2 lần mỗi Battle Phase. |
+| Darknight Hero Diluc | LỬA | 6 | 2500 / 1800 | "Diluc" + 1 quái LỬA. Lá này gây sát thương xuyên thủ. Khi lá này phá hủy quái trong chiến đấu: gây 500 sát thương cho chủ quái đó. |
+| Tartaglia (Foul Legacy) | NƯỚC | 7 | 2700 / 2000 | "Childe" + 1 quái NƯỚC. Lá này được tấn công 2 lần mỗi Battle Phase. |
+| Focalors | NƯỚC | 8 | 2600 / 2800 | "Furina" + 1 quái NƯỚC. Khi lá này được Triệu hồi Đặc biệt: hồi 1000 LP. Mỗi Standby Phase của bạn: gây 300 sát thương cho mọi đối thủ. |
+| Imbibitor Lunae | NƯỚC | 7 | 2800 / 2200 | "Dan Heng" + 1 quái NƯỚC. Lá này được tấn công 2 lần mỗi Battle Phase. |
+| March 7th (The Hunt) | ÁNH SÁNG | 6 | 2400 / 1600 | "March 7th" + 1 quái ÁNH SÁNG. Khi lá này được Triệu hồi Đặc biệt: phá hủy 1 lá Spell/Trap trên sân. Lá này không bị phá hủy trong chiến đấu lần đầu mỗi lượt. |
+| SAM | LỬA | 8 | 3000 / 2500 | "Firefly" + 1 quái LỬA. Lá này không bị phá hủy trong chiến đấu. Khi lá này phá hủy quái trong chiến đấu: gây 800 sát thương cho chủ quái đó. |
+| Trailblazer (Preservation) | LỬA | 6 | 1800 / 2800 | "Trailblazer" + 1 quái LỬA. Lá này không bị phá hủy trong chiến đấu. Khi lá này ngửa trên sân: mọi quái khác của bạn +500 DEF. |
+| Silver Wolf LV.999 | BÓNG TỐI | 7 | 2600 / 2000 | "Silver Wolf" + 1 quái BÓNG TỐI. Khi lá này được Triệu hồi Đặc biệt: phá hủy mọi lá Spell/Trap của người đối diện. |
+| Herrscher of Finality | ÁNH SÁNG | 8 | 3000 / 2500 | "Kiana" + 1 quái ÁNH SÁNG. Khi lá này được Triệu hồi Đặc biệt: phá hủy 1 quái của 1 đối thủ. Lá này gây sát thương xuyên thủ. |
+| Herrscher of Flamescion | LỬA | 8 | 2900 / 2300 | "Kiana" + 1 quái LỬA. Khi lá này được Triệu hồi Đặc biệt: gây 800 sát thương cho 1 đối thủ. Khi lá này phá hủy quái trong chiến đấu: gây 500 sát thương cho chủ quái đó. |
+| Herrscher of Thunder | ÁNH SÁNG | 8 | 2900 / 2400 | "Raiden Mei" + 1 quái ÁNH SÁNG. Khi lá này tuyên bố tấn công: gây 500 sát thương cho 1 đối thủ. Lá này gây sát thương xuyên thủ. |
+| Herrscher of Sentience | LỬA | 7 | 2600 / 2600 | "Fu Hua" + 1 quái LỬA. Lá này không bị phá hủy trong chiến đấu. Khi lá này bị tấn công: gây 500 sát thương cho người tấn công. |
+| Seele (Stygian Nymph) | BÓNG TỐI | 7 | 2700 / 1800 | "Seele" + 1 quái BÓNG TỐI. Khi lá này được Triệu hồi Đặc biệt: Triệu hồi Đặc biệt 1 "Seele" từ mộ của bạn. Khi lá này ngửa trên sân: mọi quái BÓNG TỐI khác của bạn +300 ATK. |
+| Herrscher of Human: Ego | NƯỚC | 8 | 2900 / 2600 | "Elysia" + 1 quái NƯỚC. Khi lá này được Triệu hồi Đặc biệt: hồi 1500 LP. Khi lá này ngửa trên sân: mọi quái khác của bạn +500 ATK. |
+| Soldier 0 Anby | ÁNH SÁNG | 7 | 2700 / 1800 | "Anby" + 1 quái ÁNH SÁNG. Khi lá này được Triệu hồi Đặc biệt: đổi mọi quái tư thế phòng thủ của người đối diện sang tư thế tấn công. Lá này được tấn công 2 lần mỗi Battle Phase. |
+| Starlight Knight Billy | ĐẤT | 6 | 2400 / 1500 | "Billy" + 1 quái ĐẤT. Lá này được tấn công 2 lần mỗi Battle Phase. Lá này không bị phá hủy bởi Spell/Trap. |
+| Ellen (Shark Form) | NƯỚC | 7 | 2700 / 1900 | "Ellen" + 1 quái NƯỚC. Lá này gây sát thương xuyên thủ. Khi lá này phá hủy quái trong chiến đấu: rút 1 lá. |
 
 ## Spell (50)
 
@@ -133,10 +133,10 @@
 | Hộp Gacha | Spell | Rút 3 lá, rồi bỏ 2 lá trên tay. |
 | Mì Ramen Phố Sáu | Spell | Hồi 500 LP, rồi rút 1 lá. |
 | Stellar Jade | Spell | Tìm 1 quái Lv 4 trở xuống từ deck lên tay. |
-| Ủy Thác Hội Mạo Hiểm | Spell | Tìm 1 quái Genshin Lv 4 trở xuống từ deck lên tay. |
-| Vé Tàu Astral Express | Spell | Tìm 1 quái Star Rail Lv 4 trở xuống từ deck lên tay. |
-| Lệnh Điều Động Valkyrie | Spell | Tìm 1 quái Honkai 3rd Lv 4 trở xuống từ deck lên tay. |
-| Ủy Thác Inter-Knot | Spell | Tìm 1 quái ZZZ Lv 4 trở xuống từ deck lên tay. |
+| Ủy Thác Hội Mạo Hiểm | Spell | Tìm 1 quái có 1500 ATK trở xuống từ deck lên tay. |
+| Vé Tàu Astral Express | Spell | Tìm 1 lá Trap từ deck lên tay. |
+| Lệnh Điều Động Valkyrie | Spell | Triệu hồi Đặc biệt 1 quái Lv 4 trở xuống từ tay của bạn. |
+| Ủy Thác Inter-Knot | Spell | Tìm 1 quái Lv 5 trở lên từ deck lên tay. |
 | Thư Viện Sumeru | Spell | Tìm 1 lá Spell từ deck lên tay. |
 | Ký Ức Vĩnh Hằng | Spell | Lấy 1 quái từ mộ của bạn về tay. |
 | Sweet Madame | Spell | Hồi 1000 LP. |
@@ -168,15 +168,15 @@
 | Đỡ Đòn | Quick-Play Spell | 1 quái của 1 đối thủ −700 ATK đến hết lượt. |
 | Dịch Chuyển Tọa Độ | Quick-Play Spell | Đưa 1 quái của bạn về tay chủ nó. |
 | Mistsplitter Reforged | Equip Spell | Quái được trang bị +500 ATK. |
-| Primordial Jade Cutter | Equip Spell | Chỉ trang bị cho 1 quái Genshin. Quái được trang bị +800 ATK. |
-| Nón Ánh Sáng: Nhân Danh Thế Giới | Equip Spell | Chỉ trang bị cho 1 quái Star Rail. Quái được trang bị +600 ATK và gây sát thương xuyên thủ. |
-| Stigmata Elysia | Equip Spell | Chỉ trang bị cho 1 quái Honkai 3rd. Quái được trang bị +500 ATK và không bị phá hủy trong chiến đấu lần đầu mỗi lượt. |
-| W-Engine: Đệm Thép | Equip Spell | Chỉ trang bị cho 1 quái ZZZ. Quái được trang bị +600 ATK và không bị phá hủy bởi Spell/Trap. |
+| Primordial Jade Cutter | Equip Spell | Quái được trang bị +800 ATK. |
+| Nón Ánh Sáng: Nhân Danh Thế Giới | Equip Spell | Quái được trang bị +500 ATK và gây sát thương xuyên thủ. |
+| Stigmata Elysia | Equip Spell | Quái được trang bị +500 ATK và không bị phá hủy trong chiến đấu lần đầu mỗi lượt. |
+| W-Engine: Đệm Thép | Equip Spell | Quái được trang bị +500 ATK và không bị phá hủy bởi Spell/Trap. |
 | Thương Hắc Long | Equip Spell | Quái được trang bị +300 ATK và được tấn công 2 lần mỗi Battle Phase. |
-| Phúc Lành Teyvat | Continuous Spell | Mọi quái Genshin của bạn +300 ATK. |
-| Astral Express | Continuous Spell | Mọi quái Star Rail của bạn +300 ATK. |
-| Hyperion | Continuous Spell | Mọi quái Honkai 3rd của bạn +300 ATK. |
-| New Eridu | Continuous Spell | Mọi quái ZZZ của bạn +300 ATK. |
+| Phúc Lành Teyvat | Continuous Spell | Mọi quái của bạn +200 ATK. |
+| Astral Express | Continuous Spell | Mọi quái Lv 4 trở xuống của bạn +300 ATK. |
+| Hyperion | Continuous Spell | Mọi quái Lv 5 trở lên của bạn +500 ATK. |
+| New Eridu | Continuous Spell | Mọi quái của bạn +500 DEF. |
 | Lễ Hội Hải Đăng | Continuous Spell | Mỗi Standby Phase của bạn: hồi 300 LP. |
 | Pháo Hoa Naganohara | Continuous Spell | Mỗi Standby Phase của bạn: gây 200 sát thương cho mọi đối thủ. |
 

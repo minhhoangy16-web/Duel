@@ -82,3 +82,14 @@ test("hiệu ứng xóa sạch chỉ nhắm người đối diện hoặc cả b
     }
   }
 });
+
+test("Spell không chia theo phe, trừ lá Dung Hợp", () => {
+  for (const c of SPELLS) {
+    if (c.effects.some((e) => e.kind === "trigger" && e.actions.some((a) => a.do === "fusion"))) continue;
+    assert.doesNotMatch(JSON.stringify(c), /"game"/, `${c.name.en} chỉ dành cho 1 game`);
+  }
+});
+
+test("Fusion chỉ triệu hồi bằng lá Dung Hợp", () => {
+  for (const c of FUSIONS) assert.doesNotMatch(cardText(c, "vi").join(" "), /gửi các nguyên liệu/);
+});

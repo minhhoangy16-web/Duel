@@ -104,26 +104,26 @@
 
 | Name | Attribute | Lv | ATK / DEF | Effect |
 | --- | --- | --- | --- | --- |
-| Barbatos | WIND | 8 | 2800 / 2200 | "Venti" + 1 WIND monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card is Special Summoned: Return all Spells/Traps the opposite player controls to the hand. This card can attack directly. |
-| Morax | EARTH | 10 | 3300 / 3000 | "Zhongli" + 1 EARTH monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card is Special Summoned: Change all monsters the opposite player controls to Defense Position. This card cannot be destroyed by Spell/Trap effects. |
-| Raiden Ei | LIGHT | 9 | 3200 / 2600 | "Raiden Shogun" + 1 LIGHT monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. This card inflicts piercing battle damage. This card can make 2 attacks each Battle Phase. |
-| Darknight Hero Diluc | FIRE | 6 | 2500 / 1800 | "Diluc" + 1 FIRE monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. This card inflicts piercing battle damage. When this card destroys a monster by battle: Inflict 500 damage to that monster's controller. |
-| Tartaglia (Foul Legacy) | WATER | 7 | 2700 / 2000 | "Childe" + 1 WATER monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. This card can make 2 attacks each Battle Phase. |
-| Focalors | WATER | 8 | 2600 / 2800 | "Furina" + 1 WATER monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card is Special Summoned: Gain 1000 LP. During each of your Standby Phases: Inflict 300 damage to each opponent. |
-| Imbibitor Lunae | WATER | 7 | 2800 / 2200 | "Dan Heng" + 1 WATER monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. This card can make 2 attacks each Battle Phase. |
-| March 7th (The Hunt) | LIGHT | 6 | 2400 / 1600 | "March 7th" + 1 LIGHT monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card is Special Summoned: Destroy 1 Spell/Trap on the field. This card cannot be destroyed by battle the first time each turn. |
-| SAM | FIRE | 8 | 3000 / 2500 | "Firefly" + 1 FIRE monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. This card cannot be destroyed by battle. When this card destroys a monster by battle: Inflict 800 damage to that monster's controller. |
-| Trailblazer (Preservation) | FIRE | 6 | 1800 / 2800 | "Trailblazer" + 1 FIRE monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. This card cannot be destroyed by battle. While this card is face-up on the field: All other monsters you control gain 500 DEF. |
-| Silver Wolf LV.999 | DARK | 7 | 2600 / 2000 | "Silver Wolf" + 1 DARK monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card is Special Summoned: Destroy all Spells/Traps the opposite player controls. |
-| Herrscher of Finality | LIGHT | 8 | 3000 / 2500 | "Kiana" + 1 LIGHT monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card is Special Summoned: Destroy 1 monster an opponent controls. This card inflicts piercing battle damage. |
-| Herrscher of Flamescion | FIRE | 8 | 2900 / 2300 | "Kiana" + 1 FIRE monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card is Special Summoned: Inflict 800 damage to 1 opponent. When this card destroys a monster by battle: Inflict 500 damage to that monster's controller. |
-| Herrscher of Thunder | LIGHT | 8 | 2900 / 2400 | "Raiden Mei" + 1 LIGHT monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card declares an attack: Inflict 500 damage to 1 opponent. This card inflicts piercing battle damage. |
-| Herrscher of Sentience | FIRE | 7 | 2600 / 2600 | "Fu Hua" + 1 FIRE monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. This card cannot be destroyed by battle. When this card is attacked: Inflict 500 damage to the attacking player. |
-| Seele (Stygian Nymph) | DARK | 7 | 2700 / 1800 | "Seele" + 1 DARK monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card is Special Summoned: Special Summon 1 "Seele" from your GY. While this card is face-up on the field: All other DARK monsters you control gain 300 ATK. |
-| Herrscher of Human: Ego | WATER | 8 | 2900 / 2600 | "Elysia" + 1 WATER monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card is Special Summoned: Gain 1500 LP. While this card is face-up on the field: All other monsters you control gain 500 ATK. |
-| Soldier 0 Anby | LIGHT | 7 | 2700 / 1800 | "Anby" + 1 LIGHT monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. When this card is Special Summoned: Change all Defense Position monsters the opposite player controls to Attack Position. This card can make 2 attacks each Battle Phase. |
-| Starlight Knight Billy | EARTH | 6 | 2400 / 1500 | "Billy" + 1 EARTH monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. This card can make 2 attacks each Battle Phase. This card cannot be destroyed by Spell/Trap effects. |
-| Ellen (Shark Form) | WATER | 7 | 2700 / 1900 | "Ellen" + 1 WATER monster. Can also be Special Summoned from your Extra Deck by sending the above materials you control to the GY. This card inflicts piercing battle damage. When this card destroys a monster by battle: Draw 1 card. |
+| Barbatos | WIND | 8 | 2800 / 2200 | "Venti" + 1 WIND monster. When this card is Special Summoned: Return all Spells/Traps the opposite player controls to the hand. This card can attack directly. |
+| Morax | EARTH | 10 | 3300 / 3000 | "Zhongli" + 1 EARTH monster. When this card is Special Summoned: Change all monsters the opposite player controls to Defense Position. This card cannot be destroyed by Spell/Trap effects. |
+| Raiden Ei | LIGHT | 9 | 3200 / 2600 | "Raiden Shogun" + 1 LIGHT monster. This card inflicts piercing battle damage. This card can make 2 attacks each Battle Phase. |
+| Darknight Hero Diluc | FIRE | 6 | 2500 / 1800 | "Diluc" + 1 FIRE monster. This card inflicts piercing battle damage. When this card destroys a monster by battle: Inflict 500 damage to that monster's controller. |
+| Tartaglia (Foul Legacy) | WATER | 7 | 2700 / 2000 | "Childe" + 1 WATER monster. This card can make 2 attacks each Battle Phase. |
+| Focalors | WATER | 8 | 2600 / 2800 | "Furina" + 1 WATER monster. When this card is Special Summoned: Gain 1000 LP. During each of your Standby Phases: Inflict 300 damage to each opponent. |
+| Imbibitor Lunae | WATER | 7 | 2800 / 2200 | "Dan Heng" + 1 WATER monster. This card can make 2 attacks each Battle Phase. |
+| March 7th (The Hunt) | LIGHT | 6 | 2400 / 1600 | "March 7th" + 1 LIGHT monster. When this card is Special Summoned: Destroy 1 Spell/Trap on the field. This card cannot be destroyed by battle the first time each turn. |
+| SAM | FIRE | 8 | 3000 / 2500 | "Firefly" + 1 FIRE monster. This card cannot be destroyed by battle. When this card destroys a monster by battle: Inflict 800 damage to that monster's controller. |
+| Trailblazer (Preservation) | FIRE | 6 | 1800 / 2800 | "Trailblazer" + 1 FIRE monster. This card cannot be destroyed by battle. While this card is face-up on the field: All other monsters you control gain 500 DEF. |
+| Silver Wolf LV.999 | DARK | 7 | 2600 / 2000 | "Silver Wolf" + 1 DARK monster. When this card is Special Summoned: Destroy all Spells/Traps the opposite player controls. |
+| Herrscher of Finality | LIGHT | 8 | 3000 / 2500 | "Kiana" + 1 LIGHT monster. When this card is Special Summoned: Destroy 1 monster an opponent controls. This card inflicts piercing battle damage. |
+| Herrscher of Flamescion | FIRE | 8 | 2900 / 2300 | "Kiana" + 1 FIRE monster. When this card is Special Summoned: Inflict 800 damage to 1 opponent. When this card destroys a monster by battle: Inflict 500 damage to that monster's controller. |
+| Herrscher of Thunder | LIGHT | 8 | 2900 / 2400 | "Raiden Mei" + 1 LIGHT monster. When this card declares an attack: Inflict 500 damage to 1 opponent. This card inflicts piercing battle damage. |
+| Herrscher of Sentience | FIRE | 7 | 2600 / 2600 | "Fu Hua" + 1 FIRE monster. This card cannot be destroyed by battle. When this card is attacked: Inflict 500 damage to the attacking player. |
+| Seele (Stygian Nymph) | DARK | 7 | 2700 / 1800 | "Seele" + 1 DARK monster. When this card is Special Summoned: Special Summon 1 "Seele" from your GY. While this card is face-up on the field: All other DARK monsters you control gain 300 ATK. |
+| Herrscher of Human: Ego | WATER | 8 | 2900 / 2600 | "Elysia" + 1 WATER monster. When this card is Special Summoned: Gain 1500 LP. While this card is face-up on the field: All other monsters you control gain 500 ATK. |
+| Soldier 0 Anby | LIGHT | 7 | 2700 / 1800 | "Anby" + 1 LIGHT monster. When this card is Special Summoned: Change all Defense Position monsters the opposite player controls to Attack Position. This card can make 2 attacks each Battle Phase. |
+| Starlight Knight Billy | EARTH | 6 | 2400 / 1500 | "Billy" + 1 EARTH monster. This card can make 2 attacks each Battle Phase. This card cannot be destroyed by Spell/Trap effects. |
+| Ellen (Shark Form) | WATER | 7 | 2700 / 1900 | "Ellen" + 1 WATER monster. This card inflicts piercing battle damage. When this card destroys a monster by battle: Draw 1 card. |
 
 ## Spell (50)
 
@@ -133,10 +133,10 @@
 | Gacha Box | Spell | Draw 3 cards, then discard 2 cards. |
 | Sixth Street Ramen | Spell | Gain 500 LP, then draw 1 card. |
 | Stellar Jade | Spell | Add 1 Level 4 or lower monster from your Deck to your hand. |
-| Adventurers' Guild Commission | Spell | Add 1 Level 4 or lower Genshin monster from your Deck to your hand. |
-| Astral Express Ticket | Spell | Add 1 Level 4 or lower Star Rail monster from your Deck to your hand. |
-| Valkyrie Deployment Order | Spell | Add 1 Level 4 or lower Honkai 3rd monster from your Deck to your hand. |
-| Inter-Knot Commission | Spell | Add 1 Level 4 or lower ZZZ monster from your Deck to your hand. |
+| Adventurers' Guild Commission | Spell | Add 1 monster with 1500 or less ATK from your Deck to your hand. |
+| Astral Express Ticket | Spell | Add 1 Trap from your Deck to your hand. |
+| Valkyrie Deployment Order | Spell | Special Summon 1 Level 4 or lower monster from your hand. |
+| Inter-Knot Commission | Spell | Add 1 Level 5 or higher monster from your Deck to your hand. |
 | Sumeru Library | Spell | Add 1 Spell from your Deck to your hand. |
 | Eternal Memory | Spell | Add 1 monster from your GY to your hand. |
 | Sweet Madame | Spell | Gain 1000 LP. |
@@ -168,15 +168,15 @@
 | Parry | Quick-Play Spell | 1 monster an opponent controls loses 700 ATK until the end of this turn. |
 | Teleport Waypoint | Quick-Play Spell | Return 1 monster you control to the hand. |
 | Mistsplitter Reforged | Equip Spell | The equipped monster gains 500 ATK. |
-| Primordial Jade Cutter | Equip Spell | Equip only to a Genshin monster. The equipped monster gains 800 ATK. |
-| Light Cone: In the Name of the World | Equip Spell | Equip only to a Star Rail monster. The equipped monster gains 600 ATK and inflicts piercing battle damage. |
-| Elysia Stigmata | Equip Spell | Equip only to a Honkai 3rd monster. The equipped monster gains 500 ATK and cannot be destroyed by battle the first time each turn. |
-| W-Engine: Steel Cushion | Equip Spell | Equip only to a ZZZ monster. The equipped monster gains 600 ATK and cannot be destroyed by Spell/Trap effects. |
+| Primordial Jade Cutter | Equip Spell | The equipped monster gains 800 ATK. |
+| Light Cone: In the Name of the World | Equip Spell | The equipped monster gains 500 ATK and inflicts piercing battle damage. |
+| Elysia Stigmata | Equip Spell | The equipped monster gains 500 ATK and cannot be destroyed by battle the first time each turn. |
+| W-Engine: Steel Cushion | Equip Spell | The equipped monster gains 500 ATK and cannot be destroyed by Spell/Trap effects. |
 | Black Dragon Spear | Equip Spell | The equipped monster gains 300 ATK and can make 2 attacks each Battle Phase. |
-| Blessing of Teyvat | Continuous Spell | All Genshin monsters you control gain 300 ATK. |
-| Astral Express | Continuous Spell | All Star Rail monsters you control gain 300 ATK. |
-| Hyperion | Continuous Spell | All Honkai 3rd monsters you control gain 300 ATK. |
-| New Eridu | Continuous Spell | All ZZZ monsters you control gain 300 ATK. |
+| Blessing of Teyvat | Continuous Spell | All monsters you control gain 200 ATK. |
+| Astral Express | Continuous Spell | All Level 4 or lower monsters you control gain 300 ATK. |
+| Hyperion | Continuous Spell | All Level 5 or higher monsters you control gain 500 ATK. |
+| New Eridu | Continuous Spell | All monsters you control gain 500 DEF. |
 | Lantern Rite | Continuous Spell | During each of your Standby Phases: Gain 300 LP. |
 | Naganohara Fireworks | Continuous Spell | During each of your Standby Phases: Inflict 200 damage to each opponent. |
 
