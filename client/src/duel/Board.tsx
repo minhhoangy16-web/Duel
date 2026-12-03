@@ -1,35 +1,37 @@
-// Màn hình bàn đấu: đối thủ phía trên, sân của bạn phía dưới, chi tiết và nhật ký bên phải.
-import { useMemo, useState } from "react";
+// Màn hình bàn đấu (thiết kế của Gemini): đối thủ phía trên, sân của bạn ở giữa, bài trên tay phía dưới,
+// cột bên phải có chi tiết lá bài, ô câu hỏi và nhật ký trận.
+import { useMemo, useState, type ReactNode } from "react";
 import type { Room } from "@colyseus/sdk";
-import { CARD_BY_ID, ClientMsg, type CardView, type DuelPlayerView, type DuelView, type Phase, type PromptOption } from "@duel/shared";
+import { CARD_BY_ID, ClientMsg, type CardView, type DuelPlayerView, type DuelView, type LogEntry, type Phase, type PromptOption } from "@duel/shared";
 import type { Lang } from "../i18n.ts";
 import { Countdown } from "../Draft.tsx";
 import { cardDetail, cardName, dt, logText, reasonText } from "./text.ts";
 import "./board.css";
 
 const PHASES: Phase[] = ["draw", "standby", "main1", "battle", "main2", "end"];
+const TARGET_KEYS = new Set(["attackTarget", "target", "tribute", "equipTarget"]);
 
-const ATTR_COLOR: Record<string, string> = {
-  fire: "#e5734a",
-  water: "#4aa3e5",
-  wind: "#3fbf96",
-  earth: "#c9a04a",
-  light: "#b58cf0",
-  dark: "#8a8ca6",
-};
-
-/** Màu viền của lá: theo thuộc tính (quái) hoặc loại (Spell/Trap). */
-function cardColor(v: CardView | null | undefined): string {
-  if (!v) return "#33364a";
-  if (v.token) return ATTR_COLOR[v.token.attribute];
+/** Lớp màu viền của lá: theo thuộc tính (quái) hoặc loại (Spell/Trap). */
+function colorClass(v: CardView): string {
+  if (v.token) return `is-token attr-${v.token.attribute}`;
   const c = v.cardId ? CARD_BY_ID.get(v.cardId) : undefined;
-  if (!c) return "#44486a";
-  if (c.type === "spell") return "#3fb68b";
-  if (c.type === "trap") return "#d6669a";
-  return ATTR_COLOR[c.attribute];
+  if (!c) return "";
+  if (c.type === "spell") return "type-spell";
+  if (c.type === "trap") return "type-trap";
+  return `attr-${c.attribute}`;
 }
 
-export function Board({ view, room, lang, me }: { view: DuelView; room: Room; lang: Lang; me: string }) {
+/** Trạng thái của một lá trên bàn, để tô sáng. */
+interface CardState {
+  selected?: boolean;
+  playable?: boolean;
+  targetable?: boolean;
+  targeted?: boolean;
+  attacking?: boolean;
+  attacked?: boolean;
+}
+
+export function Board({ view, room, lang, me, controls }: { view: DuelView; room: Room; lang: Lang; me: string; controls?: ReactNode }) {
   const T = dt(lang);
   const [selected, setSelected] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
@@ -49,6 +51,12 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
     }
     return m;
   }, [players]);
+  // Quái đang được trang bị.
+  const equipped = useMemo(() => {
+    const s = new Set<string>();
+    for (const p of players) for (const c of p.spellTraps) if (c?.equippedTo) s.add(c.equippedTo);
+    return s;
+  }, [players]);
 
   const prompt = view.prompt;
   const mine = prompt?.player === me && !!prompt.options;
@@ -67,9 +75,9 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
   };
 
   // Các câu hỏi chọn lá trên sân thì bấm thẳng vào lá; còn lại hiện danh sách.
-  const boardPick = mine && (key === "attackTarget" || key === "target" || key === "tribute" || key === "equipTarget");
+  const boardPick = mine && !!key && TARGET_KEYS.has(key);
   const optionFor = (uid: string) => options.filter((o) => o.uid === uid);
-  const isTarget = (uid: string) => boardPick && options.some((o) => o.uid === uid && (o.act === "card"));
+  const isTarget = (uid: string) => boardPick && options.some((o) => o.uid === uid && o.act === "card");
 
   function clickCard(uid: string) {
     if (isTarget(uid)) {
@@ -81,10 +89,20 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
     setSelected(uid);
   }
 
+  const stateOf = (uid: string): CardState => ({
+    selected: selected === uid,
+    playable: options.some((o) => o.uid === uid && o.act !== "card"),
+    targetable: isTarget(uid),
+    targeted: options.some((o) => o.uid === uid && picked.includes(o.id)),
+    attacking: view.attack?.attacker === uid,
+    attacked: view.attack?.target === uid,
+  });
+
   const selView = selected ? byUid.get(selected) : undefined;
   const detail = selView ? cardDetail(selView, lang) : null;
-  const selActions = selected && mine && (key === "main" || key === "battle") ? optionFor(selected) : [];
-  const globalActions = mine && (key === "main" || key === "battle") ? options.filter((o) => !o.uid) : [];
+  const turnActions = mine && (key === "main" || key === "battle");
+  const selActions = selected && turnActions ? optionFor(selected) : [];
+  const globalActions = turnActions ? options.filter((o) => !o.uid) : [];
 
   // Thứ tự đối thủ: bên trái (ghế kế tiếp), đối diện, bên phải.
   const opponents = useMemo(() => {
@@ -97,178 +115,237 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
     if (!self) return "";
     if (self.opposite === p.id) return T.opposite;
     const alive = opponents.filter((o) => !o.eliminated);
-    const idx = alive.indexOf(p);
-    return idx === 0 ? T.left : T.right;
+    return alive.indexOf(p) === 0 ? T.left : T.right;
   };
 
-  const winnerName = view.winner ? (view.winner === me ? null : nameOf(view.winner)) : null;
+  // 2 người: đối thủ duy nhất ở giữa; 3 người: 2 cột; 4 người: trái, đối diện, phải.
+  const oppSlots: (DuelPlayerView | null)[] = opponents.length === 1 ? [null, opponents[0], null] : opponents;
+  const oppClass = opponents.length === 1 ? "is-2p" : opponents.length === 2 ? "is-3p" : "";
+
+  const seatProps = { lang, byUid, equipped, stateOf, onCard: clickCard, onPile: (owner: string, kind: "gy" | "banished") => setPile({ owner, kind }) };
+  const myTurn = view.turnPlayer === me;
 
   return (
-    <div className="board">
-      <div className="board-bar">
-        <nav className="phases" aria-label="Phase">
+    <div className="hd">
+      <header className="hd-topbar">
+        <div className="hd-topbar-left">
+          <span className="brand-badge">✦ Duel</span>
+          <span className={`turn-indicator ${myTurn ? "is-mine" : ""}`}>
+            <span className="turn-dot" />
+            {T.turnOf} {nameOf(view.turnPlayer)} · {T.turnNo} {view.turn}
+          </span>
+        </div>
+        <nav className="phase-track" aria-label="Phase">
           {PHASES.map((ph) => (
-            <span key={ph} className={`phase ${view.phase === ph ? "on" : ""}`}>
+            <span key={ph} className={`phase-step ${view.phase === ph ? "is-active" : ""}`}>
               {T.phases[ph]}
             </span>
           ))}
         </nav>
-        <span className="muted">
-          {T.turnOf} <strong className="gold">{nameOf(view.turnPlayer)}</strong>
-        </span>
-        <Countdown deadline={view.turnDeadline} lang={lang} />
-      </div>
+        <div className="hd-topbar-right">
+          {view.turnDeadline != null && (
+            <span className="turn-timer">
+              ⏱ <Countdown deadline={view.turnDeadline} lang={lang} />
+            </span>
+          )}
+          {controls}
+        </div>
+      </header>
 
-      <div className="board-main">
-        <main className="board-left">
-          <section className="opponents" aria-label="Opponents">
-            {opponents.map((p) => (
-              <OpponentPanel
-                key={p.id}
-                p={p}
-                lang={lang}
-                label={label(p)}
-                isTurn={view.turnPlayer === p.id}
-                onCard={clickCard}
-                isTarget={isTarget}
-                picked={picked}
-                attack={view.attack}
-                onPile={(kind) => setPile({ owner: p.id, kind })}
-              />
-            ))}
-          </section>
+      <main className="arena-layout">
+        <section className="playmat-column">
+          <div className={`opponents-row ${oppClass}`}>
+            {oppSlots.map((p, i) =>
+              p ? (
+                <OpponentSeat
+                  key={p.id}
+                  p={p}
+                  label={label(p)}
+                  isOpposite={self?.opposite === p.id}
+                  isTurn={view.turnPlayer === p.id}
+                  directAttacked={view.attack?.player === p.id && !view.attack.target}
+                  {...seatProps}
+                />
+              ) : (
+                <div key={`gap${i}`} />
+              ),
+            )}
+          </div>
 
           {self && (
-            <section className={`my-field ${view.turnPlayer === me ? "turn" : ""}`} aria-label={T.yourField}>
-              <div className="my-head">
-                <strong>{T.yourField}</strong>
-                <LpBar lp={self.lp} />
-                <span className="lp-big">{self.lp} LP</span>
-                <span className="grow" />
-                <span className="muted small">
-                  {T.hand} {(self.hand ?? []).length}
-                </span>
-              </div>
-              {/* Như sân thật: ô quái ở trên, ô Spell/Trap ngay dưới; Extra/Deck bên trái, Mộ/Trục xuất bên phải. */}
-              <div className="zones">
-                <div className="pile-col">
-                  <Pile label={T.extra} count={self.extraCount} lang={lang} />
-                  <Pile label={T.deck} count={self.deckCount} lang={lang} />
+            <section className={`player-board ${myTurn ? "is-active-turn" : ""}`} aria-label={T.yourField}>
+              <div className="player-hud">
+                <div className="player-identity">
+                  <span className="seat-avatar is-me">{self.nickname.slice(0, 1).toUpperCase()}</span>
+                  <span className="seat-name big">
+                    {self.nickname} ({T.you})
+                  </span>
+                  {myTurn && <span className="seat-tag tag-turn">{T.turnTag}</span>}
                 </div>
-                <div className="zone-grid">
-                  <span className="zone-label">{T.monsters}</span>
-                  <div className="zone-row">
-                    {self.monsters.map((c, i) => (
-                      <FieldCard key={c?.uid ?? `m${i}`} v={c} lang={lang} big onClick={c ? () => clickCard(c.uid) : undefined}
-                        state={c ? stateOf(c.uid, selected, isTarget, picked, options, view.attack) : ""} />
-                    ))}
-                  </div>
-                  <span className="zone-label">{T.spellTraps}</span>
-                  <div className="zone-row">
-                    {self.spellTraps.map((c, i) => (
-                      <FieldCard key={c?.uid ?? `s${i}`} v={c} lang={lang} big st onClick={c ? () => clickCard(c.uid) : undefined}
-                        state={c ? stateOf(c.uid, selected, isTarget, picked, options, view.attack) : ""} />
-                    ))}
-                  </div>
-                </div>
-                <div className="pile-col">
-                  <Pile label={T.gy} count={self.gy.length} top={self.gy.at(-1)} lang={lang} onClick={() => setPile({ owner: self.id, kind: "gy" })} />
-                  <Pile label={T.banished} count={self.banished.length} top={self.banished.at(-1)} lang={lang} onClick={() => setPile({ owner: self.id, kind: "banished" })} />
+                <div className="player-lp-box">
+                  <span className="mini-counts">
+                    {T.hand} <strong>{(self.hand ?? []).length}</strong>/6
+                  </span>
+                  <LpBar lp={self.lp} big />
+                  <span className={`player-lp-value ${self.lp <= 2500 ? "is-low" : ""}`}>{self.lp} LP</span>
                 </div>
               </div>
 
-              <div className="hand-area">
-                <span className="zone-label">{T.yourHand}</span>
-                <div className="hand-row">
-                  <div className="hand">
-                    {(self.hand ?? []).map((c) => (
-                      <HandCard key={c.uid} v={c} lang={lang} selected={selected === c.uid} usable={optionFor(c.uid).length > 0} onClick={() => clickCard(c.uid)} />
+              <div className="player-board-grid">
+                <div className="side-piles-col">
+                  <div className="zone-pile">
+                    <span className="zone-pile-title">{T.extra}</span>
+                    <span className="zone-pile-count">{self.extraCount}</span>
+                  </div>
+                  <div className="zone-pile">
+                    <span className="zone-pile-title">{T.deck}</span>
+                    <span className="zone-pile-count">{self.deckCount}</span>
+                  </div>
+                </div>
+
+                <div className="center-zones">
+                  <div className="zone-row">
+                    {self.monsters.map((c, i) => (
+                      <Slot key={c?.uid ?? `m${i}`} v={c} empty={T.monsters} {...seatProps} />
                     ))}
                   </div>
-                  <div className="actions-col">
-                    {selActions.map((o) => (
-                      <button key={o.id} type="button" className={o.act === "summon" || o.act === "activate" || o.act === "attack" ? "primary" : "ghost"} onClick={() => send([o.id])}>
-                        {T.act[o.act]}
-                      </button>
-                    ))}
-                    {globalActions.map((o) => (
-                      <button key={o.id} type="button" className="ghost" onClick={() => send([o.id])}>
-                        {T.act[o.act]}
-                      </button>
+                  <div className="zone-row">
+                    {self.spellTraps.map((c, i) => (
+                      <Slot key={c?.uid ?? `s${i}`} v={c} empty={T.spellTraps} {...seatProps} />
                     ))}
                   </div>
+                </div>
+
+                <div className="side-piles-col">
+                  <PileButton title={T.gy} cards={self.gy} lang={lang} onClick={() => setPile({ owner: self.id, kind: "gy" })} />
+                  <PileButton title={T.banished} cards={self.banished} lang={lang} onClick={() => setPile({ owner: self.id, kind: "banished" })} />
                 </div>
               </div>
             </section>
           )}
-        </main>
 
-        <aside className="board-side">
-          <div className="detail">
-            {detail ? (
+          {self && (
+            <section className="hand-tray" aria-label={T.yourHand}>
+              {(self.hand ?? []).map((c) => (
+                <GCard key={c.uid} v={c} lang={lang} state={{ selected: selected === c.uid, playable: optionFor(c.uid).length > 0 }} onClick={() => clickCard(c.uid)} />
+              ))}
+            </section>
+          )}
+        </section>
+
+        <aside className="side-panel">
+          <section className="panel-box card-detail-panel">
+            <div className="panel-title">
+              <span>{T.detailTitle}</span>
+            </div>
+            {detail && selView ? (
               <>
-                <div className="detail-art" style={{ borderColor: cardColor(selView) }} />
-                <strong className="detail-name">{detail.name}</strong>
-                <span className="muted small">{detail.meta}</span>
-                {detail.stat && <span className="detail-stat">{detail.stat}</span>}
-                {detail.lines.map((l, i) => (
-                  <p key={i} className="detail-text">
-                    {l}
-                  </p>
-                ))}
-                {selView?.equippedTo && (
-                  <span className="muted small">
-                    {T.equippedTo} {cardName(byUid.get(selView.equippedTo)?.cardId, lang, byUid.get(selView.equippedTo)?.token)}
-                  </span>
+                <div className="detail-header">
+                  <div className={`detail-art ${colorClass(selView)}`}>{detail.name}</div>
+                  <div className="detail-meta">
+                    <div className="detail-name">{detail.name}</div>
+                    <div className="detail-badges">
+                      {detail.meta.split(" · ").map((m) => (
+                        <span key={m} className="meta-chip">
+                          {m}
+                        </span>
+                      ))}
+                    </div>
+                    {detail.stat && <div className="detail-stats">{detail.stat}</div>}
+                    {selView.equippedTo && (
+                      <span className="mini-counts">
+                        {T.equippedTo} {cardName(byUid.get(selView.equippedTo)?.cardId, lang, byUid.get(selView.equippedTo)?.token)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {detail.lines.length > 0 && (
+                  <div className="detail-effect">
+                    {detail.lines.map((l, i) => (
+                      <p key={i}>{l}</p>
+                    ))}
+                  </div>
                 )}
               </>
             ) : (
-              <span className="muted small">{T.pickCard}</span>
+              <span className="detail-empty">{T.pickCard}</span>
             )}
-          </div>
+          </section>
 
-          <PromptBox view={view} me={me} lang={lang} byUid={byUid} picked={picked} setPicked={setPicked} send={send} nameOf={nameOf} boardPick={!!boardPick} />
+          <PromptBox
+            view={view}
+            me={me}
+            lang={lang}
+            byUid={byUid}
+            picked={picked}
+            setPicked={setPicked}
+            send={send}
+            nameOf={nameOf}
+            boardPick={boardPick}
+            selActions={selActions}
+            globalActions={globalActions}
+          />
 
-          <div className="log">
-            <span className="zone-label">{T.log}</span>
+          <section className="panel-box match-log">
+            <div className="panel-title">
+              <span>{T.log}</span>
+              <span className="mono">
+                {T.turnNo} {view.turn}
+              </span>
+            </div>
             <ol className="log-list">
               {[...view.log].reverse().map((e) => (
-                <li key={e.n}>{logText(e, lang, nameOf)}</li>
+                <li key={e.n} className={`log-item ${logClass(e)}`}>
+                  {logText(e, lang, nameOf)}
+                </li>
               ))}
             </ol>
-          </div>
+          </section>
         </aside>
-      </div>
+      </main>
 
-      {pile && (() => {
-        const owner = players.find((p) => p.id === pile.owner);
-        const cards = owner ? [...owner[pile.kind]].reverse() : [];
-        return (
-          <div className="overlay" role="dialog" aria-modal="true" aria-label={T[pile.kind]} onClick={() => setPile(null)}>
-            <div className="card pile-view" onClick={(e) => e.stopPropagation()}>
-              <div className="pile-head">
-                <strong>
-                  {T[pile.kind]} {T.pileOf} {nameOf(pile.owner)} ({cards.length})
-                </strong>
-                <button type="button" className="ghost" onClick={() => setPile(null)}>
-                  {T.close}
-                </button>
-              </div>
-              <div className="pile-list">
-                {cards.length === 0 && <span className="muted small">{T.empty}</span>}
-                {cards.map((c) => (
-                  <HandCard key={c.uid} v={c} lang={lang} selected={selected === c.uid} usable={false} onClick={() => { setSelected(c.uid); setPile(null); }} />
-                ))}
+      {pile &&
+        (() => {
+          const owner = players.find((p) => p.id === pile.owner);
+          const cards = owner ? [...owner[pile.kind]].reverse() : [];
+          return (
+            <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={T[pile.kind]} onClick={() => setPile(null)}>
+              <div className="pile-modal" onClick={(e) => e.stopPropagation()}>
+                <div className="modal-header">
+                  <h3 className="modal-title">
+                    {T[pile.kind]} {T.pileOf} {nameOf(pile.owner)} ({cards.length})
+                  </h3>
+                  <button type="button" className="btn-action is-ghost" onClick={() => setPile(null)}>
+                    {T.close} ✕
+                  </button>
+                </div>
+                <div className="pile-grid">
+                  {cards.length === 0 && <span className="detail-empty">{T.empty}</span>}
+                  {cards.map((c) => (
+                    <GCard
+                      key={c.uid}
+                      v={c}
+                      lang={lang}
+                      state={{ selected: selected === c.uid }}
+                      onClick={() => {
+                        setSelected(c.uid);
+                        setPile(null);
+                      }}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        );
-      })()}
+          );
+        })()}
 
       {view.over && (
-        <div className="overlay" role="dialog" aria-modal="true">
-          <div className="card over-card">
-            <h2>{view.draw ? T.drawGame : view.winner === me ? T.youWin : `${winnerName} ${T.winner}`}</h2>
+        <div className="modal-backdrop" role="dialog" aria-modal="true">
+          <div className="result-overlay">
+            <div className={`result-title ${view.draw ? "is-draw" : view.winner === me ? "is-win" : "is-lose"}`}>
+              {view.draw ? T.drawGame : view.winner === me ? T.youWin : `${nameOf(view.winner ?? undefined)} ${T.winner}`}
+            </div>
+            {!view.draw && view.winner !== me && <p className="result-sub">{T.youLose}</p>}
           </div>
         </div>
       )}
@@ -276,152 +353,188 @@ export function Board({ view, room, lang, me }: { view: DuelView; room: Room; la
   );
 }
 
-function stateOf(
-  uid: string,
-  selected: string | null,
-  isTarget: (uid: string) => boolean,
-  picked: string[],
-  options: PromptOption[],
-  attack: DuelView["attack"],
-): string {
-  const s: string[] = [];
-  if (selected === uid) s.push("selected");
-  if (isTarget(uid)) s.push("target");
-  if (options.some((o) => o.uid === uid && picked.includes(o.id))) s.push("picked");
-  if (options.some((o) => o.uid === uid && o.act !== "card")) s.push("usable");
-  if (attack?.attacker === uid) s.push("attacking");
-  if (attack?.target === uid) s.push("attacked");
-  return s.join(" ");
+function logClass(e: LogEntry): string {
+  if (e.key === "damage" || e.key === "destroy" || e.key === "eliminated") return "is-damage";
+  if (e.key === "heal") return "is-heal";
+  if (["summon", "specialSummon", "fusion", "token", "flipSummon"].includes(e.key)) return "is-summon";
+  if (e.key === "attack" || e.key === "attackDirect") return "is-attack";
+  if (e.key === "turn") return "is-turn";
+  return "";
 }
 
-function LpBar({ lp }: { lp: number }) {
-  const pct = Math.max(0, Math.min(100, Math.round(lp / 80)));
+function LpBar({ lp, big }: { lp: number; big?: boolean }) {
+  const pct = Math.max(0, Math.min(100, (lp / 8000) * 100));
   return (
-    <div className="lp-bar">
-      <div style={{ width: `${pct}%`, background: lp < 4000 ? "#e5734a" : "#4ac98a" }} />
+    <div className={big ? "player-lp-bar" : "lp-bar-track"}>
+      <div className={`lp-bar-fill ${lp <= 2500 ? "is-low" : ""}`} style={{ width: `${pct}%` }} />
     </div>
   );
 }
 
-function FieldCard({ v, lang, big, st, onClick, state }: { v: CardView | null; lang: Lang; big?: boolean; st?: boolean; onClick?: () => void; state: string }) {
+/** Một lá bài (trên bàn, trên tay hoặc trong Mộ). */
+function GCard({
+  v,
+  lang,
+  state,
+  equipped,
+  field,
+  onClick,
+}: {
+  v: CardView;
+  lang: Lang;
+  state: CardState;
+  equipped?: boolean;
+  /** Lá trên sân (lá úp của mình vẫn thấy được, nhưng hiện dấu "Úp"). */
+  field?: boolean;
+  onClick?: () => void;
+}) {
   const T = dt(lang);
-  const cls = `fcard ${big ? "big" : "mini"} ${st ? "st" : ""} ${state}`;
-  if (!v) return <div className={`${cls} slot`} aria-label={T.empty} />;
-  const known = v.cardId || v.token;
+  const known = !!(v.cardId || v.token);
   const def = v.position === "def";
+  const c = v.cardId ? CARD_BY_ID.get(v.cardId) : undefined;
+  const name = cardName(v.cardId, lang, v.token);
+  const level = v.token?.level ?? (c && (c.type === "monster" || c.type === "fusion") ? c.level : undefined);
+  const stats =
+    v.atk != null ? `${v.atk}/${v.def}` : c && (c.type === "monster" || c.type === "fusion") ? `${c.atk}/${c.def}` : c?.type === "spell" ? "Spell" : c?.type === "trap" ? "Trap" : "";
+  const cls = [
+    "gcard",
+    known ? colorClass(v) : "",
+    !known ? "is-facedown" : "",
+    known && field && !v.faceUp ? "is-set" : "",
+    def ? "is-def" : "",
+    state.selected ? "is-selected" : "",
+    state.playable ? "is-playable" : "",
+    state.targetable ? "is-targetable" : "",
+    state.targeted ? "is-targeted" : "",
+    state.attacking ? "is-attacking" : "",
+    state.attacked ? "is-being-attacked" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <button type="button" className={`${cls} ${v.faceUp ? "up" : "down"} ${def ? "def" : ""}`} style={{ borderColor: cardColor(v) }} onClick={onClick}>
-      {v.faceUp || known ? (
+    <button type="button" className={cls} onClick={onClick} aria-label={known ? name : T.faceDown}>
+      {known && (
         <>
-          {big && !st && <span className="fart" style={{ background: `${cardColor(v)}33`, color: cardColor(v) }}>{cardName(v.cardId, lang, v.token).slice(0, 1)}</span>}
-          <span className="fname">{cardName(v.cardId, lang, v.token)}</span>
-          {v.atk != null && (
-            <span className="fstat">
-              {v.atk}/{v.def}
-            </span>
-          )}
-          {!v.faceUp && <span className="fdown">{T.faceDown}</span>}
-          {def && v.faceUp && <span className="fdef">{T.defense}</span>}
+          <span className="card-top">
+            <span className="card-name">{name}</span>
+            {level != null && <span>★{level}</span>}
+          </span>
+          <span className="card-art">{name}</span>
+          <span className="card-stats">{stats}</span>
+          {def && v.faceUp && <span className="def-badge">{T.defense}</span>}
+          {field && !v.faceUp && <span className="set-badge">{T.faceDown}</span>}
+          {equipped && <span className="equip-tag">{T.equipTag}</span>}
+          {state.targeted && <span className="target-badge">{T.targetTag}</span>}
         </>
-      ) : (
-        <span className="fdown">{T.faceDown}</span>
       )}
     </button>
   );
 }
 
-/** Một chồng bài (Deck, Extra, Mộ, Trục xuất): tên, số lá, lá trên cùng. */
-function Pile({ label, count, top, lang, onClick }: { label: string; count: number; top?: CardView; lang: Lang; onClick?: () => void }) {
-  const body = (
-    <>
-      <span className="pile-label">{label}</span>
-      <span className="pile-count">{count}</span>
-      {top && <span className="pile-top">{cardName(top.cardId, lang, top.token)}</span>}
-    </>
-  );
-  if (!onClick) return <div className="pile">{body}</div>;
+interface SeatProps {
+  lang: Lang;
+  byUid: Map<string, CardView>;
+  equipped: Set<string>;
+  stateOf: (uid: string) => CardState;
+  onCard: (uid: string) => void;
+  onPile: (owner: string, kind: "gy" | "banished") => void;
+}
+
+/** Một ô trên sân: trống hoặc có lá. */
+function Slot({ v, empty, lang, equipped, stateOf, onCard }: { v: CardView | null; empty: string } & SeatProps) {
   return (
-    <button type="button" className="pile" style={top ? { borderColor: cardColor(top) } : undefined} onClick={onClick}>
-      {body}
+    <div className={`zone-slot ${v ? "" : "is-empty"}`} data-empty-label={empty}>
+      {v && <GCard v={v} lang={lang} state={stateOf(v.uid)} equipped={equipped.has(v.uid)} field onClick={() => onCard(v.uid)} />}
+    </div>
+  );
+}
+
+/** Ô Mộ / Trục xuất của bạn: số lá và lá trên cùng. */
+function PileButton({ title, cards, lang, onClick }: { title: string; cards: CardView[]; lang: Lang; onClick: () => void }) {
+  const top = cards.at(-1);
+  return (
+    <button type="button" className="zone-pile is-clickable" onClick={onClick}>
+      <span className="zone-pile-title">{title}</span>
+      <span className="zone-pile-count">{cards.length}</span>
+      {top && <span className="zone-pile-top">{cardName(top.cardId, lang, top.token)}</span>}
     </button>
   );
 }
 
-function HandCard({ v, lang, selected, usable, onClick }: { v: CardView; lang: Lang; selected: boolean; usable: boolean; onClick: () => void }) {
-  const c = v.cardId ? CARD_BY_ID.get(v.cardId) : undefined;
-  const stat = c && (c.type === "monster" || c.type === "fusion") ? `★${c.level} · ${c.atk}/${c.def}` : c ? (c.type === "spell" ? "Spell" : "Trap") : "";
-  return (
-    <button type="button" className={`hcard ${selected ? "selected" : ""} ${usable ? "usable" : ""}`} style={{ borderColor: selected ? undefined : cardColor(v) }} onClick={onClick}>
-      <span className="hart" style={{ background: `${cardColor(v)}33` }} />
-      <span className="fname">{cardName(v.cardId, lang)}</span>
-      <span className="fstat">{stat}</span>
-    </button>
-  );
-}
-
-function OpponentPanel({
+function OpponentSeat({
   p,
-  lang,
   label,
+  isOpposite,
   isTurn,
-  onCard,
-  isTarget,
-  picked,
-  attack,
-  onPile,
+  directAttacked,
+  ...seat
 }: {
   p: DuelPlayerView;
-  lang: Lang;
   label: string;
+  isOpposite: boolean;
   isTurn: boolean;
-  onCard: (uid: string) => void;
-  isTarget: (uid: string) => boolean;
-  picked: string[];
-  attack: DuelView["attack"];
-  onPile: (kind: "gy" | "banished") => void;
-}) {
-  const T = dt(lang);
-  const st = (uid: string) => {
-    const s: string[] = [];
-    if (isTarget(uid)) s.push("target");
-    if (picked.some((id) => id.endsWith(uid))) s.push("picked");
-    if (attack?.attacker === uid) s.push("attacking");
-    if (attack?.target === uid) s.push("attacked");
-    return s.join(" ");
-  };
+  directAttacked: boolean;
+} & SeatProps) {
+  const T = dt(seat.lang);
+  const cls = [
+    "opponent-seat",
+    isOpposite ? "is-opposite" : "",
+    isTurn ? "is-active-turn" : "",
+    p.eliminated ? "is-eliminated" : "",
+    !p.connected ? "is-disconnected" : "",
+    directAttacked ? "is-direct-attacked" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <div className={`opp card ${label === T.opposite ? "front" : ""} ${isTurn ? "turn" : ""} ${p.eliminated ? "out" : ""} ${attack?.player === p.id && !attack.target ? "attacked" : ""}`}>
-      <div className="opp-head">
-        <span className="avatar">{p.nickname.slice(0, 1).toUpperCase()}</span>
-        <div className="opp-names">
-          <span className="name">
-            {p.nickname} <span className={`seat-tag ${label === T.opposite ? "gold" : ""}`}>{label}</span>
-            {!p.connected && <span className="seat-tag warn"> {T.offline}</span>}
+    <div className={cls}>
+      <div className="seat-header">
+        <div className="seat-identity">
+          <span className="seat-avatar" title={label}>
+            {p.nickname.slice(0, 1).toUpperCase()}
           </span>
-          <span className="muted small">
-            {T.hand} {p.handCount} · {T.deck} {p.deckCount} · {T.extra} {p.extraCount}
-          </span>
+          <div className="seat-name-wrap">
+            <span className="seat-name">{p.nickname}</span>
+            {p.eliminated ? (
+              <span className="seat-tag tag-ko">{T.eliminated}</span>
+            ) : !p.connected ? (
+              <span className="seat-tag tag-dc">{T.offline}</span>
+            ) : (
+              isOpposite && <span className="seat-tag tag-opposite">{label}</span>
+            )}
+          </div>
         </div>
-        <span className="lp-mid">{p.eliminated ? T.eliminated : p.lp}</span>
+        <div className="seat-meta">
+          <span className="mini-counts">
+            {T.hand} {p.handCount} · D {p.deckCount} · ED {p.extraCount}
+          </span>
+          <span className={`lp-pill ${p.lp <= 2500 ? "is-low" : ""}`}>{p.lp} LP</span>
+        </div>
       </div>
       <LpBar lp={p.lp} />
-      <div className="zone-row">
-        {p.monsters.map((c, i) => (
-          <FieldCard key={c?.uid ?? `m${i}`} v={c} lang={lang} onClick={c ? () => onCard(c.uid) : undefined} state={c ? st(c.uid) : ""} />
-        ))}
-      </div>
-      <div className="zone-row">
-        {p.spellTraps.map((c, i) => (
-          <FieldCard key={c?.uid ?? `s${i}`} v={c} lang={lang} st onClick={c ? () => onCard(c.uid) : undefined} state={c ? st(c.uid) : ""} />
-        ))}
-      </div>
-      <div className="opp-piles">
-        <button type="button" className="chip" onClick={() => onPile("gy")}>
-          {T.gy} {p.gy.length}
-        </button>
-        <button type="button" className="chip" onClick={() => onPile("banished")}>
-          {T.banished} {p.banished.length}
-        </button>
+      <div className="opponent-board-area">
+        <div className="opponent-zones">
+          <div className="opponent-zone-row">
+            {p.monsters.map((c, i) => (
+              <Slot key={c?.uid ?? `m${i}`} v={c} empty="Q" {...seat} />
+            ))}
+          </div>
+          <div className="opponent-zone-row">
+            {p.spellTraps.map((c, i) => (
+              <Slot key={c?.uid ?? `s${i}`} v={c} empty="S/T" {...seat} />
+            ))}
+          </div>
+        </div>
+        <div className="opponent-piles">
+          <button type="button" className="mini-pile" onClick={() => seat.onPile(p.id, "gy")}>
+            <span>{T.gy}</span>
+            <strong>{p.gy.length}</strong>
+          </button>
+          <button type="button" className="mini-pile" onClick={() => seat.onPile(p.id, "banished")}>
+            <span>{T.banished}</span>
+            <strong>{p.banished.length}</strong>
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -438,6 +551,8 @@ function PromptBox({
   send,
   nameOf,
   boardPick,
+  selActions,
+  globalActions,
 }: {
   view: DuelView;
   me: string;
@@ -448,20 +563,36 @@ function PromptBox({
   send: (ids: string[]) => void;
   nameOf: (id?: string) => string;
   boardPick: boolean;
+  selActions: PromptOption[];
+  globalActions: PromptOption[];
 }) {
   const T = dt(lang);
   const prompt = view.prompt;
-  if (!prompt || view.over) return null;
+  if (!prompt || view.over) {
+    return (
+      <section className="panel-box prompt-box is-idle">
+        <div className="panel-title">
+          <span>{T.promptTitle}</span>
+        </div>
+      </section>
+    );
+  }
   const mine = prompt.player === me && !!prompt.options;
   const key = prompt.reason.key;
+  const tone = key === "respond" ? "is-reaction" : TARGET_KEYS.has(key) ? "is-targeting" : "";
 
   if (!mine) {
     const what = T.waitReason[key] ?? T.waitOther;
     return (
-      <div className="prompt wait">
-        {T.waiting} <strong>{nameOf(prompt.player)}</strong> {what}
-        {key !== "main" && key !== "battle" && <Countdown deadline={prompt.deadline} lang={lang} />}
-      </div>
+      <section className="panel-box prompt-box is-waiting">
+        <div className="panel-title">
+          <span>{T.promptTitle}</span>
+          {key !== "main" && key !== "battle" && <Countdown deadline={prompt.deadline} lang={lang} />}
+        </div>
+        <div className="prompt-question muted-q">
+          {T.waiting} <strong>{nameOf(prompt.player)}</strong> {what}…
+        </div>
+      </section>
     );
   }
 
@@ -477,45 +608,73 @@ function PromptBox({
     return T.act[o.act] ?? o.act;
   };
 
-  const simple = key === "main" || key === "battle";
-  if (simple) {
+  if (key === "main" || key === "battle") {
     return (
-      <div className="prompt mine">
-        <span>{text}</span>
-      </div>
+      <section className="panel-box prompt-box">
+        <div className="panel-title">
+          <span>{T.phases[view.phase]}</span>
+        </div>
+        <div className="prompt-question">{text}</div>
+        {selActions.length > 0 && (
+          <div className="prompt-actions">
+            {selActions.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                className={`btn-action ${o.act === "summon" || o.act === "activate" || o.act === "attack" ? "is-primary" : ""}`}
+                onClick={() => send([o.id])}
+              >
+                {T.act[o.act]}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="prompt-phase-controls">
+          {globalActions.map((o) => (
+            <button key={o.id} type="button" className={`btn-action ${o.act === "endTurn" ? "is-danger" : ""}`} onClick={() => send([o.id])}>
+              {T.act[o.act]}
+            </button>
+          ))}
+        </div>
+      </section>
     );
   }
 
   const multi = prompt.max > 1 || prompt.min > 1;
   const listed = boardPick ? options.filter((o) => o.act !== "card") : options;
   return (
-    <div className="prompt mine">
-      <span>{text}</span>
-      {key !== "attackTarget" && <Countdown deadline={prompt.deadline} lang={lang} />}
-      <div className="prompt-opts">
-        {listed.map((o) =>
-          multi && o.act === "card" ? (
-            <button
-              key={o.id}
-              type="button"
-              className={`ghost ${picked.includes(o.id) ? "on" : ""}`}
-              aria-pressed={picked.includes(o.id)}
-              onClick={() => setPicked((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : cur.length < prompt.max ? [...cur, o.id] : cur))}
-            >
-              {optLabel(o)}
-            </button>
-          ) : (
-            <button key={o.id} type="button" className={o.act === "pass" || o.act === "no" ? "ghost" : "primary"} onClick={() => send([o.id])}>
-              {optLabel(o)}
-            </button>
-          ),
-        )}
+    <section className={`panel-box prompt-box ${tone}`}>
+      <div className="panel-title">
+        <span>{T.promptTitle}</span>
+        {key !== "attackTarget" && <Countdown deadline={prompt.deadline} lang={lang} />}
       </div>
+      <div className="prompt-question">{text}</div>
+      {listed.length > 0 && (
+        <div className="prompt-actions">
+          {listed.map((o) =>
+            multi && o.act === "card" ? (
+              <button
+                key={o.id}
+                type="button"
+                className={`btn-action ${picked.includes(o.id) ? "is-on" : ""}`}
+                aria-pressed={picked.includes(o.id)}
+                onClick={() => setPicked((cur) => (cur.includes(o.id) ? cur.filter((x) => x !== o.id) : cur.length < prompt.max ? [...cur, o.id] : cur))}
+              >
+                {optLabel(o)}
+              </button>
+            ) : (
+              <button key={o.id} type="button" className={`btn-action ${o.act === "pass" || o.act === "no" ? "is-ghost" : "is-primary"}`} onClick={() => send([o.id])}>
+                {optLabel(o)}
+              </button>
+            ),
+          )}
+        </div>
+      )}
       {multi && (
-        <button type="button" className="primary" disabled={picked.length < prompt.min || picked.length > prompt.max} onClick={() => send(picked)}>
+        <button type="button" className="btn-action is-primary" disabled={picked.length < prompt.min || picked.length > prompt.max} onClick={() => send(picked)}>
           {T.confirm} ({picked.length}/{prompt.max})
         </button>
       )}
-    </div>
+    </section>
   );
 }
