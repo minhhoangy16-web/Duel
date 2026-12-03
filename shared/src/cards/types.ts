@@ -80,7 +80,9 @@ export type Action =
   | { do: "position"; target: Target; to: "atk" | "def" | "switch" }
   | { do: "specialSummon"; from: "hand" | "gy" | "deck" | "handOrGy"; filter?: MonsterFilter; position?: "atk" | "def" }
   | { do: "token"; name: string; attribute: Attribute; level: number; atk: number; def: number; count: number; position: "atk" | "def" }
-  | { do: "fusion"; from: ("hand" | "field" | "deck")[]; game?: Game }
+  /** banishGy: có thể trục xuất nguyên liệu từ mộ của bạn thay vì dùng từ tay/sân. */
+  | { do: "fusion"; from: ("hand" | "field" | "deck")[]; game?: Game; banishGy?: boolean }
+  | { do: "burnIfMonster" } // nếu lá vừa phá hủy là quái ngửa: gây sát thương bằng ATK của nó cho chủ nó
   | { do: "negateAttack" }
   | { do: "redirect" } // đổi mục tiêu tấn công sang lá này
   | { do: "grant"; target: Target; ability: Ability }; // đến hết lượt
@@ -88,6 +90,7 @@ export type Action =
 export type Trigger =
   // Quái tự kích hoạt
   | { when: "normalSummon" } // gồm cả Triệu hồi Hiến tế
+  | { when: "fusionSummon" } // Triệu hồi Dung Hợp (là 1 kiểu Triệu hồi Đặc biệt)
   | { when: "specialSummon" }
   | { when: "summon" } // Triệu hồi Thường hoặc Đặc biệt
   | { when: "flip" }

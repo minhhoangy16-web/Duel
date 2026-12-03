@@ -7,8 +7,8 @@ import {
 } from "./build.ts";
 import type { SpellCard } from "./types.ts";
 
-const fusionFrom = (from: ("hand" | "field" | "deck")[], game?: "genshin" | "hsr" | "hi3" | "zzz") =>
-  ({ do: "fusion", from, ...(game ? { game } : {}) }) as const;
+const fusionFrom = (from: ("hand" | "field" | "deck")[], game?: "genshin" | "hsr" | "hi3" | "zzz", banishGy = false) =>
+  ({ do: "fusion", from, ...(game ? { game } : {}), ...(banishGy ? { banishGy } : {}) }) as const;
 
 export const SPELLS: SpellCard[] = [
   // ---------- Normal Spell: rút bài, tìm bài ----------
@@ -40,10 +40,10 @@ export const SPELLS: SpellCard[] = [
   // ---------- Normal Spell: triệu hồi ----------
   spell({ vi: "Hoa Hồi Sinh", en: "Revival Bloom" }, "normal", act(summonFrom("gy"))),
   spell({ vi: "Dung Hợp", en: "Fusion" }, "normal", act(fusionFrom(["hand", "field"]))),
-  spell("Gnosis", "normal", act(fusionFrom(["hand", "field", "deck"], "genshin"))),
-  spell("Stellaron", "normal", act(fusionFrom(["hand", "field", "deck"], "hsr"))),
-  spell({ vi: "Lõi Herrscher", en: "Herrscher Core" }, "normal", act(fusionFrom(["hand", "field", "deck"], "hi3"))),
-  spell({ vi: "Bùng Nổ Ether", en: "Ether Surge" }, "normal", act(fusionFrom(["hand", "field", "deck"], "zzz"))),
+  spell("Gnosis", "normal", act(fusionFrom(["hand", "field"], "genshin", true))),
+  spell("Stellaron", "normal", act(fusionFrom(["hand", "field"], "hsr", true))),
+  spell({ vi: "Lõi Herrscher", en: "Herrscher Core" }, "normal", act(fusionFrom(["hand", "field"], "hi3", true))),
+  spell({ vi: "Bùng Nổ Ether", en: "Ether Surge" }, "normal", act(fusionFrom(["hand", "field"], "zzz", true))),
   // ---------- Normal Spell: chiến đấu ----------
   spell({ vi: "Tuyệt Kỹ Bùng Nổ", en: "Ultimate Burst" }, "normal", act(buff(mon("you"), 1000), grant(SAME, "piercing"))),
   spell({ vi: "Đòn Liên Hoàn", en: "Chain Attack" }, "normal", act(grant(mon("you"), "doubleAttack"))),
@@ -58,7 +58,7 @@ export const SPELLS: SpellCard[] = [
   // ---------- Equip Spell ----------
   equip("Mistsplitter Reforged", undefined, aura(EQUIPPED, 500)),
   equip("Primordial Jade Cutter", undefined, aura(EQUIPPED, 800)),
-  equip({ vi: "Nón Ánh Sáng: Nhân Danh Thế Giới", en: "Light Cone: In the Name of the World" }, undefined, aura(EQUIPPED, 500, undefined, "piercing")),
+  equip({ vi: "Nón Ánh Sáng: Nhân Danh Thế Giới", en: "Light Cone: In the Name of the World" }, undefined, aura(EQUIPPED, 600)),
   equip({ vi: "Stigmata Elysia", en: "Elysia Stigmata" }, undefined, aura(EQUIPPED, 500, undefined, "battleIndestructibleOnce")),
   equip({ vi: "W-Engine: Đệm Thép", en: "W-Engine: Steel Cushion" }, undefined, aura(EQUIPPED, 500, undefined, "stImmune")),
   equip({ vi: "Thương Hắc Long", en: "Black Dragon Spear" }, undefined, aura(EQUIPPED, 300, undefined, "doubleAttack")),

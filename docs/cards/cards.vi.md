@@ -83,7 +83,7 @@
 | Tên | Thuộc tính | Lv | ATK / DEF | Hiệu ứng |
 | --- | --- | --- | --- | --- |
 | Von Lycaon | NƯỚC | 7 | 2700 / 2200 | Khi lá này được Triệu hồi Thường: đổi mọi quái của người đối diện sang tư thế phòng thủ. Lá này gây sát thương xuyên thủ. |
-| Miyabi | NƯỚC | 8 | 3000 / 2300 | Khi lá này được Triệu hồi Thường: phá hủy tối đa 2 quái của 1 đối thủ. Khi lá này phá hủy quái trong chiến đấu: rút 1 lá. |
+| Miyabi | NƯỚC | 8 | 3000 / 2300 | Khi lá này được Triệu hồi Thường: phá hủy tối đa 2 lá bài của 1 đối thủ. Khi lá này phá hủy quái trong chiến đấu: rút 1 lá. |
 | Ellen | NƯỚC | 5 | 2100 / 1300 | Khi lá này phá hủy quái trong chiến đấu: rút 1 lá. |
 | Zhu Yuan | BÓNG TỐI | 6 | 2400 / 1500 | Khi lá này tuyên bố tấn công: gây 400 sát thương cho 1 đối thủ. |
 | Jane Doe | ĐẤT | 6 | 2300 / 1400 | Khi lá này gây sát thương chiến đấu cho 1 đối thủ: đối thủ đó bỏ 1 lá ngẫu nhiên trên tay. |
@@ -106,7 +106,7 @@
 | --- | --- | --- | --- | --- |
 | Barbatos | GIÓ | 8 | 2800 / 2200 | "Venti" + 1 quái GIÓ. Khi lá này được Triệu hồi Đặc biệt: đưa mọi lá Spell/Trap của người đối diện về tay chủ nó. Lá này được tấn công trực tiếp. |
 | Morax | ĐẤT | 10 | 3300 / 3000 | "Zhongli" + 1 quái ĐẤT. Khi lá này được Triệu hồi Đặc biệt: đổi mọi quái của người đối diện sang tư thế phòng thủ. Lá này không bị phá hủy bởi Spell/Trap. |
-| Raiden Ei | ÁNH SÁNG | 9 | 3200 / 2600 | "Raiden Shogun" + 1 quái ÁNH SÁNG. Lá này gây sát thương xuyên thủ. Lá này được tấn công 2 lần mỗi Battle Phase. |
+| Raiden Ei | ÁNH SÁNG | 9 | 3200 / 2600 | "Raiden Shogun" + 1 quái ÁNH SÁNG. Khi lá này được Triệu hồi Dung Hợp: phá hủy 1 lá bài trên sân, rồi nếu lá đó là quái ngửa, gây sát thương bằng ATK của quái đó cho chủ nó. Lá này được tấn công 2 lần mỗi Battle Phase. |
 | Darknight Hero Diluc | LỬA | 6 | 2500 / 1800 | "Diluc" + 1 quái LỬA. Lá này gây sát thương xuyên thủ. Khi lá này phá hủy quái trong chiến đấu: gây 500 sát thương cho chủ quái đó. |
 | Tartaglia (Foul Legacy) | NƯỚC | 7 | 2700 / 2000 | "Childe" + 1 quái NƯỚC. Lá này được tấn công 2 lần mỗi Battle Phase. |
 | Focalors | NƯỚC | 8 | 2600 / 2800 | "Furina" + 1 quái NƯỚC. Khi lá này được Triệu hồi Đặc biệt: hồi 1000 LP. Mỗi Standby Phase của bạn: gây 300 sát thương cho mọi đối thủ. |
@@ -154,10 +154,10 @@
 | Thiên Hà Xoay Chuyển | Spell | Đổi tư thế mọi quái của người đối diện. |
 | Hoa Hồi Sinh | Spell | Triệu hồi Đặc biệt 1 quái từ mộ của bạn. |
 | Dung Hợp | Spell | Triệu hồi Dung Hợp 1 quái Fusion, dùng nguyên liệu từ tay hoặc sân của bạn. |
-| Gnosis | Spell | Triệu hồi Dung Hợp 1 quái Fusion Genshin, dùng nguyên liệu từ tay, sân hoặc deck của bạn. |
-| Stellaron | Spell | Triệu hồi Dung Hợp 1 quái Fusion Star Rail, dùng nguyên liệu từ tay, sân hoặc deck của bạn. |
-| Lõi Herrscher | Spell | Triệu hồi Dung Hợp 1 quái Fusion Honkai 3rd, dùng nguyên liệu từ tay, sân hoặc deck của bạn. |
-| Bùng Nổ Ether | Spell | Triệu hồi Dung Hợp 1 quái Fusion ZZZ, dùng nguyên liệu từ tay, sân hoặc deck của bạn. |
+| Gnosis | Spell | Triệu hồi Dung Hợp 1 quái Fusion Genshin, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn. |
+| Stellaron | Spell | Triệu hồi Dung Hợp 1 quái Fusion Star Rail, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn. |
+| Lõi Herrscher | Spell | Triệu hồi Dung Hợp 1 quái Fusion Honkai 3rd, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn. |
+| Bùng Nổ Ether | Spell | Triệu hồi Dung Hợp 1 quái Fusion ZZZ, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn. |
 | Tuyệt Kỹ Bùng Nổ | Spell | 1 quái của bạn +1000 ATK đến hết lượt, rồi quái đó gây sát thương xuyên thủ đến hết lượt. |
 | Đòn Liên Hoàn | Spell | 1 quái của bạn được tấn công 2 lần mỗi Battle Phase đến hết lượt. |
 | Đột Kích Hollow | Spell | 1 quái Lv 4 trở xuống của bạn được tấn công trực tiếp đến hết lượt. |
@@ -169,7 +169,7 @@
 | Dịch Chuyển Tọa Độ | Quick-Play Spell | Đưa 1 quái của bạn về tay chủ nó. |
 | Mistsplitter Reforged | Equip Spell | Quái được trang bị +500 ATK. |
 | Primordial Jade Cutter | Equip Spell | Quái được trang bị +800 ATK. |
-| Nón Ánh Sáng: Nhân Danh Thế Giới | Equip Spell | Quái được trang bị +500 ATK và gây sát thương xuyên thủ. |
+| Nón Ánh Sáng: Nhân Danh Thế Giới | Equip Spell | Quái được trang bị +600 ATK. |
 | Stigmata Elysia | Equip Spell | Quái được trang bị +500 ATK và không bị phá hủy trong chiến đấu lần đầu mỗi lượt. |
 | W-Engine: Đệm Thép | Equip Spell | Quái được trang bị +500 ATK và không bị phá hủy bởi Spell/Trap. |
 | Thương Hắc Long | Equip Spell | Quái được trang bị +300 ATK và được tấn công 2 lần mỗi Battle Phase. |

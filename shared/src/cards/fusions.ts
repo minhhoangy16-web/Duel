@@ -16,7 +16,7 @@ export const FUSIONS: FusionCard[] = [
     has("stImmune"),
   ),
   fusion("Raiden Ei", "genshin", "light", 9, 3200, 2600, "Raiden Shogun", [{ name: "Raiden Shogun" }, { filter: { attribute: "light" } }],
-    has("piercing"),
+    on({ when: "fusionSummon" }, destroy({ kind: "card", side: "anyone", count: 1 }), { do: "burnIfMonster" }),
     has("doubleAttack"),
   ),
   fusion("Darknight Hero Diluc", "genshin", "fire", 6, 2500, 1800, "Diluc", [{ name: "Diluc" }, { filter: { attribute: "fire" } }],

@@ -145,7 +145,8 @@ export function targetText(t: Target, lang: Lang): string {
       return `${head}${t.faceDown ? " Set" : ""} ${noun} ${SIDE[t.side].en}`;
     }
     case "card":
-      return vi ? `${t.count} lá bài ${SIDE[t.side].vi}` : `${t.count} card ${SIDE[t.side].en}`;
+      if (t.count === 1) return vi ? `1 lá bài ${SIDE[t.side].vi}` : `1 card ${SIDE[t.side].en}`;
+      return vi ? `tối đa ${t.count} lá bài ${SIDE[t.side].vi}` : `up to ${t.count} cards ${SIDE[t.side].en}`;
   }
 }
 
@@ -228,10 +229,19 @@ function actionText(a: Action, lang: Lang): string {
       const places = a.from.map((p) => ({ hand: { vi: "tay", en: "hand" }, field: { vi: "sân", en: "field" }, deck: { vi: "deck", en: "Deck" } })[p][lang]);
       const joined = vi ? places.join(", ").replace(/, ([^,]*)$/, " hoặc $1") : places.join(", ").replace(/, ([^,]*)$/, " or $1");
       const g = a.game ? ` ${GAME_NAMES[a.game]}` : "";
+      if (a.banishGy) {
+        return vi
+          ? `Triệu hồi Dung Hợp 1 quái Fusion${g}, dùng nguyên liệu từ ${joined} của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn`
+          : `Fusion Summon 1${g} Fusion Monster, using materials from your ${joined}, or by banishing materials from your GY`;
+      }
       return vi
         ? `Triệu hồi Dung Hợp 1 quái Fusion${g}, dùng nguyên liệu từ ${joined} của bạn`
         : `Fusion Summon 1${g} Fusion Monster, using materials from your ${joined}`;
     }
+    case "burnIfMonster":
+      return vi
+        ? "nếu lá đó là quái ngửa, gây sát thương bằng ATK của quái đó cho chủ nó"
+        : "if it was a face-up monster, inflict damage equal to its ATK to its controller";
     case "negateAttack":
       return vi ? "vô hiệu đòn tấn công đó" : "negate that attack";
     case "redirect":
@@ -248,6 +258,8 @@ function actionText(a: Action, lang: Lang): string {
 function triggerText(t: Trigger, lang: Lang): string {
   const vi = lang === "vi";
   switch (t.when) {
+    case "fusionSummon":
+      return vi ? "Khi lá này được Triệu hồi Dung Hợp" : "When this card is Fusion Summoned";
     case "normalSummon":
       return vi ? "Khi lá này được Triệu hồi Thường" : "When this card is Normal Summoned";
     case "specialSummon":

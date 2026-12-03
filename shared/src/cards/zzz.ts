@@ -13,7 +13,7 @@ export const ZZZ: MonsterCard[] = [
     has("piercing"),
   ),
   monster("Miyabi", "zzz", "water", 8, 3000, 2300,
-    on(NS, destroy(mon("oneOpp", undefined, 2))),
+    on(NS, destroy({ kind: "card", side: "oneOpp", count: 2 })),
     on(KILLS, draw(1)),
   ),
   // --- Lv 5 đến 6 ---

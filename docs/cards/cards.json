@@ -2600,7 +2600,7 @@
           {
             "do": "destroy",
             "target": {
-              "kind": "monster",
+              "kind": "card",
               "side": "oneOpp",
               "count": 2
             }
@@ -2622,11 +2622,11 @@
     ],
     "text": {
       "vi": [
-        "Khi lá này được Triệu hồi Thường: phá hủy tối đa 2 quái của 1 đối thủ.",
+        "Khi lá này được Triệu hồi Thường: phá hủy tối đa 2 lá bài của 1 đối thủ.",
         "Khi lá này phá hủy quái trong chiến đấu: rút 1 lá."
       ],
       "en": [
-        "When this card is Normal Summoned: Destroy up to 2 monsters an opponent controls.",
+        "When this card is Normal Summoned: Destroy up to 2 cards an opponent controls.",
         "When this card destroys a monster by battle: Draw 1 card."
       ]
     }
@@ -3326,11 +3326,23 @@
     ],
     "effects": [
       {
-        "kind": "static",
-        "target": {
-          "kind": "this"
+        "kind": "trigger",
+        "trigger": {
+          "when": "fusionSummon"
         },
-        "ability": "piercing"
+        "actions": [
+          {
+            "do": "destroy",
+            "target": {
+              "kind": "card",
+              "side": "anyone",
+              "count": 1
+            }
+          },
+          {
+            "do": "burnIfMonster"
+          }
+        ]
       },
       {
         "kind": "static",
@@ -3343,12 +3355,12 @@
     "text": {
       "vi": [
         "\"Raiden Shogun\" + 1 quái ÁNH SÁNG",
-        "Lá này gây sát thương xuyên thủ.",
+        "Khi lá này được Triệu hồi Dung Hợp: phá hủy 1 lá bài trên sân, rồi nếu lá đó là quái ngửa, gây sát thương bằng ATK của quái đó cho chủ nó.",
         "Lá này được tấn công 2 lần mỗi Battle Phase."
       ],
       "en": [
         "\"Raiden Shogun\" + 1 LIGHT monster",
-        "This card inflicts piercing battle damage.",
+        "When this card is Fusion Summoned: Destroy 1 card on the field, then if it was a face-up monster, inflict damage equal to its ATK to its controller.",
         "This card can make 2 attacks each Battle Phase."
       ]
     }
@@ -5198,20 +5210,20 @@
             "do": "fusion",
             "from": [
               "hand",
-              "field",
-              "deck"
+              "field"
             ],
-            "game": "genshin"
+            "game": "genshin",
+            "banishGy": true
           }
         ]
       }
     ],
     "text": {
       "vi": [
-        "Triệu hồi Dung Hợp 1 quái Fusion Genshin, dùng nguyên liệu từ tay, sân hoặc deck của bạn."
+        "Triệu hồi Dung Hợp 1 quái Fusion Genshin, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn."
       ],
       "en": [
-        "Fusion Summon 1 Genshin Fusion Monster, using materials from your hand, field or Deck."
+        "Fusion Summon 1 Genshin Fusion Monster, using materials from your hand or field, or by banishing materials from your GY."
       ]
     }
   },
@@ -5234,20 +5246,20 @@
             "do": "fusion",
             "from": [
               "hand",
-              "field",
-              "deck"
+              "field"
             ],
-            "game": "hsr"
+            "game": "hsr",
+            "banishGy": true
           }
         ]
       }
     ],
     "text": {
       "vi": [
-        "Triệu hồi Dung Hợp 1 quái Fusion Star Rail, dùng nguyên liệu từ tay, sân hoặc deck của bạn."
+        "Triệu hồi Dung Hợp 1 quái Fusion Star Rail, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn."
       ],
       "en": [
-        "Fusion Summon 1 Star Rail Fusion Monster, using materials from your hand, field or Deck."
+        "Fusion Summon 1 Star Rail Fusion Monster, using materials from your hand or field, or by banishing materials from your GY."
       ]
     }
   },
@@ -5270,20 +5282,20 @@
             "do": "fusion",
             "from": [
               "hand",
-              "field",
-              "deck"
+              "field"
             ],
-            "game": "hi3"
+            "game": "hi3",
+            "banishGy": true
           }
         ]
       }
     ],
     "text": {
       "vi": [
-        "Triệu hồi Dung Hợp 1 quái Fusion Honkai 3rd, dùng nguyên liệu từ tay, sân hoặc deck của bạn."
+        "Triệu hồi Dung Hợp 1 quái Fusion Honkai 3rd, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn."
       ],
       "en": [
-        "Fusion Summon 1 Honkai 3rd Fusion Monster, using materials from your hand, field or Deck."
+        "Fusion Summon 1 Honkai 3rd Fusion Monster, using materials from your hand or field, or by banishing materials from your GY."
       ]
     }
   },
@@ -5306,20 +5318,20 @@
             "do": "fusion",
             "from": [
               "hand",
-              "field",
-              "deck"
+              "field"
             ],
-            "game": "zzz"
+            "game": "zzz",
+            "banishGy": true
           }
         ]
       }
     ],
     "text": {
       "vi": [
-        "Triệu hồi Dung Hợp 1 quái Fusion ZZZ, dùng nguyên liệu từ tay, sân hoặc deck của bạn."
+        "Triệu hồi Dung Hợp 1 quái Fusion ZZZ, dùng nguyên liệu từ tay hoặc sân của bạn, hoặc trục xuất nguyên liệu từ mộ của bạn."
       ],
       "en": [
-        "Fusion Summon 1 ZZZ Fusion Monster, using materials from your hand, field or Deck."
+        "Fusion Summon 1 ZZZ Fusion Monster, using materials from your hand or field, or by banishing materials from your GY."
       ]
     }
   },
@@ -5725,16 +5737,15 @@
         "target": {
           "kind": "equipped"
         },
-        "atk": 500,
-        "ability": "piercing"
+        "atk": 600
       }
     ],
     "text": {
       "vi": [
-        "Quái được trang bị +500 ATK và gây sát thương xuyên thủ."
+        "Quái được trang bị +600 ATK."
       ],
       "en": [
-        "The equipped monster gains 500 ATK and inflicts piercing battle damage."
+        "The equipped monster gains 600 ATK."
       ]
     }
   },

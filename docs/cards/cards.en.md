@@ -83,7 +83,7 @@
 | Name | Attribute | Lv | ATK / DEF | Effect |
 | --- | --- | --- | --- | --- |
 | Von Lycaon | WATER | 7 | 2700 / 2200 | When this card is Normal Summoned: Change all monsters the opposite player controls to Defense Position. This card inflicts piercing battle damage. |
-| Miyabi | WATER | 8 | 3000 / 2300 | When this card is Normal Summoned: Destroy up to 2 monsters an opponent controls. When this card destroys a monster by battle: Draw 1 card. |
+| Miyabi | WATER | 8 | 3000 / 2300 | When this card is Normal Summoned: Destroy up to 2 cards an opponent controls. When this card destroys a monster by battle: Draw 1 card. |
 | Ellen | WATER | 5 | 2100 / 1300 | When this card destroys a monster by battle: Draw 1 card. |
 | Zhu Yuan | DARK | 6 | 2400 / 1500 | When this card declares an attack: Inflict 400 damage to 1 opponent. |
 | Jane Doe | EARTH | 6 | 2300 / 1400 | When this card inflicts battle damage to an opponent: That opponent discards 1 random card. |
@@ -106,7 +106,7 @@
 | --- | --- | --- | --- | --- |
 | Barbatos | WIND | 8 | 2800 / 2200 | "Venti" + 1 WIND monster. When this card is Special Summoned: Return all Spells/Traps the opposite player controls to the hand. This card can attack directly. |
 | Morax | EARTH | 10 | 3300 / 3000 | "Zhongli" + 1 EARTH monster. When this card is Special Summoned: Change all monsters the opposite player controls to Defense Position. This card cannot be destroyed by Spell/Trap effects. |
-| Raiden Ei | LIGHT | 9 | 3200 / 2600 | "Raiden Shogun" + 1 LIGHT monster. This card inflicts piercing battle damage. This card can make 2 attacks each Battle Phase. |
+| Raiden Ei | LIGHT | 9 | 3200 / 2600 | "Raiden Shogun" + 1 LIGHT monster. When this card is Fusion Summoned: Destroy 1 card on the field, then if it was a face-up monster, inflict damage equal to its ATK to its controller. This card can make 2 attacks each Battle Phase. |
 | Darknight Hero Diluc | FIRE | 6 | 2500 / 1800 | "Diluc" + 1 FIRE monster. This card inflicts piercing battle damage. When this card destroys a monster by battle: Inflict 500 damage to that monster's controller. |
 | Tartaglia (Foul Legacy) | WATER | 7 | 2700 / 2000 | "Childe" + 1 WATER monster. This card can make 2 attacks each Battle Phase. |
 | Focalors | WATER | 8 | 2600 / 2800 | "Furina" + 1 WATER monster. When this card is Special Summoned: Gain 1000 LP. During each of your Standby Phases: Inflict 300 damage to each opponent. |
@@ -154,10 +154,10 @@
 | Galaxy Shift | Spell | Change the battle position of all monsters the opposite player controls. |
 | Revival Bloom | Spell | Special Summon 1 monster from your GY. |
 | Fusion | Spell | Fusion Summon 1 Fusion Monster, using materials from your hand or field. |
-| Gnosis | Spell | Fusion Summon 1 Genshin Fusion Monster, using materials from your hand, field or Deck. |
-| Stellaron | Spell | Fusion Summon 1 Star Rail Fusion Monster, using materials from your hand, field or Deck. |
-| Herrscher Core | Spell | Fusion Summon 1 Honkai 3rd Fusion Monster, using materials from your hand, field or Deck. |
-| Ether Surge | Spell | Fusion Summon 1 ZZZ Fusion Monster, using materials from your hand, field or Deck. |
+| Gnosis | Spell | Fusion Summon 1 Genshin Fusion Monster, using materials from your hand or field, or by banishing materials from your GY. |
+| Stellaron | Spell | Fusion Summon 1 Star Rail Fusion Monster, using materials from your hand or field, or by banishing materials from your GY. |
+| Herrscher Core | Spell | Fusion Summon 1 Honkai 3rd Fusion Monster, using materials from your hand or field, or by banishing materials from your GY. |
+| Ether Surge | Spell | Fusion Summon 1 ZZZ Fusion Monster, using materials from your hand or field, or by banishing materials from your GY. |
 | Ultimate Burst | Spell | 1 monster you control gains 1000 ATK until the end of this turn, then that monster inflicts piercing battle damage until the end of this turn. |
 | Chain Attack | Spell | 1 monster you control can make 2 attacks each Battle Phase until the end of this turn. |
 | Hollow Raid | Spell | 1 Level 4 or lower monster you control can attack directly until the end of this turn. |
@@ -169,7 +169,7 @@
 | Teleport Waypoint | Quick-Play Spell | Return 1 monster you control to the hand. |
 | Mistsplitter Reforged | Equip Spell | The equipped monster gains 500 ATK. |
 | Primordial Jade Cutter | Equip Spell | The equipped monster gains 800 ATK. |
-| Light Cone: In the Name of the World | Equip Spell | The equipped monster gains 500 ATK and inflicts piercing battle damage. |
+| Light Cone: In the Name of the World | Equip Spell | The equipped monster gains 600 ATK. |
 | Elysia Stigmata | Equip Spell | The equipped monster gains 500 ATK and cannot be destroyed by battle the first time each turn. |
 | W-Engine: Steel Cushion | Equip Spell | The equipped monster gains 500 ATK and cannot be destroyed by Spell/Trap effects. |
 | Black Dragon Spear | Equip Spell | The equipped monster gains 300 ATK and can make 2 attacks each Battle Phase. |
