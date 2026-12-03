@@ -39,6 +39,6 @@ Trang web tự tìm máy chủ ở cùng địa chỉ, cổng 2567. Khi đưa l�
 - [x] M1: phòng chờ tối đa 4 người, link mời, vào lại khi tải lại trang hoặc rớt mạng (giữ chỗ 2 phút)
 - [x] Bộ bài: đủ 180 lá dạng dữ liệu (80 quái, 20 Fusion, 50 Spell, 30 Trap)
 - [x] M2: draft online (Draft and Pass, Open Pack, Back Draft) và xếp deck 30 lá
-- [ ] M3: bàn đấu tự động (phần 1 xong: bộ luật trên máy chủ; còn giao diện bàn chơi)
+- [x] M3: bàn đấu tự động (bộ luật trên máy chủ, giao diện bàn chơi, nhật ký trận)
 - [ ] M4: luật battle royale và đủ bộ bài
 - [ ] M5: chơi thử với bạn bè

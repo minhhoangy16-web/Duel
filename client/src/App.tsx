@@ -15,6 +15,7 @@ import { createRoom, forget, joinRoom, tryReconnect } from "./net.ts";
 import { t, type Lang, type TextKey } from "./i18n.ts";
 import { DraftScreen } from "./Draft.tsx";
 import { DeckBuilder } from "./DeckBuilder.tsx";
+import { Board } from "./duel/Board.tsx";
 
 function load(key: string, fallback: string): string {
   try {
@@ -179,15 +180,15 @@ export function App() {
     );
   }
 
-  if (lobby.phase === "duel") {
+  if (lobby.phase === "duel" && lobby.duel) {
     return (
       <div className="page">
         {header}
-        <main className="wide">
-          <p className="card notice">{t(lang, "duelSoon")}</p>
+        <Board view={lobby.duel} room={room} lang={lang} me={room.sessionId} />
+        <div className="board-foot">
           {errorLine}
           {leaveButton}
-        </main>
+        </div>
       </div>
     );
   }
