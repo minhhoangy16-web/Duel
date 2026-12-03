@@ -4,9 +4,11 @@ import {
   ClientMsg,
   MAX_PLAYERS,
   NICKNAME_MAX_LENGTH,
+  DRAFT_MODES,
   PICK_SECONDS_OPTIONS,
   ServerMsg,
   cleanNickname,
+  type DraftMode,
   type DraftSettings,
   type ErrorPayload,
   type LobbyView,
@@ -17,6 +19,14 @@ import { t, type Lang, type TextKey } from "./i18n.ts";
 import { DraftScreen } from "./Draft.tsx";
 import { DeckBuilder } from "./DeckBuilder.tsx";
 import { Board } from "./duel/Board.tsx";
+
+const MODE_LABEL: Record<DraftMode, "modePass" | "modeOpen" | "modeSealed" | "modeTower" | "modeAuction"> = {
+  pass: "modePass",
+  open: "modeOpen",
+  sealed: "modeSealed",
+  tower: "modeTower",
+  auction: "modeAuction",
+};
 
 function load(key: string, fallback: string): string {
   try {
@@ -271,7 +281,7 @@ export function App() {
           <div className="setting">
             <span className="label">{t(lang, "draftMode")}</span>
             <div className="seg" role="radiogroup">
-              {(["pass", "open"] as const).map((m) => (
+              {DRAFT_MODES.map((m) => (
                 <button
                   key={m}
                   type="button"
@@ -281,11 +291,11 @@ export function App() {
                   disabled={!isHost}
                   onClick={() => setSettings({ mode: m })}
                 >
-                  {t(lang, m === "pass" ? "modePass" : "modeOpen")}
+                  {t(lang, MODE_LABEL[m])}
                 </button>
               ))}
             </div>
-            <span className="muted small">{t(lang, st.mode === "pass" ? "modePassHint" : "modeOpenHint")}</span>
+            <span className="muted small">{t(lang, `${MODE_LABEL[st.mode]}Hint` as TextKey)}</span>
           </div>
           <div className="setting">
             <span className="label">{t(lang, "backDraft")}</span>
@@ -308,8 +318,11 @@ export function App() {
           </div>
           <div className="setting">
             <span className="label">{t(lang, "pickTime")}</span>
+            {(st.mode === "tower" || st.mode === "auction" || st.mode === "sealed") && (
+              <span className="muted small">{st.mode === "sealed" ? "—" : t(lang, "quickTime")}</span>
+            )}
             <div className="seg" role="radiogroup">
-              {PICK_SECONDS_OPTIONS.map((sec) => (
+              {(st.mode === "pass" || st.mode === "open" ? PICK_SECONDS_OPTIONS : []).map((sec) => (
                 <button
                   key={sec}
                   type="button"

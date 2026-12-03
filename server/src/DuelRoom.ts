@@ -17,7 +17,7 @@ import { Lobby } from "./lobby.ts";
 import { Draft, type DraftSeat } from "./draft.ts";
 import { DeckBuild } from "./deckbuild.ts";
 import { Duel } from "./duel/engine.ts";
-import { botAnswer, botBuildDeck, botDraftPick } from "./bot.ts";
+import { botAnswer, botBid, botBuildDeck, botDraftPick } from "./bot.ts";
 
 /** Máy chờ một chút trước khi trả lời, để người chơi kịp thấy chuyện gì xảy ra. */
 const BOT_DELAY_MS = { turn: 700, respond: 450, choose: 600 } as const;
@@ -78,6 +78,13 @@ export class DuelRoom extends Room {
     this.onMessage(ClientMsg.Pick, (client, cardIds: unknown) => {
       if (!this.draft || this.lobby.phase !== "draft") return this.sendError(client, "wrong_phase");
       const err = this.draft.pick(client.sessionId, cardIds);
+      if (err) return this.sendError(client, err);
+      this.afterDraftChange();
+    });
+
+    this.onMessage(ClientMsg.Bid, (client, amount: unknown) => {
+      if (!this.draft || this.lobby.phase !== "draft") return this.sendError(client, "wrong_phase");
+      const err = this.draft.bid(client.sessionId, amount);
       if (err) return this.sendError(client, err);
       this.afterDraftChange();
     });
@@ -187,12 +194,13 @@ export class DuelRoom extends Room {
     const draft = this.draft;
     if (!draft) return;
     for (let guard = 0; guard < 1000 && !draft.done; guard++) {
-      const bot = this.seats.find((s) => this.lobby.isBot(s.id) && draft.canPick(s.id));
+      const bot = this.seats.find((s) => this.lobby.isBot(s.id) && draft.needsAction(s.id));
       if (bot) {
-        draft.pick(bot.id, botDraftPick(draft.currentPack(bot.id)!, draft.pickCount(bot.id), Math.random));
+        if (draft.canBid(bot.id)) draft.bid(bot.id, botBid(draft.currentLot(), draft.pointsOf(bot.id), draft.lotsNeeded(bot.id), Math.random));
+        else draft.pick(bot.id, botDraftPick(draft.currentPack(bot.id)!, draft.pickCount(bot.id), Math.random));
         continue;
       }
-      const gone = this.seats.find((s) => this.lobby.isGone(s.id) && draft.canPick(s.id));
+      const gone = this.seats.find((s) => this.lobby.isGone(s.id) && draft.needsAction(s.id));
       if (!gone) break;
       draft.autoPick(gone.id);
     }
