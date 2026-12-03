@@ -184,8 +184,8 @@ function actionText(a: Action, lang: Lang): string {
     case "destroy":
       return vi ? `phá hủy ${targetText(a.target, lang)}` : `destroy ${targetText(a.target, lang)}`;
     case "bounce":
-      // Quái của chính bạn thì chỉ cần "về tay"; của người khác thì nói rõ "về tay chủ nó".
-      if (vi) return `đưa ${targetText(a.target, lang)} về tay${a.target.kind === "monster" && a.target.side === "you" ? "" : " chủ nó"}`;
+      // Quái của chính bạn thì "về tay bạn"; của người khác thì nói rõ "về tay chủ nó".
+      if (vi) return `đưa ${targetText(a.target, lang)} về tay ${a.target.kind === "monster" && a.target.side === "you" ? "bạn" : "chủ nó"}`;
       return `return ${targetText(a.target, lang)} to the hand`;
     case "banish":
       return vi ? `trục xuất ${targetText(a.target, lang)}` : `banish ${targetText(a.target, lang)}`;
@@ -334,7 +334,7 @@ export function effectText(e: Effect, lang: Lang, isMonster: boolean): string {
         // "Lần đầu mỗi lượt" đặt lên đầu câu cho dễ đọc.
         const stats = parts.join(", ");
         body = stats
-          ? `${who} ${stats}, và lần đầu mỗi lượt ${ABILITY[e.ability].vi.replace(/ lần đầu mỗi lượt$/, "")}.`
+          ? `${who} ${stats} và lần đầu mỗi lượt ${ABILITY[e.ability].vi.replace(/ lần đầu mỗi lượt$/, "")}.`
           : `Lần đầu mỗi lượt, ${lcFirst(who)} ${ABILITY[e.ability].vi.replace(/ lần đầu mỗi lượt$/, "")}.`;
       } else {
         body = [parts.join(", "), e.ability ? ABILITY[e.ability].vi : ""].filter(Boolean).join(" và ");

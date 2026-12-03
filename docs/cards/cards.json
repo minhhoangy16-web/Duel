@@ -5664,7 +5664,7 @@
     ],
     "text": {
       "vi": [
-        "Đưa 1 quái của bạn về tay."
+        "Đưa 1 quái của bạn về tay bạn."
       ],
       "en": [
         "Return 1 monster you control to the hand."
@@ -5769,7 +5769,7 @@
     ],
     "text": {
       "vi": [
-        "Quái được trang bị +500 ATK, và lần đầu mỗi lượt không bị phá hủy trong chiến đấu."
+        "Quái được trang bị +500 ATK và lần đầu mỗi lượt không bị phá hủy trong chiến đấu."
       ],
       "en": [
         "The equipped monster gains 500 ATK and cannot be destroyed by battle the first time each turn."

@@ -166,11 +166,11 @@
 | Bangboo Đồng Hành | Quick-Play Spell | Triệu hồi Đặc biệt 3 "Bangboo Token" (ĐẤT, Lv 1, 0 / 0) tư thế phòng thủ. |
 | Né Đòn Hoàn Hảo | Quick-Play Spell | 1 quái của bạn không bị phá hủy trong chiến đấu đến hết lượt. |
 | Đỡ Đòn | Quick-Play Spell | 1 quái của 1 đối thủ −700 ATK đến hết lượt. |
-| Dịch Chuyển Tọa Độ | Quick-Play Spell | Đưa 1 quái của bạn về tay. |
+| Dịch Chuyển Tọa Độ | Quick-Play Spell | Đưa 1 quái của bạn về tay bạn. |
 | Mistsplitter Reforged | Equip Spell | Quái được trang bị +500 ATK. |
 | Primordial Jade Cutter | Equip Spell | Quái được trang bị +800 ATK. |
 | Nón Ánh Sáng: Nhân Danh Thế Giới | Equip Spell | Quái được trang bị +600 ATK. |
-| Stigmata Elysia | Equip Spell | Quái được trang bị +500 ATK, và lần đầu mỗi lượt không bị phá hủy trong chiến đấu. |
+| Stigmata Elysia | Equip Spell | Quái được trang bị +500 ATK và lần đầu mỗi lượt không bị phá hủy trong chiến đấu. |
 | W-Engine: Đệm Thép | Equip Spell | Quái được trang bị +500 ATK và không bị phá hủy bởi Spell/Trap. |
 | Thương Hắc Long | Equip Spell | Quái được trang bị +300 ATK và được tấn công 2 lần mỗi Battle Phase. |
 | Phúc Lành Teyvat | Continuous Spell | Mọi quái của bạn +200 ATK. |
