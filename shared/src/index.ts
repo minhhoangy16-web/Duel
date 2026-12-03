@@ -21,6 +21,8 @@ export interface LobbyPlayerView {
   isHost: boolean;
   connected: boolean;
   isYou: boolean;
+  /** Người chơi máy (chủ phòng thêm vào ghế trống). */
+  isBot: boolean;
 }
 
 export interface LobbyView {
@@ -57,16 +59,42 @@ export const ClientMsg = {
   Ready: "ready",
   /** Trả lời câu hỏi trong trận: string[] id lựa chọn. */
   Answer: "answer",
+  /** Gửi tin nhắn chat trong phòng: string. */
+  Chat: "chat",
+  /** Đầu hàng trong trận. */
+  Surrender: "surrender",
+  /** Chủ phòng thêm 1 máy vào ghế trống. */
+  AddBot: "addBot",
+  /** Chủ phòng bỏ 1 máy: string id của máy. */
+  RemoveBot: "removeBot",
 } as const;
 
 /** Tin nhắn server -> client. */
 export const ServerMsg = {
   Lobby: "lobby",
   Error: "error",
+  /** Tin nhắn chat: ChatMessage. */
+  Chat: "chat",
 } as const;
 
+export const CHAT_MAX_LENGTH = 200;
+
+export interface ChatMessage {
+  n: number;
+  from: string;
+  name: string;
+  text: string;
+}
+
+/** Làm sạch tin nhắn chat: bỏ ký tự điều khiển, gộp khoảng trắng, cắt độ dài. Rỗng thì trả về null. */
+export function cleanChat(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const text = raw.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, CHAT_MAX_LENGTH);
+  return text.length > 0 ? text : null;
+}
+
 export interface ErrorPayload {
-  code: "not_host" | "not_enough_players" | "bad_nickname" | "wrong_phase" | "bad_pick" | "not_your_turn" | "bad_deck" | "bad_answer";
+  code: "not_host" | "not_enough_players" | "bad_nickname" | "wrong_phase" | "bad_pick" | "not_your_turn" | "bad_deck" | "bad_answer" | "room_full";
 }
 
 /** Làm sạch nickname: bỏ khoảng trắng thừa, cắt độ dài. Trả về null nếu rỗng. */

@@ -6,7 +6,9 @@ import {
   MAX_PLAYERS,
   RECONNECT_SECONDS,
   ServerMsg,
+  cleanChat,
   cleanNickname,
+  type ChatMessage,
   type ErrorPayload,
   type JoinOptions,
   type LobbyView,
@@ -15,6 +17,10 @@ import { Lobby } from "./lobby.ts";
 import { Draft, type DraftSeat } from "./draft.ts";
 import { DeckBuild } from "./deckbuild.ts";
 import { Duel } from "./duel/engine.ts";
+import { botAnswer, botBuildDeck, botDraftPick } from "./bot.ts";
+
+/** Máy chờ một chút trước khi trả lời, để người chơi kịp thấy chuyện gì xảy ra. */
+const BOT_DELAY_MS = { turn: 700, respond: 450, choose: 600 } as const;
 
 export class DuelRoom extends Room {
   maxClients = MAX_PLAYERS;
@@ -24,6 +30,11 @@ export class DuelRoom extends Room {
   private duel: Duel | null = null;
   private seats: DraftSeat[] = [];
   private timer: Delayed | null = null;
+  private chatN = 0;
+  private lastChat = new Map<string, number>();
+  private botTimer: Delayed | null = null;
+  /** Số lần mỗi máy đã chọn mỗi lựa chọn trong lượt hiện tại (để máy không lặp mãi). */
+  private botTried = new Map<string, { turn: number; tried: Map<string, number> }>();
 
   onCreate(): void {
     this.lobby = new Lobby(this.roomId);
@@ -35,6 +46,19 @@ export class DuelRoom extends Room {
       if (err) return this.sendError(client, err);
       this.lock();
       this.startDraft();
+      // Máy chọn bài ngay trong lượt draft đầu tiên.
+      this.afterDraftChange();
+    });
+
+    this.onMessage(ClientMsg.AddBot, (client) => {
+      const err = this.lobby.addBot(client.sessionId);
+      if (err) return this.sendError(client, err);
+      this.broadcastState();
+    });
+
+    this.onMessage(ClientMsg.RemoveBot, (client, botId: unknown) => {
+      const err = this.lobby.removeBot(client.sessionId, botId);
+      if (err) return this.sendError(client, err);
       this.broadcastState();
     });
 
@@ -70,6 +94,23 @@ export class DuelRoom extends Room {
       const err = this.duel.answer(client.sessionId, ids);
       if (err) return this.sendError(client, err);
       this.afterDuelChange();
+    });
+
+    this.onMessage(ClientMsg.Surrender, (client) => {
+      if (!this.duel || this.lobby.phase !== "duel") return this.sendError(client, "wrong_phase");
+      this.duel.concede(client.sessionId);
+      this.afterDuelChange();
+    });
+
+    this.onMessage(ClientMsg.Chat, (client, raw: unknown) => {
+      const text = cleanChat(raw);
+      const p = this.lobby.seated().find((x) => x.id === client.sessionId);
+      if (!text || !p) return;
+      // Chống spam: tối đa 1 tin mỗi 0,5 giây.
+      const now = Date.now();
+      if (now - (this.lastChat.get(client.sessionId) ?? 0) < 500) return;
+      this.lastChat.set(client.sessionId, now);
+      this.broadcast(ServerMsg.Chat, { n: ++this.chatN, from: p.id, name: p.nickname, text } satisfies ChatMessage);
     });
 
     this.onMessage(ClientMsg.Ready, (client, ready: unknown) => {
@@ -114,6 +155,7 @@ export class DuelRoom extends Room {
 
   onDispose(): void {
     this.timer?.clear();
+    this.botTimer?.clear();
   }
 
   private playerGone(id: string): void {
@@ -145,6 +187,11 @@ export class DuelRoom extends Room {
     const draft = this.draft;
     if (!draft) return;
     for (let guard = 0; guard < 1000 && !draft.done; guard++) {
+      const bot = this.seats.find((s) => this.lobby.isBot(s.id) && draft.canPick(s.id));
+      if (bot) {
+        draft.pick(bot.id, botDraftPick(draft.currentPack(bot.id)!, draft.pickCount(bot.id), Math.random));
+        continue;
+      }
       const gone = this.seats.find((s) => this.lobby.isGone(s.id) && draft.canPick(s.id));
       if (!gone) break;
       draft.autoPick(gone.id);
@@ -154,6 +201,12 @@ export class DuelRoom extends Room {
       this.timer = null;
       this.lobby.phase = "deckbuild";
       this.deckBuild = new DeckBuild(this.seats, draft.pools, this.lobby.settings.backDraft);
+      // Máy xếp deck và sẵn sàng ngay.
+      for (const s of this.seats) {
+        if (!this.lobby.isBot(s.id)) continue;
+        this.deckBuild.setDeck(s.id, botBuildDeck(this.deckBuild.viewFor(s.id)!.pool));
+        this.deckBuild.setReady(s.id, true);
+      }
     } else {
       this.scheduleTimer();
     }
@@ -195,11 +248,40 @@ export class DuelRoom extends Room {
     this.duel = new Duel(seats);
     for (const s of seats) if (!this.lobby.players.get(s.id)?.connected) this.duel.setConnected(s.id, false);
     this.scheduleTimer();
+    this.scheduleBot();
   }
 
   private afterDuelChange(): void {
     this.scheduleTimer();
+    this.scheduleBot();
     this.broadcastState();
+  }
+
+  /** Nếu đang chờ một máy trả lời thì hẹn giờ cho máy trả lời. */
+  private scheduleBot(): void {
+    this.botTimer?.clear();
+    this.botTimer = null;
+    const duel = this.duel;
+    const cur = duel?.current;
+    if (!duel || duel.over || !cur || !this.lobby.isBot(cur.ask.player)) return;
+    const ask = cur.ask;
+    this.botTimer = this.clock.setTimeout(() => {
+      this.botTimer = null;
+      if (this.duel?.current?.ask !== ask) return this.scheduleBot();
+      const view = duel.viewFor(ask.player);
+      let memo = this.botTried.get(ask.player);
+      if (!memo || memo.turn !== view.turn) this.botTried.set(ask.player, (memo = { turn: view.turn, tried: new Map() }));
+      let answer: string[];
+      try {
+        answer = botAnswer(ask, view, ask.player, Math.random, memo.tried);
+      } catch {
+        answer = duel.autoAnswer(ask);
+      }
+      for (const id of answer) memo.tried.set(id, (memo.tried.get(id) ?? 0) + 1);
+      // Câu trả lời của máy không hợp lệ thì dùng câu trả lời mặc định.
+      if (duel.answer(ask.player, answer)) duel.answer(ask.player, duel.autoAnswer(ask));
+      this.afterDuelChange();
+    }, BOT_DELAY_MS[ask.timer]);
   }
 
   // ---------- Gửi trạng thái ----------

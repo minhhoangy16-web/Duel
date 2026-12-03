@@ -161,3 +161,6 @@ button.row:hover { background: var(--panel-2); }
 @media (max-width: 520px) {
   .zoom-card { width: 100%; }
 }
+.tag.bot { color: #8fd3ff; }
+.seat .ghost.small { margin-left: auto; min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+.bot-hint { margin: -4px 0 0; }

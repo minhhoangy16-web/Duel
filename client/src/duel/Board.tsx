@@ -1,8 +1,8 @@
 // Màn hình bàn đấu (thiết kế của Gemini): đối thủ phía trên, sân của bạn ở giữa, bài trên tay phía dưới,
-// cột bên phải có chi tiết lá bài, ô câu hỏi và nhật ký trận.
-import { useMemo, useState, type ReactNode } from "react";
+// cột bên phải: ảnh lá bài lớn + nút, ô câu hỏi, và khung có tab (Thông tin / Nhật ký / Chat / Cài đặt).
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Room } from "@colyseus/sdk";
-import { CARD_BY_ID, ClientMsg, type CardView, type DuelPlayerView, type DuelView, type LogEntry, type Phase, type PromptOption } from "@duel/shared";
+import { CARD_BY_ID, CHAT_MAX_LENGTH, ClientMsg, type CardView, type DuelPlayerView, type ChatMessage, type DuelView, type LogEntry, type Phase, type PromptOption } from "@duel/shared";
 import type { Lang } from "../i18n.ts";
 import { Countdown } from "../Draft.tsx";
 import { cardDetail, cardName, dt, logText, reasonText } from "./text.ts";
@@ -31,12 +31,44 @@ interface CardState {
   attacked?: boolean;
 }
 
-export function Board({ view, room, lang, me, controls }: { view: DuelView; room: Room; lang: Lang; me: string; controls?: ReactNode }) {
+export function Board({
+  view,
+  room,
+  lang,
+  me,
+  controls,
+  chat,
+  onSwitchLang,
+}: {
+  view: DuelView;
+  room: Room;
+  lang: Lang;
+  me: string;
+  controls?: ReactNode;
+  chat: ChatMessage[];
+  onSwitchLang: () => void;
+}) {
   const T = dt(lang);
   const [selected, setSelected] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   // Đang xem Mộ / Trục xuất của ai.
   const [pile, setPile] = useState<{ owner: string; kind: "gy" | "banished" } | null>(null);
+  const [tab, setTab] = useState<SideTab>(() => (loadPref("duel.sideTab") as SideTab) ?? "info");
+  const changeTab = (t: SideTab) => {
+    setTab(t);
+    savePref("duel.sideTab", t);
+  };
+  // Tắt "hỏi phản ứng" thì tự bấm Bỏ qua (giống Chain OFF).
+  const [askReact, setAskReact] = useState(() => loadPref("duel.askReact") !== "off");
+  const toggleReact = () => {
+    setAskReact(!askReact);
+    savePref("duel.askReact", askReact ? "off" : "on");
+  };
+  const [sureSurrender, setSureSurrender] = useState(false);
+  // Số tin chat chưa đọc (khi không mở tab Chat).
+  const [seenChat, setSeenChat] = useState(chat.length);
+  if (tab === "chat" && seenChat !== chat.length) setSeenChat(chat.length);
+  const unread = Math.max(0, chat.length - seenChat);
 
   const players = view.players;
   const self = players.find((p) => p.id === me);
@@ -73,6 +105,23 @@ export function Board({ view, room, lang, me, controls }: { view: DuelView; room
     room.send(ClientMsg.Answer, ids);
     setPicked([]);
   };
+
+  const passId = mine && key === "respond" ? options.find((o) => o.act === "pass")?.id : undefined;
+  useEffect(() => {
+    if (!askReact && passId) room.send(ClientMsg.Answer, [passId]);
+  }, [askReact, passId, promptId, room]);
+
+  useEffect(() => {
+    if (!sureSurrender) return;
+    const t = setTimeout(() => setSureSurrender(false), 3000);
+    return () => clearTimeout(t);
+  }, [sureSurrender]);
+  const surrender = () => {
+    if (!sureSurrender) return setSureSurrender(true);
+    setSureSurrender(false);
+    room.send(ClientMsg.Surrender);
+  };
+  const canSurrender = !!self && !self.eliminated && !view.over;
 
   // Các câu hỏi chọn lá trên sân thì bấm thẳng vào lá; còn lại hiện danh sách.
   const boardPick = mine && !!key && TARGET_KEYS.has(key);
@@ -234,42 +283,21 @@ export function Board({ view, room, lang, me, controls }: { view: DuelView; room
         </section>
 
         <aside className="side-panel">
-          <section className="panel-box card-detail-panel">
-            <div className="panel-title">
-              <span>{T.detailTitle}</span>
+          <section className="card-showcase">
+            <BigCard v={selView} detail={detail} lang={lang} />
+            <div className="showcase-actions">
+              {canSurrender && (
+                <button type="button" className={`side-btn is-danger ${sureSurrender ? "is-armed" : ""}`} onClick={surrender}>
+                  {sureSurrender ? T.surrenderSure : T.surrender}
+                </button>
+              )}
+              <button type="button" className={`side-btn ${askReact ? "is-on" : ""}`} onClick={toggleReact} aria-pressed={askReact}>
+                {askReact ? T.reactOn : T.reactOff}
+              </button>
+              <button type="button" className="side-btn" onClick={onSwitchLang}>
+                {lang === "vi" ? "VI | en" : "vi | EN"}
+              </button>
             </div>
-            {detail && selView ? (
-              <>
-                <div className="detail-header">
-                  <div className={`detail-art ${colorClass(selView)}`}>{detail.name}</div>
-                  <div className="detail-meta">
-                    <div className="detail-name">{detail.name}</div>
-                    <div className="detail-badges">
-                      {detail.meta.split(" · ").map((m) => (
-                        <span key={m} className="meta-chip">
-                          {m}
-                        </span>
-                      ))}
-                    </div>
-                    {detail.stat && <div className="detail-stats">{detail.stat}</div>}
-                    {selView.equippedTo && (
-                      <span className="mini-counts">
-                        {T.equippedTo} {cardName(byUid.get(selView.equippedTo)?.cardId, lang, byUid.get(selView.equippedTo)?.token)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                {detail.lines.length > 0 && (
-                  <div className="detail-effect">
-                    {detail.lines.map((l, i) => (
-                      <p key={i}>{l}</p>
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <span className="detail-empty">{T.pickCard}</span>
-            )}
           </section>
 
           <PromptBox
@@ -286,20 +314,70 @@ export function Board({ view, room, lang, me, controls }: { view: DuelView; room
             globalActions={globalActions}
           />
 
-          <section className="panel-box match-log">
-            <div className="panel-title">
-              <span>{T.log}</span>
-              <span className="mono">
-                {T.turnNo} {view.turn}
-              </span>
-            </div>
-            <ol className="log-list">
-              {[...view.log].reverse().map((e) => (
-                <li key={e.n} className={`log-item ${logClass(e)}`}>
-                  {logText(e, lang, nameOf)}
-                </li>
+          <section className="panel-box side-tabs">
+            <div className="tab-bar" role="tablist">
+              {SIDE_TABS.map((t) => (
+                <button key={t} type="button" role="tab" aria-selected={tab === t} className={`tab-btn ${tab === t ? "is-active" : ""}`} onClick={() => changeTab(t)}>
+                  {T[TAB_LABEL[t]]}
+                  {t === "chat" && unread > 0 && <span className="tab-badge">{unread}</span>}
+                </button>
               ))}
-            </ol>
+            </div>
+            <div className="tab-body" role="tabpanel">
+              {tab === "info" &&
+                (detail && selView ? (
+                  <div className="info-tab">
+                    <div className="detail-name">{detail.name}</div>
+                    <div className="detail-badges">
+                      {detail.meta.split(" · ").map((m) => (
+                        <span key={m} className="meta-chip">
+                          {m}
+                        </span>
+                      ))}
+                    </div>
+                    {detail.stat && <div className="detail-stats">{detail.stat}</div>}
+                    {selView.equippedTo && (
+                      <span className="mini-counts">
+                        {T.equippedTo} {cardName(byUid.get(selView.equippedTo)?.cardId, lang, byUid.get(selView.equippedTo)?.token)}
+                      </span>
+                    )}
+                    {detail.lines.length > 0 && (
+                      <div className="detail-effect">
+                        {detail.lines.map((l, i) => (
+                          <p key={i}>{l}</p>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <span className="detail-empty">{T.pickCard}</span>
+                ))}
+              {tab === "log" && (
+                <ol className="log-list">
+                  {[...view.log].reverse().map((e) => (
+                    <li key={e.n} className={`log-item ${logClass(e)}`}>
+                      {logText(e, lang, nameOf)}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {tab === "chat" && <ChatTab chat={chat} me={me} lang={lang} room={room} />}
+              {tab === "settings" && (
+                <div className="settings-tab">
+                  <div className="setting-row">
+                    <span>{T.setLang}</span>
+                    <button type="button" className="side-btn" onClick={onSwitchLang}>
+                      {lang === "vi" ? "Tiếng Việt" : "English"}
+                    </button>
+                  </div>
+                  <label className="setting-row">
+                    <span>{T.setReact}</span>
+                    <input type="checkbox" checked={askReact} onChange={toggleReact} />
+                  </label>
+                  <p className="setting-hint">{T.setReactHint}</p>
+                </div>
+              )}
+            </div>
           </section>
         </aside>
       </main>
@@ -349,6 +427,85 @@ export function Board({ view, room, lang, me, controls }: { view: DuelView; room
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+type SideTab = "info" | "log" | "chat" | "settings";
+const SIDE_TABS: SideTab[] = ["info", "log", "chat", "settings"];
+const TAB_LABEL = { info: "tabInfo", log: "tabLog", chat: "tabChat", settings: "tabSettings" } as const;
+
+function loadPref(k: string): string | null {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+}
+function savePref(k: string, v: string): void {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    /* bỏ qua */
+  }
+}
+
+/** Ảnh lá bài lớn ở đầu cột phải (giữ chỗ cho art, tên và chỉ số in trên khung). */
+function BigCard({ v, detail, lang }: { v?: CardView; detail: ReturnType<typeof cardDetail>; lang: Lang }) {
+  const T = dt(lang);
+  if (!v || !detail) {
+    return (
+      <div className="big-card is-back">
+        <span className="big-card-back">✦</span>
+        <span className="big-card-hint">{T.noCard}</span>
+      </div>
+    );
+  }
+  const c = v.cardId ? CARD_BY_ID.get(v.cardId) : undefined;
+  const typeLine = detail.meta.split(" · ").slice(0, 2).join(" · ");
+  return (
+    <div className={`big-card ${colorClass(v)}`}>
+      <div className="big-card-name">{detail.name}</div>
+      <div className="big-card-art">{c && (c.type === "monster" || c.type === "fusion") ? "★".repeat(c.level) : v.token ? "Token" : ""}</div>
+      <div className="big-card-type">{typeLine}</div>
+      {detail.stat && <div className="big-card-stat">{detail.stat.split(" (")[0]}</div>}
+    </div>
+  );
+}
+
+/** Tab Chat: tin nhắn trong phòng, mới nhất ở dưới. */
+function ChatTab({ chat, me, lang, room }: { chat: ChatMessage[]; me: string; lang: Lang; room: Room }) {
+  const T = dt(lang);
+  const [text, setText] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [chat.length]);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t) return;
+    room.send(ClientMsg.Chat, t.slice(0, CHAT_MAX_LENGTH));
+    setText("");
+  };
+  return (
+    <div className="chat-tab">
+      <div className="chat-list" ref={listRef}>
+        {chat.length === 0 && <span className="detail-empty">{T.chatEmpty}</span>}
+        {chat.map((m) => (
+          <div key={m.n} className={`chat-msg ${m.from === me ? "is-mine" : ""}`}>
+            <span className="chat-name">{m.from === me ? T.you : m.name}</span>
+            <span className="chat-text">{m.text}</span>
+          </div>
+        ))}
+      </div>
+      <form className="chat-form" onSubmit={submit}>
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={CHAT_MAX_LENGTH} placeholder={T.chatPlaceholder} aria-label={T.chatPlaceholder} />
+        <button type="submit" className="side-btn is-on" disabled={!text.trim()}>
+          {T.chatSend}
+        </button>
+      </form>
     </div>
   );
 }

@@ -17,7 +17,12 @@ export interface LobbyPlayer {
   joinedAt: number;
   /** Đã rời hẳn sau khi trận bắt đầu (giữ lại để draft/deck chạy tiếp). */
   left: boolean;
+  /** Người chơi máy. */
+  bot: boolean;
 }
+
+/** Tên cho người chơi máy (thêm chữ "(máy)" ở giao diện). */
+const BOT_NAMES = ["Paimon", "Pom-Pom", "Bangboo", "Elf", "Ai-chan", "Fofo"];
 
 export class Lobby {
   readonly players = new Map<string, LobbyPlayer>();
@@ -25,6 +30,7 @@ export class Lobby {
   hostId: string | null = null;
   settings: DraftSettings = { ...DEFAULT_DRAFT_SETTINGS };
   private clock = 0;
+  private botCount = 0;
 
   constructor(readonly roomId: string) {}
 
@@ -46,6 +52,7 @@ export class Lobby {
       connected: true,
       joinedAt: this.clock++,
       left: false,
+      bot: false,
     };
     this.players.set(id, player);
     if (this.hostId === null) this.hostId = id;
@@ -66,9 +73,39 @@ export class Lobby {
       p.connected = false;
     }
     if (this.hostId === id) {
-      const next = [...this.players.values()].filter((x) => !x.left).sort((a, b) => a.joinedAt - b.joinedAt)[0];
+      const next = [...this.players.values()].filter((x) => !x.left && !x.bot).sort((a, b) => a.joinedAt - b.joinedAt)[0];
       this.hostId = next ? next.id : null;
     }
+  }
+
+  /** Chủ phòng thêm 1 máy vào ghế trống đầu tiên. */
+  addBot(byId: string): "not_host" | "wrong_phase" | "room_full" | null {
+    if (this.phase !== "lobby") return "wrong_phase";
+    if (byId !== this.hostId) return "not_host";
+    if (this.players.size >= MAX_PLAYERS) return "room_full";
+    const used = new Set([...this.players.values()].map((p) => p.nickname));
+    const name = BOT_NAMES.find((n) => !used.has(n)) ?? `Bot ${this.botCount + 1}`;
+    const p = this.addPlayer(`bot-${++this.botCount}`, name);
+    p.bot = true;
+    return null;
+  }
+
+  /** Chủ phòng bỏ 1 máy khỏi phòng chờ. */
+  removeBot(byId: string, botId: unknown): "not_host" | "wrong_phase" | null {
+    if (this.phase !== "lobby") return "wrong_phase";
+    if (byId !== this.hostId) return "not_host";
+    const p = typeof botId === "string" ? this.players.get(botId) : undefined;
+    if (p?.bot) this.players.delete(p.id);
+    return null;
+  }
+
+  isBot(id: string): boolean {
+    return this.players.get(id)?.bot ?? false;
+  }
+
+  /** Còn người thật (chưa rời) trong phòng không. */
+  hasHumans(): boolean {
+    return [...this.players.values()].some((p) => !p.bot && !p.left);
   }
 
   isGone(id: string): boolean {
@@ -123,6 +160,7 @@ export class Lobby {
         isHost: p.id === this.hostId,
         connected: p.connected,
         isYou: p.id === viewerId,
+        isBot: p.bot,
       }));
     return {
       roomId: this.roomId,

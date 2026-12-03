@@ -10,6 +10,7 @@ import {
   type DraftSettings,
   type ErrorPayload,
   type LobbyView,
+  type ChatMessage,
 } from "@duel/shared";
 import { createRoom, forget, joinRoom, tryReconnect } from "./net.ts";
 import { t, type Lang, type TextKey } from "./i18n.ts";
@@ -48,6 +49,7 @@ export function App() {
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<TextKey | null>(null);
   const [copied, setCopied] = useState(false);
+  const [chat, setChat] = useState<ChatMessage[]>([]);
 
   const invitedRoomId = new URLSearchParams(location.search).get("room");
 
@@ -75,6 +77,8 @@ export function App() {
       history.replaceState(null, "", url);
     });
     r.onMessage(ServerMsg.Error, (e: ErrorPayload) => setError(`err_${e.code}` as TextKey));
+    setChat([]);
+    r.onMessage(ServerMsg.Chat, (m: ChatMessage) => setChat((cur) => [...cur.slice(-99), m]));
     r.onLeave(() => {
       setRoom(null);
       setLobby(null);
@@ -188,12 +192,11 @@ export function App() {
           room={room}
           lang={lang}
           me={room.sessionId}
+          chat={chat}
+          onSwitchLang={switchLang}
           controls={
             <>
               {errorLine}
-              <button type="button" className="ghost" onClick={switchLang} aria-label="Language">
-                {lang === "vi" ? "VI | en" : "vi | EN"}
-              </button>
               {leaveButton}
             </>
           }
@@ -242,15 +245,26 @@ export function App() {
                   <span className="tags">
                     {p.isHost && <span className="tag gold">{t(lang, "host")}</span>}
                     {p.isYou && <span className="tag">{t(lang, "you")}</span>}
+                    {p.isBot && <span className="tag bot">{t(lang, "bot")}</span>}
                     {!p.connected && <span className="tag warn">{t(lang, "offline")}</span>}
                   </span>
+                  {p.isBot && isHost && (
+                    <button type="button" className="ghost small" onClick={() => room.send(ClientMsg.RemoveBot, p.id)}>
+                      {t(lang, "removeBot")}
+                    </button>
+                  )}
                 </>
+              ) : isHost ? (
+                <button type="button" className="ghost" onClick={() => room.send(ClientMsg.AddBot)}>
+                  {t(lang, "addBot")}
+                </button>
               ) : (
                 <span className="muted">{t(lang, "emptySeat")}</span>
               )}
             </li>
           ))}
         </ul>
+        <p className="muted small bot-hint">{t(lang, "botHint")}</p>
 
         <section className="card settings">
           <h2>{t(lang, "settings")}</h2>
