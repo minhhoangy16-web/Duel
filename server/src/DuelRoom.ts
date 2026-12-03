@@ -6,7 +6,9 @@ import {
   MAX_PLAYERS,
   RECONNECT_SECONDS,
   ServerMsg,
+  cleanChat,
   cleanNickname,
+  type ChatMessage,
   type ErrorPayload,
   type JoinOptions,
   type LobbyView,
@@ -28,6 +30,8 @@ export class DuelRoom extends Room {
   private duel: Duel | null = null;
   private seats: DraftSeat[] = [];
   private timer: Delayed | null = null;
+  private chatN = 0;
+  private lastChat = new Map<string, number>();
   private botTimer: Delayed | null = null;
   /** Số lần mỗi máy đã chọn mỗi lựa chọn trong lượt hiện tại (để máy không lặp mãi). */
   private botTried = new Map<string, { turn: number; tried: Map<string, number> }>();
@@ -90,6 +94,23 @@ export class DuelRoom extends Room {
       const err = this.duel.answer(client.sessionId, ids);
       if (err) return this.sendError(client, err);
       this.afterDuelChange();
+    });
+
+    this.onMessage(ClientMsg.Surrender, (client) => {
+      if (!this.duel || this.lobby.phase !== "duel") return this.sendError(client, "wrong_phase");
+      this.duel.concede(client.sessionId);
+      this.afterDuelChange();
+    });
+
+    this.onMessage(ClientMsg.Chat, (client, raw: unknown) => {
+      const text = cleanChat(raw);
+      const p = this.lobby.seated().find((x) => x.id === client.sessionId);
+      if (!text || !p) return;
+      // Chống spam: tối đa 1 tin mỗi 0,5 giây.
+      const now = Date.now();
+      if (now - (this.lastChat.get(client.sessionId) ?? 0) < 500) return;
+      this.lastChat.set(client.sessionId, now);
+      this.broadcast(ServerMsg.Chat, { n: ++this.chatN, from: p.id, name: p.nickname, text } satisfies ChatMessage);
     });
 
     this.onMessage(ClientMsg.Ready, (client, ready: unknown) => {
