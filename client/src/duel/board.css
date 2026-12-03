@@ -1053,6 +1053,45 @@
   flex: 1;
   min-height: 0;
 }
+/* Ngắn: chỉ vài dòng mới nhất, nằm dưới cùng cột. */
+.match-log.is-short {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+.match-log.is-short .log-list {
+  max-height: 6.5rem;
+}
+/* Ẩn: chỉ còn thanh tiêu đề. */
+.match-log.is-hidden {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.match-log.is-hidden .panel-title {
+  margin-bottom: 0;
+}
+.log-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hd .log-btn {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+.hd .log-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
 
 .log-list {
   flex: 1;

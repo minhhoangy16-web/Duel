@@ -37,6 +37,23 @@ export function Board({ view, room, lang, me, controls }: { view: DuelView; room
   const [picked, setPicked] = useState<string[]>([]);
   // Đang xem Mộ / Trục xuất của ai.
   const [pile, setPile] = useState<{ owner: string; kind: "gy" | "banished" } | null>(null);
+  // Khung nhật ký: ngắn (mặc định), mở rộng, hoặc ẩn. Nhớ lựa chọn trên máy này.
+  const [logMode, setLogMode] = useState<LogMode>(() => {
+    try {
+      const v = localStorage.getItem("duel.logMode");
+      return v === "full" || v === "hidden" ? v : "short";
+    } catch {
+      return "short";
+    }
+  });
+  const changeLog = (m: LogMode) => {
+    setLogMode(m);
+    try {
+      localStorage.setItem("duel.logMode", m);
+    } catch {
+      /* bỏ qua */
+    }
+  };
 
   const players = view.players;
   const self = players.find((p) => p.id === me);
@@ -286,20 +303,32 @@ export function Board({ view, room, lang, me, controls }: { view: DuelView; room
             globalActions={globalActions}
           />
 
-          <section className="panel-box match-log">
+          <section className={`panel-box match-log is-${logMode}`}>
             <div className="panel-title">
               <span>{T.log}</span>
-              <span className="mono">
-                {T.turnNo} {view.turn}
+              <span className="log-tools">
+                <span className="mono">
+                  {T.turnNo} {view.turn}
+                </span>
+                {logMode !== "hidden" && (
+                  <button type="button" className="log-btn" onClick={() => changeLog(logMode === "full" ? "short" : "full")}>
+                    {logMode === "full" ? T.logLess : T.logMore}
+                  </button>
+                )}
+                <button type="button" className="log-btn" onClick={() => changeLog(logMode === "hidden" ? "short" : "hidden")}>
+                  {logMode === "hidden" ? T.logShow : T.logHide}
+                </button>
               </span>
             </div>
-            <ol className="log-list">
-              {[...view.log].reverse().map((e) => (
-                <li key={e.n} className={`log-item ${logClass(e)}`}>
-                  {logText(e, lang, nameOf)}
-                </li>
-              ))}
-            </ol>
+            {logMode !== "hidden" && (
+              <ol className="log-list">
+                {[...view.log].reverse().map((e) => (
+                  <li key={e.n} className={`log-item ${logClass(e)}`}>
+                    {logText(e, lang, nameOf)}
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
         </aside>
       </main>
@@ -352,6 +381,8 @@ export function Board({ view, room, lang, me, controls }: { view: DuelView; room
     </div>
   );
 }
+
+type LogMode = "short" | "full" | "hidden";
 
 function logClass(e: LogEntry): string {
   if (e.key === "damage" || e.key === "destroy" || e.key === "eliminated") return "is-damage";
