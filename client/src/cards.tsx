@@ -17,7 +17,7 @@ export function sortCards(ids: readonly string[], lang: Lang): string[] {
   });
 }
 
-function typeLine(card: Card, lang: Lang): string {
+export function typeLine(card: Card, lang: Lang): string {
   if (card.type === "monster" || card.type === "fusion") {
     const kind = card.type === "fusion" ? ` · ${t(lang, "fusion")}` : "";
     return `${GAME_NAMES[card.game]} · ${ATTRIBUTE_NAMES[card.attribute][lang]}${kind}`;
@@ -29,44 +29,54 @@ export function CardTile({
   id,
   lang,
   selected,
+  onZoom,
   onClick,
 }: {
   id: string;
   lang: Lang;
   selected?: boolean;
+  onZoom: (id: string) => void;
   onClick?: () => void;
 }) {
   const card = CARD_BY_ID.get(id);
   if (!card) return null;
   const isMonster = card.type === "monster" || card.type === "fusion";
   return (
-    <button
-      type="button"
-      className={`tile ${card.type} ${selected ? "selected" : ""}`}
-      onClick={onClick}
-      aria-pressed={selected}
-    >
-      <span className="tile-head">
-        <span className="tile-name">{card.name[lang]}</span>
-        {isMonster && <span className="tile-level">★{card.level}</span>}
-      </span>
-      <span className="tile-type">{typeLine(card, lang)}</span>
-      <span className="tile-text">
-        {cardText(card, lang).map((line, i) => (
-          <span key={i}>{line}</span>
-        ))}
-      </span>
-      {isMonster && (
-        <span className="tile-stats">
-          ATK {card.atk} / DEF {card.def}
+    <div className="tile-wrap" onContextMenu={(event) => { event.preventDefault(); onZoom(id); }}>
+      <button
+        type="button"
+        className={`tile ${card.type} ${selected ? "selected" : ""}`}
+        onClick={onClick}
+        aria-pressed={selected}
+      >
+        <span className="tile-head">
+          <span className="tile-name">{card.name[lang]}</span>
+          {isMonster && <span className="tile-level">★{card.level}</span>}
         </span>
-      )}
-    </button>
+        <span className="tile-type">{typeLine(card, lang)}</span>
+        <span className="tile-text">
+          {cardText(card, lang).map((line, i) => (
+            <span key={i}>{line}</span>
+          ))}
+        </span>
+        {isMonster && (
+          <span className="tile-stats">
+            ATK {card.atk} / DEF {card.def}
+          </span>
+        )}
+      </button>
+      <button type="button" className="zoom-trigger ghost" aria-haspopup="dialog"
+        aria-label={t(lang, "zoomCard").replace("{name}", card.name[lang])} onClick={() => onZoom(id)}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <circle cx="10" cy="10" r="6" /><path d="m15 15 6 6M7 10h6M10 7v6" />
+        </svg>
+      </button>
+    </div>
   );
 }
 
 /** Dòng bài gọn; di chuột vào để xem hiệu ứng. */
-export function CardRow({ id, lang, onClick, action }: { id: string; lang: Lang; onClick?: () => void; action?: string }) {
+export function CardRow({ id, lang, onClick, action, onZoom }: { id: string; lang: Lang; onClick?: () => void; action?: string; onZoom: (id: string) => void }) {
   const card = CARD_BY_ID.get(id);
   if (!card) return null;
   const isMonster = card.type === "monster" || card.type === "fusion";
@@ -80,7 +90,7 @@ export function CardRow({ id, lang, onClick, action }: { id: string; lang: Lang;
   );
   const title = `${card.name[lang]}\n${typeLine(card, lang)}\n\n${cardText(card, lang).join("\n")}`;
   return (
-    <li>
+    <li onContextMenu={(event) => { event.preventDefault(); onZoom(id); }}>
       {onClick ? (
         <button type="button" className="row" title={title} onClick={onClick}>
           {body}

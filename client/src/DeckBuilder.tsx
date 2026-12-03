@@ -1,10 +1,13 @@
 // Xếp deck: chọn đúng 30 lá từ bài đã draft. Fusion tự vào Extra Deck.
+import { useState } from "react";
+import { CardZoom } from "./CardZoom.tsx";
 import type { Room } from "@colyseus/sdk";
 import { ClientMsg, DECK_SIZE, type DeckView } from "@duel/shared";
 import { t, type Lang } from "./i18n.ts";
 import { CardRow, countTypes, sortCards } from "./cards.tsx";
 
 export function DeckBuilder({ view, room, lang, locked }: { view: DeckView; room: Room; lang: Lang; locked: boolean }) {
+  const [zoomId, setZoomId] = useState<string | null>(null);
   const inDeck = new Set(view.deck);
   const side = view.pool.filter((c) => !inDeck.has(c));
   const editable = !locked && !view.ready;
@@ -23,6 +26,7 @@ export function DeckBuilder({ view, room, lang, locked }: { view: DeckView; room
 
   return (
     <div className="deckbuild">
+      {zoomId && <CardZoom id={zoomId} lang={lang} onClose={() => setZoomId(null)} />}
       <div className="draft-bar card">
         <strong>{t(lang, "buildDeck")}</strong>
         <ul className="strip">
@@ -44,7 +48,7 @@ export function DeckBuilder({ view, room, lang, locked }: { view: DeckView; room
           <p className="muted small">{t(lang, "clickToAdd")}</p>
           <ul className="rows">
             {sortCards(side, lang).map((id) => (
-              <CardRow key={id} id={id} lang={lang} onClick={editable ? () => add(id) : undefined} action={editable ? "+" : undefined} />
+              <CardRow key={id} id={id} lang={lang} onZoom={setZoomId} onClick={editable ? () => add(id) : undefined} action={editable ? "+" : undefined} />
             ))}
           </ul>
         </section>
@@ -58,7 +62,7 @@ export function DeckBuilder({ view, room, lang, locked }: { view: DeckView; room
           </p>
           <ul className="rows">
             {sortCards(view.deck, lang).map((id) => (
-              <CardRow key={id} id={id} lang={lang} onClick={editable ? () => remove(id) : undefined} action={editable ? "−" : undefined} />
+              <CardRow key={id} id={id} lang={lang} onZoom={setZoomId} onClick={editable ? () => remove(id) : undefined} action={editable ? "−" : undefined} />
             ))}
           </ul>
           <h2>
@@ -66,7 +70,7 @@ export function DeckBuilder({ view, room, lang, locked }: { view: DeckView; room
           </h2>
           <ul className="rows">
             {sortCards(view.extra, lang).map((id) => (
-              <CardRow key={id} id={id} lang={lang} />
+              <CardRow key={id} id={id} lang={lang} onZoom={setZoomId} />
             ))}
           </ul>
         </section>
