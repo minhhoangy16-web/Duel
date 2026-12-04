@@ -31,7 +31,7 @@ export const passRounds = (players: number) => Math.ceil(POOL_TARGET / packSize(
 /** Open Pack: mỗi gói cho mỗi người 5 lá, nên cần 8 gói. */
 export const openPacks = () => Math.ceil(POOL_TARGET / PICK_SIZE);
 
-/** Sealed: mỗi người nhận sẵn ngần này lá (4 người: 45 lá vì cube chỉ có 180). */
+/** Sealed: mỗi người nhận sẵn ngần này lá (tối đa 60, và không quá số lá cube chia đều). */
 export const sealedSize = (players: number, cubeSize: number) => Math.min(60, Math.floor(cubeSize / players));
 
 /** Tower Draft: mỗi lượt xem 6 lá trên cùng của chồng bài chung, lấy 2; 4 lá còn lại xuống đáy chồng. */

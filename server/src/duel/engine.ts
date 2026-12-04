@@ -15,6 +15,7 @@ import {
   TURN_MS,
   type Ability,
   type Action,
+  type Attribute,
   type Card,
   type CardQuery,
   type CardView,
@@ -33,6 +34,7 @@ import {
   type Reason,
   type ReasonKey,
   type Side,
+  type SummonFrom,
   type Target,
   type Trigger,
 } from "@duel/shared";
@@ -60,12 +62,16 @@ export interface Inst {
   summonedThisTurn: boolean;
   positionChangedTurn: number;
   attacks: number;
-  mods: { atk: number; def: number; until: "turn" | "field" }[];
+  mods: { atk: number; def: number; until: "turn" | "field" | "battle" }[];
   grants: Ability[];
   equippedTo: string | null;
   /** Hiệu ứng "mỗi lượt 1 lần": số hiệu ứng → lượt đã dùng. */
   used: Map<number, number>;
   indestructibleUsedTurn: number;
+  /** Đang bị người khác lấy quyền điều khiển: id người điều khiển trước đó (trả lại cuối lượt). */
+  borrowedFrom: string | null;
+  /** Thuộc tính các quái đã hiến tế để Triệu hồi Thường lá này. */
+  tributedAttrs: Attribute[];
 }
 
 export interface Player {
@@ -83,6 +89,8 @@ export interface Player {
   eliminated: boolean;
   turnsTaken: number;
   normalSummonedTurn: number;
+  /** Lượt mà người này không nhận sát thương chiến đấu (Khiên Bảo Toàn). */
+  shieldTurn: number;
   connected: boolean;
 }
 
@@ -93,6 +101,7 @@ export type GameEvent =
   | { t: "destroyed"; inst: Inst; controller: string; byBattle: boolean; other: Inst | null }
   | { t: "battleDamage"; inst: Inst; damaged: string }
   | { t: "standby"; player: string }
+  | { t: "discarded"; inst: Inst; player: string }
   | { t: "end" };
 
 interface Ctx {
@@ -107,12 +116,22 @@ interface Ctx {
   lastDestroyed: { inst: Inst; atk: number; controller: string; faceUpMonster: boolean }[];
   /** Equip: quái sẽ được trang bị. */
   equipTarget: Inst | null;
+  /** Kết quả xúc xắc / đồng xu vừa tung (đồng xu: 1 = ngửa, 2 = sấp). */
+  roll?: number;
+  /** Người điều khiển các lá ở hành động trước (trước khi chúng rời sân). */
+  lastCtrl?: string[];
+  /** Trap Phản đòn: mắt xích sẽ bị vô hiệu. */
+  negates?: Link | null;
 }
 
 interface Link {
   ctx: Ctx;
-  /** "card": Spell/Trap được kích hoạt (đi vào mộ sau khi chạy). "effect": hiệu ứng quái. */
-  kind: "card" | "effect" | "continuous";
+  /**
+   * "card": Spell/Trap được kích hoạt (đi vào mộ sau khi chạy). "effect": hiệu ứng quái.
+   * "continuous": Spell/Trap Duy trì vừa lật ngửa. "continuousRun": Duy trì lật ngửa và dùng hiệu ứng ngay.
+   */
+  kind: "card" | "effect" | "continuous" | "continuousRun";
+  negated?: boolean;
 }
 
 export interface Ask {
@@ -143,6 +162,11 @@ export interface DuelOptions {
 class GameOver extends Error {}
 
 const isMonsterCard = (c: Card): c is MonsterLike => c.type === "monster" || c.type === "fusion";
+const isFusionSpell = (c: Card) => c.type === "spell" && c.effects.some((e) => e.kind === "trigger" && e.actions.some((a) => a.do === "fusion"));
+const passiveN = (c: Card, rule: Extract<Effect, { kind: "passive" }>["rule"]) => {
+  const e = c.effects.find((x) => x.kind === "passive" && x.rule === rule);
+  return e && e.kind === "passive" ? e.n : 0;
+};
 const MAX_LOG = 80;
 
 // ---------------------------------------------------------------------------
@@ -192,6 +216,7 @@ export class Duel {
         eliminated: false,
         turnsTaken: 0,
         normalSummonedTurn: -1,
+        shieldTurn: -1,
         connected: true,
       };
       p.deck = (opts.fixed ? [...s.deck] : this.shuffle(s.deck)).map((id) => this.make(id, p.id, "deck"));
@@ -317,6 +342,8 @@ export class Duel {
       equippedTo: null,
       used: new Map(),
       indestructibleUsedTurn: -1,
+      borrowedFrom: null,
+      tributedAttrs: [],
     };
   }
 
@@ -447,6 +474,8 @@ export class Duel {
     if (!f) return true;
     if (f.other && src === m) return false;
     if (f.position && m.zone === "monster" && m.position !== f.position) return false;
+    if (f.faceUp && !(m.zone === "monster" && m.faceUp)) return false;
+    if (f.fusion && m.card.type !== "fusion") return false;
     const needsFace = f.game || f.attribute || f.name || f.maxLevel != null || f.minLevel != null || f.maxAtk != null || f.minAtk != null;
     if (needsFace && m.zone === "monster" && !m.faceUp) return false;
     const c = m.card;
@@ -461,8 +490,13 @@ export class Duel {
     return true;
   }
 
-  private queryMatches(i: Inst, q: CardQuery): boolean {
+  private queryMatches(i: Inst, q: CardQuery, me?: Player): boolean {
     if (q.type === "monster") return i.card.type === "monster" && this.matches(i, q.filter, null);
+    if (q.type === "fusionSpell") return isFusionSpell(i.card);
+    if (q.type === "fusionBase") {
+      const name = i.card.name.en;
+      return i.card.type === "monster" && !!me?.extra.some((f) => f.card.type === "fusion" && f.card.base === name);
+    }
     return i.card.type === q.type;
   }
 
@@ -504,6 +538,8 @@ export class Duel {
     i.equippedTo = null;
     i.summonedThisTurn = false;
     i.attacks = 0;
+    i.borrowedFrom = null;
+    i.tributedAttrs = [];
     if (wasMonster) {
       for (const p of this.players)
         for (const s of p.st) if (s && s.equippedTo === i.uid) this.moveTo(s, "gy");
@@ -527,10 +563,35 @@ export class Duel {
     const o = this.P(i.owner);
     i.zone = target;
     if (target === "hand") o.hand.push(i);
-    else if (target === "gy") o.gy.push(i);
-    else if (target === "banished") o.banished.push(i);
+    else if (target === "gy") {
+      o.gy.push(i);
+      this.burnOnGy(i);
+    } else if (target === "banished") o.banished.push(i);
     else if (target === "deck") o.deck.push(i);
     else o.extra.push(i);
+  }
+
+  /** Rukkhadevata: mỗi lá của đối thủ vào mộ gây sát thương cho chủ lá đó. */
+  private burnOnGy(i: Inst): void {
+    const owner = this.P(i.owner);
+    if (owner.eliminated) return;
+    for (const p of this.opponents(owner.id)) {
+      for (const m of p.monsters) {
+        const n = m && m.faceUp ? passiveN(m.card, "burnOppToGy") : 0;
+        if (n > 0) {
+          this.log_("burn", { player: owner.id, cardId: this.name(m!), value: n });
+          this.changeLp(owner, -n);
+        }
+      }
+    }
+  }
+
+  /** Bỏ 1 lá từ tay vào mộ (do hiệu ứng hoặc chi phí). */
+  private discardCard(c: Inst): void {
+    const owner = c.owner;
+    this.moveTo(c, "gy");
+    this.log_("discard", { player: owner, cardId: this.name(c) });
+    this.pending.push({ t: "discarded", inst: c, player: owner });
   }
 
   private placeMonster(i: Inst, controller: Player, faceUp: boolean, position: "atk" | "def"): boolean {
@@ -746,11 +807,13 @@ export class Duel {
       this.phase = "battle";
       const after = yield* this.battlePhase(p);
       if (after === "main2" && !p.eliminated) {
+        this.endBattleMods();
         this.phase = "main2";
         yield* this.mainPhase(p);
       }
     }
     if (p.eliminated) return;
+    this.endBattleMods();
 
     this.phase = "end";
     this.pending.push({ t: "end" });
@@ -763,6 +826,20 @@ export class Duel {
         this.log_("discard", { player: p.id, cardId: this.name(c) });
       }
     }
+    // Trả lại quái bị lấy quyền điều khiển.
+    for (const q of this.players) {
+      for (const m of q.monsters) {
+        if (!m || !m.borrowedFrom) continue;
+        const back = this.P(m.borrowedFrom);
+        m.borrowedFrom = null;
+        if (!back.eliminated && this.freeMonsterZones(back) > 0) {
+          const faceUp = m.faceUp;
+          const pos = m.position;
+          this.placeMonster(m, back, faceUp, pos);
+          this.log_("controlBack", { player: back.id, cardId: faceUp ? this.name(m) : undefined });
+        } else this.moveTo(m, "gy");
+      }
+    }
     // Hết hiệu ứng "đến hết lượt".
     for (const q of this.players) {
       for (const m of q.monsters) if (m) {
@@ -770,6 +847,11 @@ export class Duel {
         m.grants = [];
       }
     }
+  }
+
+  /** Hết hiệu ứng "đến hết Battle Phase". */
+  private endBattleMods(): void {
+    for (const q of this.players) for (const m of q.monsters) if (m) m.mods = m.mods.filter((x) => x.until !== "battle");
   }
 
   // ---------- Main Phase ----------
@@ -789,6 +871,10 @@ export class Duel {
   mainOptions(p: Player): PromptOption[] {
     const opts: PromptOption[] = [];
     for (const c of p.hand) {
+      c.card.effects.forEach((e, k) => {
+        if (e.kind === "trigger" && e.trigger.when === "handSummon" && this.canHandSummon(p, c, e))
+          opts.push({ id: `hss:${c.uid}:${k}`, act: "specialSummon", uid: c.uid, effect: k });
+      });
       if (this.canNormalSummon(p, c)) {
         opts.push({ id: `summon:${c.uid}`, act: "summon", uid: c.uid });
         opts.push({ id: `set:${c.uid}`, act: "set", uid: c.uid });
@@ -833,8 +919,31 @@ export class Duel {
       else if (kind === "pos") this.changePosition(p, c);
       else if (kind === "setST") this.setST(p, c);
       else if (kind === "act") yield* this.activate(p, c, Number(eff), []);
+      else if (kind === "hss") yield* this.handSummon(p, c, Number(eff));
+      this.checkDeaths();
     }
     return "end";
+  }
+
+  /** Quái tự Triệu hồi Đặc biệt từ tay (Huohuo, Pyrois, Tsukishiro Yanagi). */
+  private canHandSummon(p: Player, c: Inst, e: TriggerEffect): boolean {
+    const t = e.trigger;
+    if (t.when !== "handSummon" || c.zone !== "hand" || this.freeMonsterZones(p) === 0) return false;
+    if (t.lowerLp && !this.opponents(p.id).some((o) => o.lp > p.lp)) return false;
+    if (t.control && !p.monsters.some((m) => m && m.faceUp && this.matches(m, t.control, null))) return false;
+    return this.canPay(p, c, e.cost);
+  }
+
+  private *handSummon(p: Player, c: Inst, k: number): Gen {
+    const e = c.card.effects[k];
+    if (!e || e.kind !== "trigger" || !this.canHandSummon(p, c, e)) return;
+    yield* this.payCost(p, c, e.cost);
+    if (c.zone !== "hand" || this.freeMonsterZones(p) === 0) return;
+    const pos = yield* this.choosePosition(p.id, this.name(c));
+    this.placeMonster(c, p, true, pos);
+    this.log_("specialSummon", { player: p.id, cardId: this.name(c) });
+    this.pending.push({ t: "summon", kind: "special", inst: c, player: p.id });
+    yield* this.flush(p.id, true);
   }
 
   private ownInst(p: Player, uid: string): Inst | null {
@@ -846,18 +955,21 @@ export class Duel {
     if (t > 0) {
       const mine = p.monsters.filter((x): x is Inst => !!x);
       const victims = yield* this.chooseCards(p.id, "tribute", mine, t, this.name(m));
+      m.tributedAttrs = victims.filter((v) => isMonsterCard(v.card) && !v.token).map((v) => (v.card as MonsterLike).attribute);
       for (const v of victims) {
         this.moveTo(v, "gy");
         this.log_("tribute", { player: p.id, cardId: v.faceUp ? this.name(v) : undefined });
       }
     }
     p.normalSummonedTurn = this.turn;
+    const attrs = m.tributedAttrs;
     if (set) {
       this.placeMonster(m, p, false, "def");
       this.log_("setMonster", { player: p.id });
       return;
     }
     this.placeMonster(m, p, true, "atk");
+    m.tributedAttrs = attrs;
     this.log_("summon", { player: p.id, cardId: this.name(m) });
     this.pending.push({ t: "summon", kind: "normal", inst: m, player: p.id });
     yield* this.flush(p.id, true);
@@ -908,7 +1020,7 @@ export class Duel {
     }
     if ("discard" in cost) {
       const out = yield* this.chooseCards(p.id, "discard", p.hand.filter((c) => c !== src), cost.discard, this.name(src));
-      for (const c of out) this.moveTo(c, "gy");
+      for (const c of out) this.discardCard(c);
       return;
     }
     const out = yield* this.chooseCards(p.id, "tribute", p.monsters.filter((m): m is Inst => !!m && m !== src), cost.tribute, this.name(src));
@@ -972,6 +1084,14 @@ export class Duel {
         return events.find((e) => e.t === "summon" && e.kind !== "flip" && e.player !== me && e.inst.zone === "monster");
       case "allyDestroyedByBattle":
         return events.find((e) => e.t === "destroyed" && e.byBattle && e.controller === me);
+      case "cardActivated": {
+        const top = this.chain[this.chain.length - 1];
+        if (!top || top.kind === "effect" || top.negated) return undefined;
+        if (top.ctx.source.card.type !== t.type) return undefined;
+        if (t.byOpp && top.ctx.controller === me) return undefined;
+        if (t.battleOnly && this.phase !== "battle") return undefined;
+        return null;
+      }
       default:
         return undefined;
     }
@@ -1009,9 +1129,9 @@ export class Duel {
       case "discard":
         return me.hand.filter((c) => c !== ctx.source).length > 0;
       case "search":
-        return me.deck.some((c) => this.queryMatches(c, a.what));
+        return me.deck.some((c) => this.queryMatches(c, a.what, me));
       case "recover":
-        return me.gy.some((c) => this.queryMatches(c, a.what));
+        return me.gy.some((c) => this.queryMatches(c, a.what, me));
       case "discardRandom":
         return this.refPlayers(a.player, ctx).some((p) => p.hand.length > 0);
       case "destroy":
@@ -1023,6 +1143,17 @@ export class Duel {
         return this.candidates(a.target, ctx, a.do).length > 0 || this.contextTarget(a.target);
       case "specialSummon":
         return this.freeMonsterZones(me) > 0 && this.summonSources(a.from, me, ctx.source).some((c) => this.matches(c, a.filter, null));
+      case "lookTop":
+      case "mill":
+        return me.deck.length > 0;
+      case "discardChosen":
+        return this.refPlayers(a.player, ctx).some((p) => p.hand.length > 0);
+      case "control":
+        return this.freeMonsterZones(me) > 0 && this.candidates(a.target, ctx, a.do).length > 0;
+      case "zeroAtk":
+        return this.candidates(a.target, ctx, "stat").length > 0 || this.contextTarget(a.target);
+      case "negateActivation":
+        return this.chain.length > 0;
       case "token":
         return this.freeMonsterZones(me) > 0;
       case "fusion":
@@ -1067,7 +1198,15 @@ export class Duel {
         lastDestroyed: [],
         equipTarget: null,
       };
-      if (card.subtype === "continuous") return { ctx: base, kind: "continuous" };
+      if (card.subtype === "continuous") {
+        // Duy trì có điều kiện (vd: Đồng Xu Định Mệnh) kích hoạt đúng lúc thì dùng hiệu ứng ngay.
+        for (const e of card.effects) {
+          if (e.kind !== "trigger" || e.trigger.when === "standby" || e.trigger.when === "activate") continue;
+          const ev = this.matchingEvent(e.trigger, p.id, events);
+          if (ev) return { ctx: { ...base, effect: e, event: ev }, kind: "continuousRun" };
+        }
+        return { ctx: base, kind: "continuous" };
+      }
       if (card.type === "spell" && card.subtype === "equip") {
         const [t] = yield* this.chooseCards(p.id, "equipTarget", this.equipTargets(card), 1, card.id);
         return { ctx: { ...base, equipTarget: t ?? null }, kind: "card" };
@@ -1075,6 +1214,7 @@ export class Duel {
       const e = card.effects.find((x): x is TriggerEffect => x.kind === "trigger")!;
       const ev = this.matchingEvent(e.trigger, p.id, events) ?? null;
       const ctx: Ctx = { ...base, effect: e, event: ev };
+      if (e.trigger.when === "cardActivated") ctx.negates = this.chain[this.chain.length - 1] ?? null;
       yield* this.payCost(p, c, e.cost);
       if (this.usesOpp(e)) ctx.opp = (yield* this.chooseOppFor(p, ctx))?.id ?? null;
       return { ctx, kind: "card" };
@@ -1104,6 +1244,8 @@ export class Duel {
   private *flush(actor: string, window: boolean): Gen {
     for (let guard = 0; guard < 200 && this.pending.length > 0; guard++) {
       const events = this.pending.splice(0);
+      this.burnOnSummon(events);
+      this.checkDeaths();
       const links = yield* this.collectTriggers(events);
       const opens =
         window ||
@@ -1111,6 +1253,24 @@ export class Duel {
         events.some((e) => (e.t === "summon" && e.kind !== "flip") || (e.t === "destroyed" && e.byBattle));
       window = false;
       if (opens) yield* this.runChain(links, events, actor);
+    }
+  }
+
+  /** Lưới Điện Cao Thế: đối thủ Triệu hồi quái thì mất LP. */
+  private burnOnSummon(events: GameEvent[]): void {
+    for (const ev of events) {
+      if (ev.t !== "summon" || ev.kind === "flip") continue;
+      const victim = this.player(ev.player);
+      if (!victim || victim.eliminated) continue;
+      for (const p of this.opponents(victim.id)) {
+        for (const s of p.st) {
+          const n = s && s.faceUp ? passiveN(s.card, "burnOppSummon") : 0;
+          if (n > 0) {
+            this.log_("burn", { player: victim.id, cardId: s!.card.id, value: n });
+            this.changeLp(victim, -n);
+          }
+        }
+      }
     }
   }
 
@@ -1156,6 +1316,7 @@ export class Duel {
     if (ev.t === "destroyed" && ev.controller === p.id && !field.includes(ev.inst) && ev.inst.zone !== "gone") field.push(ev.inst);
     if (ev.t === "flip" && ev.inst.controller === p.id && !field.includes(ev.inst)) field.push(ev.inst);
     if (ev.t === "destroyed" && ev.inst.zone === "gone" && ev.controller === p.id) field.push(ev.inst);
+    if (ev.t === "discarded" && ev.inst.owner === p.id && ev.inst.zone === "gy") field.push(ev.inst);
     return field;
   }
 
@@ -1163,7 +1324,7 @@ export class Duel {
     const onField = src.zone === "monster" && src.faceUp;
     switch (t.when) {
       case "normalSummon":
-        return ev.t === "summon" && ev.kind === "normal" && ev.inst === src;
+        return ev.t === "summon" && ev.kind === "normal" && ev.inst === src && (!t.tributeAttr || src.tributedAttrs.includes(t.tributeAttr));
       case "fusionSummon":
         return ev.t === "summon" && ev.kind === "fusion" && ev.inst === src;
       case "specialSummon":
@@ -1188,6 +1349,20 @@ export class Duel {
         return ev.t === "attack" && onField && !!ev.target && ev.target !== src && ev.target.controller === owner;
       case "standby":
         return ev.t === "standby" && ev.player === owner && src.faceUp && (src.zone === "monster" || src.zone === "st");
+      case "discarded":
+        return ev.t === "discarded" && ev.inst === src;
+      case "oppAttack":
+        // Chỉ Trap Duy trì đang ngửa (Trap thường kích hoạt bằng tay).
+        return (
+          ev.t === "attack" &&
+          src.zone === "st" &&
+          src.faceUp &&
+          src.card.type === "trap" &&
+          src.card.subtype === "continuous" &&
+          ev.player === owner &&
+          ev.attacker.controller !== owner &&
+          (t.by !== "opposite" || this.opposite(owner)?.id === ev.attacker.controller)
+        );
       default:
         return false;
     }
@@ -1252,6 +1427,7 @@ export class Duel {
     while (this.chain.length > base) {
       const link = this.chain.pop()!;
       yield* this.resolve(link);
+      this.checkDeaths();
     }
   }
 
@@ -1260,6 +1436,10 @@ export class Duel {
     const src = ctx.source;
     const controller = this.P(ctx.controller);
     if (controller.eliminated) return;
+    if (link.negated) {
+      if (link.kind !== "effect" && (src.zone === "st" || src.zone === "monster")) this.moveTo(src, "gy");
+      return;
+    }
     if (link.kind === "continuous") return;
     if (src.card.type === "spell" && src.card.subtype === "equip") {
       const t = ctx.equipTarget;
@@ -1372,6 +1552,12 @@ export class Duel {
       default: {
         const cands = this.candidates(t, ctx, why);
         if (t.count === "all") return cands;
+        if (t.kind === "monster" && t.upTo) {
+          if (cands.length === 0) return [];
+          const options: PromptOption[] = cands.map((c) => ({ id: c.uid, act: "card", uid: c.uid }));
+          const ids = yield* this.ask(ctx.controller, "target", options, 0, t.count, "choose", { ...(this.name(ctx.source) ? { cardId: this.name(ctx.source) } : {}), n: t.count });
+          return ids.map((id) => cands.find((c) => c.uid === id)!).filter(Boolean);
+        }
         return yield* this.chooseCards(ctx.controller, "target", cands, t.count, this.name(ctx.source), false);
       }
     }
@@ -1386,14 +1572,11 @@ export class Duel {
         return;
       case "discard": {
         const out = yield* this.chooseCards(me.id, "discard", me.hand, a.n, srcName);
-        for (const c of out) {
-          this.moveTo(c, "gy");
-          this.log_("discard", { player: me.id, cardId: this.name(c) });
-        }
+        for (const c of out) this.discardCard(c);
         return;
       }
       case "search": {
-        const [c] = yield* this.chooseCards(me.id, "search", me.deck.filter((x) => this.queryMatches(x, a.what)), 1, srcName);
+        const [c] = yield* this.chooseCards(me.id, "search", me.deck.filter((x) => this.queryMatches(x, a.what, me)), 1, srcName);
         if (c) {
           this.moveTo(c, "hand");
           this.log_("search", { player: me.id, cardId: this.name(c) });
@@ -1402,7 +1585,7 @@ export class Duel {
         return;
       }
       case "recover": {
-        const [c] = yield* this.chooseCards(me.id, "recover", me.gy.filter((x) => this.queryMatches(x, a.what)), 1, srcName);
+        const [c] = yield* this.chooseCards(me.id, "recover", me.gy.filter((x) => this.queryMatches(x, a.what, me)), 1, srcName);
         if (c) {
           this.moveTo(c, "hand");
           this.log_("recover", { player: me.id, cardId: this.name(c) });
@@ -1413,12 +1596,20 @@ export class Duel {
         for (const p of this.refPlayers(a.player, ctx)) {
           const c = p.hand[Math.floor(this.rng() * p.hand.length)];
           if (!c) continue;
-          this.moveTo(c, "gy");
-          this.log_("discard", { player: p.id, cardId: this.name(c) });
+          this.discardCard(c);
         }
         return;
       case "damage": {
-        for (const p of this.refPlayers(a.player, ctx)) this.changeLp(p, -a.n);
+        for (const p of this.refPlayers(a.player, ctx)) {
+          let n = a.n;
+          if (a.per === "roll") n *= ctx.roll ?? 0;
+          else if (a.per === "hand") n *= p.hand.length;
+          else if (a.per === "attackerAtk") {
+            const atk = this.attackerOf(ctx);
+            n *= atk && atk.zone === "monster" ? this.atk(atk) : 0;
+          }
+          if (n > 0) this.changeLp(p, -n);
+        }
         this.checkDeaths();
         return;
       }
@@ -1438,6 +1629,7 @@ export class Duel {
       case "bounce": {
         const targets = yield* this.pick(a.target, ctx, "bounce");
         ctx.last = targets;
+        ctx.lastCtrl = targets.map((t) => t.controller);
         for (const t of targets) {
           this.log_("bounce", { player: t.controller, cardId: t.faceUp ? this.name(t) : undefined });
           this.moveTo(t, "hand");
@@ -1477,15 +1669,20 @@ export class Duel {
       case "specialSummon": {
         if (this.freeMonsterZones(me) === 0) return;
         const pool = this.summonSources(a.from, me, ctx.source).filter((c) => this.matches(c, a.filter, null));
-        const [c] = yield* this.chooseCards(me.id, "summonCard", pool, 1, srcName);
-        if (!c) return;
-        const pos = a.position ?? (yield* this.choosePosition(me.id, this.name(c)));
-        const fromDeck = c.zone === "deck";
-        this.placeMonster(c, me, true, pos);
+        const n = Math.min(a.count ?? 1, this.freeMonsterZones(me));
+        const picked = yield* this.chooseCards(me.id, "summonCard", pool, n, srcName);
+        ctx.last = [];
+        let fromDeck = false;
+        for (const c of picked) {
+          if (this.freeMonsterZones(me) === 0) break;
+          const pos = a.position ?? (yield* this.choosePosition(me.id, this.name(c)));
+          fromDeck ||= c.zone === "deck";
+          this.placeMonster(c, me, true, pos);
+          this.log_("specialSummon", { player: me.id, cardId: this.name(c) });
+          this.pending.push({ t: "summon", kind: "special", inst: c, player: me.id });
+          ctx.last.push(c);
+        }
         if (fromDeck) me.deck = this.shuffle(me.deck);
-        this.log_("specialSummon", { player: me.id, cardId: this.name(c) });
-        this.pending.push({ t: "summon", kind: "special", inst: c, player: me.id });
-        ctx.last = [c];
         return;
       }
       case "token": {
@@ -1509,9 +1706,11 @@ export class Duel {
         if (n > 0) this.log_("token", { player: me.id, target: a.name, value: n });
         return;
       }
-      case "fusion":
-        yield* this.fusion(me, a, srcName);
+      case "fusion": {
+        const f = yield* this.fusion(me, a, srcName);
+        ctx.last = f ? [f] : [];
         return;
+      }
       case "burnIfMonster": {
         for (const d of ctx.lastDestroyed) {
           if (!d.faceUpMonster || d.atk <= 0) continue;
@@ -1534,10 +1733,125 @@ export class Duel {
           this.log_("redirect", { player: me.id, cardId: srcName });
         }
         return;
+      case "roll": {
+        ctx.roll = 1 + Math.floor(this.rng() * (a.coin ? 2 : 6));
+        this.log_(a.coin ? "coin" : "roll", { player: me.id, cardId: srcName, value: ctx.roll });
+        return;
+      }
+      case "onRoll":
+        if (ctx.roll != null && a.values.includes(ctx.roll)) for (const x of a.actions) yield* this.runAction(x, ctx);
+        return;
+      case "ifWasMine":
+        if (ctx.lastCtrl?.includes(me.id)) for (const x of a.actions) yield* this.runAction(x, ctx);
+        return;
+      case "lookTop": {
+        const top = me.deck.slice(0, a.n);
+        if (top.length === 0) return;
+        const [c] = yield* this.chooseCards(me.id, "lookTop", top, 1, srcName);
+        if (c) {
+          this.moveTo(c, "hand");
+          this.log_("search", { player: me.id, cardId: this.name(c) });
+        }
+        for (const x of top) if (x !== c) this.moveTo(x, "gy");
+        this.log_("mill", { player: me.id, value: top.length - (c ? 1 : 0) });
+        return;
+      }
+      case "mill": {
+        const top = me.deck.slice(0, a.n);
+        let monsters = 0;
+        for (const x of top) {
+          if (isMonsterCard(x.card)) monsters++;
+          this.moveTo(x, "gy");
+        }
+        this.log_("mill", { player: me.id, value: top.length });
+        const src = ctx.source;
+        if (a.atkPerMonster && monsters > 0 && src.zone === "monster" && src.faceUp) {
+          src.mods.push({ atk: a.atkPerMonster * monsters, def: 0, until: "field" });
+          this.log_("stat", { player: src.controller, cardId: srcName, value: a.atkPerMonster * monsters });
+        }
+        return;
+      }
+      case "discardChosen":
+        for (const p of this.refPlayers(a.player, ctx)) {
+          if (p.hand.length === 0) continue;
+          const [c] = yield* this.chooseCards(me.id, "handDiscard", p.hand, 1, srcName, true);
+          if (c) this.discardCard(c);
+        }
+        return;
+      case "control": {
+        const targets = (yield* this.pick(a.target, ctx, "control")).filter((t) => t.zone === "monster" && t.controller !== me.id);
+        ctx.last = [];
+        for (const t of targets) {
+          if (this.freeMonsterZones(me) === 0) break;
+          const from = t.borrowedFrom ?? t.controller;
+          const faceUp = t.faceUp;
+          const pos = t.position;
+          this.placeMonster(t, me, faceUp, pos);
+          t.borrowedFrom = from;
+          t.summonedThisTurn = false;
+          this.log_("control", { player: me.id, cardId: faceUp ? this.name(t) : undefined, target: from });
+          ctx.last.push(t);
+        }
+        return;
+      }
+      case "reshuffle": {
+        const counts = this.alive().map((p) => [p, p.hand.length] as const);
+        for (const [p] of counts) for (const c of [...p.hand]) this.discardCard(c);
+        this.log_("reshuffle", { player: me.id });
+        for (const [p, n] of counts) if (!p.eliminated) this.drawCards(p, n);
+        return;
+      }
+      case "negateActivation": {
+        const target = ctx.negates;
+        if (!target || target.negated || !this.chain.includes(target)) return;
+        target.negated = true;
+        const src = target.ctx.source;
+        this.log_("negate", { player: me.id, cardId: src.card.id });
+        if (src.zone === "st") this.destroy(src, ctx.source, false, null);
+        return;
+      }
+      case "shield":
+        me.shieldTurn = this.turn;
+        this.log_("shield", { player: me.id });
+        return;
+      case "noNormalSummon":
+        me.normalSummonedTurn = this.turn;
+        return;
+      case "upkeep": {
+        const src = ctx.source;
+        if (src.zone !== "st" && src.zone !== "monster") return;
+        const pay = me.lp > a.lp && (yield* this.yesNo(me.id, "upkeep", src.card.id));
+        if (pay) this.changeLp(me, -a.lp);
+        else this.destroy(src, null, false, null);
+        return;
+      }
+      case "zeroAtk": {
+        const targets = (yield* this.pick(a.target, ctx, "stat")).filter((t) => t.zone === "monster" && t.faceUp);
+        ctx.last = targets;
+        for (const t of targets) {
+          const cur = this.atk(t);
+          t.mods.push({ atk: -cur, def: 0, until: a.until });
+          this.log_("stat", { player: t.controller, cardId: this.name(t), value: -cur });
+        }
+        return;
+      }
     }
   }
 
-  private setPosition(t: Inst, to: "atk" | "def" | "switch"): void {
+  private setPosition(t: Inst, to: "atk" | "def" | "switch" | "down"): void {
+    if (to === "down") {
+      // Úp quái: mất chỉ số cộng thêm, lá trang bị rơi xuống mộ; phải lật lại mới dùng hiệu ứng.
+      const wasUp = t.faceUp;
+      const name = wasUp ? this.name(t) : undefined;
+      t.mods = [];
+      t.grants = [];
+      for (const p of this.players) for (const s of p.st) if (s && s.equippedTo === t.uid) this.moveTo(s, "gy");
+      t.faceUp = false;
+      t.position = "def";
+      t.positionChangedTurn = this.turn;
+      this.log_("setDown", { player: t.controller, cardId: name });
+      return;
+    }
     const target = to === "switch" ? (t.position === "atk" ? "def" : "atk") : to;
     if (!t.faceUp && target === "atk") {
       t.faceUp = true;
@@ -1549,12 +1863,14 @@ export class Duel {
     this.log_("position", { player: t.controller, cardId: t.faceUp ? this.name(t) : undefined, target: t.position });
   }
 
-  private summonSources(from: "hand" | "gy" | "deck" | "handOrGy", me: Player, src: Inst): Inst[] {
+  private summonSources(from: SummonFrom, me: Player, src: Inst): Inst[] {
+    if (from === "this") return (src.zone === "gy" || src.zone === "hand") && isMonsterCard(src.card) ? [src] : [];
     const list: Inst[] = [];
     if (from === "hand" || from === "handOrGy") list.push(...me.hand);
-    if (from === "gy" || from === "handOrGy") list.push(...me.gy);
-    if (from === "deck") list.push(...me.deck);
-    return list.filter((c) => c !== src && isMonsterCard(c.card));
+    if (from === "gy" || from === "handOrGy" || from === "gyOrDeck") list.push(...me.gy);
+    if (from === "deck" || from === "gyOrDeck") list.push(...me.deck);
+    if (from === "anyGy") for (const p of this.players) list.push(...p.gy);
+    return list.filter((c) => c !== src && isMonsterCard(c.card) && (c.zone !== "deck" || c.card.type === "monster"));
   }
 
   /** Phá hủy 1 lá. Trả về true nếu lá thật sự bị phá hủy. */
@@ -1581,7 +1897,7 @@ export class Duel {
 
   private fitsMaterial(m: Inst, mat: FusionMaterial): boolean {
     if (!isMonsterCard(m.card)) return false;
-    if ("name" in mat) return !m.token && m.card.name.en === mat.name;
+    if ("name" in mat) return !m.token && (m.card.name.en === mat.name || m.card.effects.some((e) => e.kind === "static" && e.ability === "fusionSubstitute"));
     const f = mat.filter;
     // Nguyên liệu là bài của chính mình nên xét được cả quái úp.
     const c = m.card;
@@ -1610,17 +1926,17 @@ export class Duel {
     });
   }
 
-  private *fusion(me: Player, a: Extract<Action, { do: "fusion" }>, srcName: string | undefined): Gen {
+  private *fusion(me: Player, a: Extract<Action, { do: "fusion" }>, srcName: string | undefined): Gen<Inst | null> {
     const choices = this.fusionChoices(me, a);
     const [f] = yield* this.chooseCards(me.id, "fusionMonster", choices, 1, srcName);
-    if (!f || f.card.type !== "fusion") return;
+    if (!f || f.card.type !== "fusion") return null;
     const mats = f.card.materials;
     const pool = this.materialPool(me, a);
     const used: Inst[] = [];
     for (let k = 0; k < mats.length; k++) {
       const cands = pool.filter((c) => !used.includes(c) && this.fitsMaterial(c, mats[k]) && this.assignable(mats, pool, [...used, c], me));
       const [m] = yield* this.chooseCards(me.id, "fusionMaterial", cands, 1, this.name(f));
-      if (!m) return;
+      if (!m) return null;
       used.push(m);
     }
     for (const m of used) {
@@ -1631,9 +1947,10 @@ export class Duel {
         if (fromDeck) me.deck = this.shuffle(me.deck);
       }
     }
-    if (!this.placeMonster(f, me, true, "atk")) return;
+    if (!this.placeMonster(f, me, true, "atk")) return null;
     this.log_("fusion", { player: me.id, cardId: this.name(f) });
     this.pending.push({ t: "summon", kind: "fusion", inst: f, player: me.id });
+    return f;
   }
 
   // ---------- Battle Phase ----------
@@ -1641,8 +1958,18 @@ export class Duel {
   canAttack(m: Inst): boolean {
     if (m.zone !== "monster" || !m.faceUp || m.position !== "atk") return false;
     if (this.has(m, "cannotAttack")) return false;
+    if (this.attackLocked(m)) return false;
     const max = this.has(m, "doubleAttack") ? 2 : 1;
     return m.attacks < max && this.attackTargets(m).length > 0;
+  }
+
+  /** Khế Ước Liyue: quái ATK cao không thể tấn công. */
+  private attackLocked(m: Inst): boolean {
+    const atk = this.atk(m);
+    return this.faceUpField().some((s) => {
+      const n = passiveN(s.card, "attackLock");
+      return n > 0 && atk >= n;
+    });
   }
 
   private attackTargets(m: Inst): PromptOption[] {
@@ -1702,6 +2029,17 @@ export class Duel {
     yield* this.damageStep(p, attacker, defender, b.target);
   }
 
+  /** Sát thương chiến đấu (Khiên Bảo Toàn chặn được). */
+  private battleDamage(victim: Player, n: number, by: Inst): void {
+    if (n <= 0) return;
+    if (victim.shieldTurn === this.turn) {
+      this.log_("noDamage", { player: victim.id });
+      return;
+    }
+    this.changeLp(victim, -n);
+    this.pending.push({ t: "battleDamage", inst: by, damaged: victim.id });
+  }
+
   private survivesBattle(m: Inst): boolean {
     if (this.has(m, "battleIndestructible")) return true;
     if (this.has(m, "battleIndestructibleOnce") && m.indestructibleUsedTurn !== this.turn) {
@@ -1714,8 +2052,7 @@ export class Duel {
   private *damageStep(p: Player, attacker: Inst, defender: Player, target: Inst | null): Gen {
     const atkA = this.atk(attacker);
     if (!target) {
-      this.changeLp(defender, -atkA);
-      this.pending.push({ t: "battleDamage", inst: attacker, damaged: defender.id });
+      this.battleDamage(defender, atkA, attacker);
       this.checkDeaths();
       yield* this.flush(p.id, false);
       return;
@@ -1730,12 +2067,10 @@ export class Duel {
     if (target.position === "atk") {
       const atkT = this.atk(target);
       if (atkA > atkT) {
-        this.changeLp(defender, -(atkA - atkT));
-        this.pending.push({ t: "battleDamage", inst: attacker, damaged: defender.id });
+        this.battleDamage(defender, atkA - atkT, attacker);
         if (!this.survivesBattle(target)) destroyed.push(target);
       } else if (atkA < atkT) {
-        this.changeLp(p, -(atkT - atkA));
-        this.pending.push({ t: "battleDamage", inst: target, damaged: p.id });
+        this.battleDamage(p, atkT - atkA, target);
         if (!this.survivesBattle(attacker)) destroyed.push(attacker);
       } else if (atkA > 0) {
         if (!this.survivesBattle(target)) destroyed.push(target);
@@ -1745,13 +2080,11 @@ export class Duel {
       const defT = this.def(target);
       if (atkA > defT) {
         if (this.has(attacker, "piercing")) {
-          this.changeLp(defender, -(atkA - defT));
-          this.pending.push({ t: "battleDamage", inst: attacker, damaged: defender.id });
+          this.battleDamage(defender, atkA - defT, attacker);
         }
         if (!this.survivesBattle(target)) destroyed.push(target);
       } else if (atkA < defT) {
-        this.changeLp(p, -(defT - atkA));
-        this.pending.push({ t: "battleDamage", inst: target, damaged: p.id });
+        this.battleDamage(p, defT - atkA, target);
       }
     }
     for (const d of destroyed) this.destroy(d, null, true, d === attacker ? target : attacker);

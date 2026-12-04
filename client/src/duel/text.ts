@@ -60,6 +60,7 @@ const ui = {
     equippedTo: "Trang bị cho",
     act: {
       summon: "Triệu hồi",
+      specialSummon: "Triệu hồi Đặc biệt",
       set: "Set",
       flipSummon: "Lật ngửa",
       position: "Đổi tư thế",
@@ -95,6 +96,9 @@ const ui = {
       optional: "Dùng hiệu ứng của {card}?",
       equipTarget: "Chọn quái để trang bị {card}.",
       zone: "Chọn ô.",
+      lookTop: "Chọn 1 lá để lấy lên tay (các lá còn lại vào mộ).",
+      handDiscard: "Chọn 1 lá trên tay đối thủ để họ bỏ vào mộ.",
+      upkeep: "Trả LP để giữ {card}? (Không trả thì lá này bị phá hủy.)",
     } as Record<string, string>,
     waitReason: {
       main: "đang hành động",
@@ -161,6 +165,7 @@ const ui = {
     equippedTo: "Equipped to",
     act: {
       summon: "Summon",
+      specialSummon: "Special Summon",
       set: "Set",
       flipSummon: "Flip Summon",
       position: "Change position",
@@ -196,6 +201,9 @@ const ui = {
       optional: "Use the effect of {card}?",
       equipTarget: "Choose a monster to equip {card} to.",
       zone: "Choose a zone.",
+      lookTop: "Choose 1 card to add to your hand (the rest go to the GY).",
+      handDiscard: "Choose 1 card from your opponent's hand to discard.",
+      upkeep: "Pay LP to keep {card}? (If not, it is destroyed.)",
     } as Record<string, string>,
     waitReason: {
       main: "is taking actions",
@@ -249,6 +257,7 @@ export function cardDetail(v: CardView, lang: Lang): { name: string; meta: strin
     quickplay: { vi: "Nhanh", en: "Quick-Play" },
     equip: { vi: "Trang bị", en: "Equip" },
     continuous: { vi: "Duy trì", en: "Continuous" },
+    counter: { vi: "Phản đòn", en: "Counter" },
   };
   return { name: c.name[lang], meta: `${c.type === "spell" ? "Spell" : "Trap"} · ${sub[c.subtype][lang]}`, stat: "", lines: cardText(c, lang) };
 }
@@ -295,6 +304,17 @@ export function logText(e: LogEntry, lang: Lang, nameOf: (id?: string) => string
     concede: `${who} rời trận.`,
     win: `${who} thắng trận!`,
     drawGame: `Trận hòa.`,
+    roll: `${card} (${who}) tung xúc xắc: ra ${v}.`,
+    coin: `${card} (${who}) tung đồng xu: ${v === 1 ? "ngửa" : "sấp"}.`,
+    burn: `${who} mất ${v} LP vì ${card}.`,
+    setDown: `${e.cardId ? card : "1 quái"} của ${who} bị úp xuống.`,
+    control: `${who} lấy quyền điều khiển ${e.cardId ? card : "1 quái úp"} của ${nameOf(e.target)} đến hết lượt.`,
+    controlBack: `${e.cardId ? card : "1 quái úp"} về lại sân của ${who}.`,
+    mill: `${who} gửi ${v} lá từ deck vào mộ.`,
+    reshuffle: `${who} đổi vận: mọi người bỏ hết bài trên tay rồi rút lại.`,
+    negate: `${card} bị vô hiệu!`,
+    shield: `${who} được bảo vệ: lượt này không nhận sát thương chiến đấu.`,
+    noDamage: `${who} không nhận sát thương chiến đấu.`,
   };
   const en: Record<string, string> = {
     start: `${who} goes first.`,
@@ -332,6 +352,17 @@ export function logText(e: LogEntry, lang: Lang, nameOf: (id?: string) => string
     concede: `${who} left the duel.`,
     win: `${who} wins the duel!`,
     drawGame: `The duel is a draw.`,
+    roll: `${card} (${who}) rolls a die: ${v}.`,
+    coin: `${card} (${who}) tosses a coin: ${v === 1 ? "heads" : "tails"}.`,
+    burn: `${who} loses ${v} LP from ${card}.`,
+    setDown: `${who}'s ${e.cardId ? card : "monster"} is changed to face-down Defense Position.`,
+    control: `${who} takes control of ${nameOf(e.target)}'s ${e.cardId ? card : "set monster"} until the end of the turn.`,
+    controlBack: `${e.cardId ? card : "A set monster"} returns to ${who}'s field.`,
+    mill: `${who} sends ${v} card(s) from the deck to the GY.`,
+    reshuffle: `${who} reshuffles: every player discards their hand and draws again.`,
+    negate: `${card} is negated!`,
+    shield: `${who} is protected: no battle damage this turn.`,
+    noDamage: `${who} takes no battle damage.`,
   };
   return (lang === "vi" ? vi : en)[e.key] ?? e.key;
 }

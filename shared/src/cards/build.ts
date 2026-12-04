@@ -12,6 +12,7 @@ import type {
   MonsterFilter,
   PlayerRef,
   Side,
+  SummonFrom,
   SpellCard,
   Target,
   TrapCard,
@@ -152,7 +153,7 @@ export const searchSpell: Action = { do: "search", what: { type: "spell" } };
 export const searchTrap: Action = { do: "search", what: { type: "trap" } };
 export const recoverMon = (filter?: MonsterFilter): Action => ({ do: "recover", what: { type: "monster", ...(filter ? { filter } : {}) } });
 export const recoverSpell: Action = { do: "recover", what: { type: "spell" } };
-export const summonFrom = (from: "hand" | "gy" | "deck" | "handOrGy", filter?: MonsterFilter, position?: "atk" | "def"): Action => ({
+export const summonFrom = (from: SummonFrom, filter?: MonsterFilter, position?: "atk" | "def"): Action => ({
   do: "specialSummon",
   from,
   ...(filter ? { filter } : {}),

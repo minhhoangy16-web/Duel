@@ -25,13 +25,16 @@ export interface MonsterFilter {
   minLevel?: number;
   maxAtk?: number;
   minAtk?: number;
+  faceUp?: boolean; // chỉ quái ngửa
+  fusion?: boolean; // chỉ quái Fusion
 }
 
 export type Target =
   | { kind: "this" }
-  | { kind: "monster"; side: Side; count: number | "all"; filter?: MonsterFilter }
+  /** upTo: chọn từ 0 tới count lá. */
+  | { kind: "monster"; side: Side; count: number | "all"; filter?: MonsterFilter; upTo?: boolean }
   | { kind: "spellTrap"; side: Side; count: number | "all"; faceDown?: boolean }
-  | { kind: "card"; side: Side; count: number }
+  | { kind: "card"; side: Side; count: number | "all" }
   | { kind: "equipped" } // quái được trang bị lá này
   | { kind: "battled" } // quái vừa chiến đấu với lá này
   | { kind: "attacker" } // quái đang tấn công
@@ -51,7 +54,9 @@ export type PlayerRef =
 export type CardQuery =
   | { type: "monster"; filter?: MonsterFilter }
   | { type: "spell" }
-  | { type: "trap" };
+  | { type: "trap" }
+  | { type: "fusionSpell" } // lá Spell Dung Hợp
+  | { type: "fusionBase" }; // quái là nhân vật gốc của 1 quái Fusion trong Extra Deck của bạn
 
 export type Ability =
   | "piercing" // gây sát thương xuyên thủ
@@ -61,9 +66,10 @@ export type Ability =
   | "battleIndestructibleOnce" // mỗi lượt 1 lần, không bị phá hủy trong chiến đấu
   | "stImmune" // không bị phá hủy bởi Spell/Trap
   | "cannotAttackDirect"
-  | "cannotAttack";
+  | "cannotAttack"
+  | "fusionSubstitute"; // thay cho 1 nguyên liệu Dung Hợp có tên
 
-export type Duration = "turn" | "field";
+export type Duration = "turn" | "field" | "battle";
 
 export type Action =
   | { do: "draw"; n: number }
@@ -71,25 +77,45 @@ export type Action =
   | { do: "search"; what: CardQuery } // từ deck lên tay
   | { do: "recover"; what: CardQuery } // từ mộ của bạn về tay
   | { do: "discardRandom"; player: PlayerRef }
-  | { do: "damage"; n: number; player: PlayerRef }
+  /** per: nhân n với kết quả xúc xắc / số lá trên tay người nhận / ATK quái tấn công (n = 1). */
+  | { do: "damage"; n: number; player: PlayerRef; per?: "roll" | "hand" | "attackerAtk" }
   | { do: "heal"; n: number }
   | { do: "destroy"; target: Target }
   | { do: "bounce"; target: Target } // về tay chủ nó
   | { do: "banish"; target: Target }
   | { do: "stat"; target: Target; atk?: number; def?: number; until: Duration }
-  | { do: "position"; target: Target; to: "atk" | "def" | "switch" }
-  | { do: "specialSummon"; from: "hand" | "gy" | "deck" | "handOrGy"; filter?: MonsterFilter; position?: "atk" | "def" }
+  /** "down": tư thế phòng thủ úp. */
+  | { do: "position"; target: Target; to: "atk" | "def" | "switch" | "down" }
+  /** from "this": chính lá này (vd: từ mộ); "anyGy": mộ của bất kỳ ai. count: tối đa bao nhiêu lá. */
+  | { do: "specialSummon"; from: SummonFrom; filter?: MonsterFilter; position?: "atk" | "def"; count?: number }
   | { do: "token"; name: string; attribute: Attribute; level: number; atk: number; def: number; count: number; position: "atk" | "def" }
   /** banishGy: có thể trục xuất nguyên liệu từ mộ của bạn thay vì dùng từ tay/sân. */
   | { do: "fusion"; from: ("hand" | "field" | "deck")[]; game?: Game; banishGy?: boolean }
   | { do: "burnIfMonster" } // nếu lá vừa phá hủy là quái ngửa: gây sát thương bằng ATK của nó cho chủ nó
   | { do: "negateAttack" }
   | { do: "redirect" } // đổi mục tiêu tấn công sang lá này
-  | { do: "grant"; target: Target; ability: Ability }; // đến hết lượt
+  | { do: "grant"; target: Target; ability: Ability } // đến hết lượt
+  // ----- Cơ chế thêm cho 44 lá mới -----
+  | { do: "roll"; coin?: boolean } // tung xúc xắc (1–6) hoặc đồng xu (1 = ngửa, 2 = sấp)
+  | { do: "onRoll"; values: number[]; actions: Action[] } // nếu kết quả vừa tung nằm trong values
+  | { do: "lookTop"; n: number } // xem n lá trên cùng deck, lấy 1 lên tay, còn lại vào mộ
+  | { do: "mill"; n: number; atkPerMonster?: number } // gửi n lá trên cùng deck vào mộ (lá này +ATK cho mỗi quái)
+  | { do: "discardChosen"; player: PlayerRef } // xem tay người đó, bạn chọn 1 lá để họ bỏ
+  | { do: "control"; target: Target } // lấy quyền điều khiển đến hết lượt
+  | { do: "reshuffle" } // mọi người bỏ hết bài trên tay rồi rút lại bằng số đó
+  | { do: "negateActivation" } // vô hiệu lá vừa kích hoạt và phá hủy nó
+  | { do: "shield" } // lượt này bạn không nhận sát thương chiến đấu
+  | { do: "noNormalSummon" } // lượt này bạn không thể Triệu hồi Thường
+  | { do: "upkeep"; lp: number } // trả LP hoặc phá hủy lá này
+  | { do: "zeroAtk"; target: Target; until: Duration } // ATK thành 0
+  | { do: "ifWasMine"; actions: Action[] }; // nếu lá vừa chọn là của bạn
+
+export type SummonFrom = "hand" | "gy" | "deck" | "handOrGy" | "gyOrDeck" | "anyGy" | "this";
 
 export type Trigger =
   // Quái tự kích hoạt
-  | { when: "normalSummon" } // gồm cả Triệu hồi Hiến tế
+  /** gồm cả Triệu hồi Hiến tế; tributeAttr: phải hiến tế ít nhất 1 quái thuộc tính này. */
+  | { when: "normalSummon"; tributeAttr?: Attribute }
   | { when: "fusionSummon" } // Triệu hồi Dung Hợp (là 1 kiểu Triệu hồi Đặc biệt)
   | { when: "specialSummon" }
   | { when: "summon" } // Triệu hồi Thường hoặc Đặc biệt
@@ -109,19 +135,28 @@ export type Trigger =
   | { when: "oppNormalSummon"; minAtk?: number }
   | { when: "oppSpecialSummon" }
   | { when: "oppSummon" } // Triệu hồi Thường hoặc Đặc biệt
-  | { when: "allyDestroyedByBattle" }; // 1 quái của bạn bị phá hủy trong chiến đấu
+  | { when: "allyDestroyedByBattle" } // 1 quái của bạn bị phá hủy trong chiến đấu
+  | { when: "discarded" } // lá này bị bỏ từ tay vào mộ (do hiệu ứng hoặc chi phí)
+  /** Quái trên tay: tự Triệu hồi Đặc biệt (không dùng chain). */
+  | { when: "handSummon"; lowerLp?: boolean; control?: MonsterFilter }
+  /** Khi 1 lá Spell/Trap được kích hoạt (Trap Phản đòn). */
+  | { when: "cardActivated"; type: "spell" | "trap"; byOpp?: boolean; battleOnly?: boolean };
 
 export type Cost = { payLp: number } | { discard: number } | { tribute: number };
 
 export type Effect =
   | { kind: "trigger"; trigger: Trigger; oncePerTurn?: boolean; cost?: Cost; actions: Action[] }
   /** Luôn có tác dụng. target "this" = chính lá này. */
-  | { kind: "static"; target: Target; atk?: number; def?: number; ability?: Ability };
+  | { kind: "static"; target: Target; atk?: number; def?: number; ability?: Ability }
+  /** Luật luôn có tác dụng khi lá này ngửa trên sân. */
+  | { kind: "passive"; rule: "burnOppToGy" | "burnOppSummon" | "attackLock"; n: number };
 
 interface CardBase {
   id: string;
   name: { vi: string; en: string };
   effects: Effect[];
+  /** Chữ in trên bài viết tay (mỗi phần tử 1 dòng), dùng thay chữ sinh tự động. */
+  text?: { vi: string[]; en: string[] };
 }
 
 export interface MonsterCard extends CardBase {
@@ -156,7 +191,7 @@ export interface SpellCard extends CardBase {
 
 export interface TrapCard extends CardBase {
   type: "trap";
-  subtype: "normal" | "continuous";
+  subtype: "normal" | "continuous" | "counter";
 }
 
 export type Card = MonsterCard | FusionCard | SpellCard | TrapCard;
