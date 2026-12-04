@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import { CARD_BY_ID, cardText } from "@duel/shared";
-import { typeLine } from "./cards.tsx";
+import { cardImage, typeLine } from "./cards.tsx";
 import { t, type Lang } from "./i18n.ts";
 
 export function CardZoom({ id, lang, onClose }: { id: string; lang: Lang; onClose: () => void }) {
@@ -32,6 +32,7 @@ export function CardZoom({ id, lang, onClose }: { id: string; lang: Lang; onClos
           <h2 id={titleId}>{card.name[lang]}</h2>
           <button ref={closeRef} type="button" className="ghost" aria-label={t(lang, "closeZoom")} onClick={onClose}>×</button>
         </header>
+        <img className="zoom-image" src={cardImage(card.id)} alt={card.name[lang]} width={600} height={800} />
         {isMonster && <div className="tile-level">{"★".repeat(card.level)}</div>}
         <div className="muted">
           {card.type === "monster" && `${t(lang, "monster")} · `}

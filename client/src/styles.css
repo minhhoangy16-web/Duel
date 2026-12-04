@@ -112,6 +112,7 @@ h2 { margin: 0 0 8px; font-size: 16px; }
 .tile-type { font-size: 11.5px; color: var(--muted); }
 .tile-text { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.4; flex: 1; }
 .tile-stats { font-size: 12px; font-weight: 600; color: var(--blue); }
+.tile-art { width: 100%; aspect-ratio: 344 / 240; object-fit: cover; border-radius: 6px; background: #0b0f1a; display: block; }
 
 .rows { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 12px; }
 .row {
@@ -147,7 +148,7 @@ button.row:hover { background: var(--panel-2); }
 .zoom-overlay[open] { display: grid; place-items: center; }
 .zoom-overlay::backdrop { background: rgb(0 0 0 / 75%); }
 .zoom-card {
-  width: 360px; max-width: 100%; max-height: 100%; overflow: auto; overflow-wrap: anywhere;
+  width: 400px; max-width: 100%; max-height: 100%; overflow: auto; overflow-wrap: anywhere;
   padding: 20px; background: var(--panel); border: 2px solid var(--card-color); border-radius: 14px;
   display: flex; flex-direction: column; gap: 12px; line-height: 1.5;
 }
@@ -158,6 +159,7 @@ button.row:hover { background: var(--panel-2); }
 .zoom-effects p { margin: 0; }
 .zoom-effects p + p { margin-top: 10px; }
 .zoom-stats { color: var(--blue); }
+.zoom-image { width: 100%; height: auto; border-radius: 10px; display: block; }
 @media (max-width: 520px) {
   .zoom-card { width: 100%; }
 }

@@ -1506,3 +1506,24 @@
   color: var(--text-muted);
   margin: 0;
 }
+
+/* Ảnh lá bài (art do Codex làm, nằm trong client/public/cards) */
+.card-art.has-art {
+  padding: 0;
+  background-color: #0b0f1a;
+  background-size: cover;
+  background-position: center 20%;
+}
+.big-card.has-image {
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+}
+.big-card.has-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
