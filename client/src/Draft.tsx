@@ -4,7 +4,7 @@ import { CardZoom } from "./CardZoom.tsx";
 import type { Room } from "@colyseus/sdk";
 import { ClientMsg, type DraftView } from "@duel/shared";
 import { t, type Lang } from "./i18n.ts";
-import { CardRow, CardTile, countTypes, sortCards } from "./cards.tsx";
+import { CardPic, CardTile, countTypes, sortCards } from "./cards.tsx";
 
 export function useNow(interval = 500): number {
   const [now, setNow] = useState(Date.now());
@@ -122,11 +122,11 @@ export function DraftScreen({ view, room, lang }: { view: DraftView; room: Room;
             {t(lang, "trap")} {counts.trap})
           </span>
         </h2>
-        <ul className="rows">
+        <div className="pics small-pics">
           {sortCards(view.pool, lang).map((id) => (
-            <CardRow key={id} id={id} lang={lang} onZoom={setZoomId} />
+            <CardPic key={id} id={id} lang={lang} onZoom={setZoomId} />
           ))}
-        </ul>
+        </div>
       </section>
     </div>
   );

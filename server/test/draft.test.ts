@@ -137,3 +137,21 @@ test("Back Draft: nhận toàn bộ bài của người ngồi bên phải mình
   assert.deepEqual([...v1.pool, ...v1.extra].sort(), [...draft.pools.get("p0")!].sort());
   assert.equal(build.viewFor("p0")!.draftedBy, "P2");
 });
+
+test("xếp deck: lấy quá nhiều Fusion (không đủ 30 lá thường) thì dùng hết lá thường là được sẵn sàng", () => {
+  const seats = seatsOf(2);
+  const fusions = CUBE.filter((c) => c.type === "fusion").map((c) => c.id).slice(0, 13);
+  const normal = CUBE.filter((c) => c.type !== "fusion").map((c) => c.id);
+  const pools = new Map([
+    ["p0", [...normal.slice(0, 27), ...fusions]],
+    ["p1", normal.slice(27, 67)],
+  ]);
+  const build = new DeckBuild(seats, pools, false);
+  const view = build.viewFor("p0")!;
+  assert.equal(view.pool.length, 27);
+  assert.equal(build.setDeck("p0", view.pool.slice(0, 26)), null);
+  assert.equal(build.setReady("p0", true), "bad_deck");
+  assert.equal(build.setDeck("p0", view.pool), null);
+  assert.equal(build.setReady("p0", true), null);
+  assert.equal(build.deckOf("p0")!.deck.length, 27);
+});

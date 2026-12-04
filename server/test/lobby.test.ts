@@ -65,3 +65,16 @@ test("làm sạch nickname", () => {
   assert.equal(cleanNickname(42), null);
   assert.equal(cleanNickname("a".repeat(40))?.length, 16);
 });
+
+test("hết ván: về phòng chờ, bỏ người đã rời, giữ người còn lại và máy", () => {
+  const lobby = new Lobby("r");
+  lobby.addPlayer("a", "A");
+  lobby.addPlayer("b", "B");
+  lobby.addBot("a");
+  assert.equal(lobby.start("a"), null);
+  lobby.removePlayer("a");
+  lobby.backToLobby();
+  assert.equal(lobby.phase, "lobby");
+  assert.deepEqual([...lobby.players.keys()].sort(), ["b", "bot-1"]);
+  assert.equal(lobby.hostId, "b");
+});

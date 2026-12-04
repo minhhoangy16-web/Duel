@@ -12,7 +12,6 @@ import {
   STARTING_HAND,
   STARTING_LP,
   ST_ZONES,
-  TURN_MS,
   type Ability,
   type Action,
   type Attribute,
@@ -289,7 +288,7 @@ export class Duel {
       }
       const ask = r.value;
       const deadline =
-        ask.timer === "turn" ? this.turnDeadline : this.now() + (ask.timer === "respond" ? RESPOND_MS : CHOOSE_MS);
+        ask.timer === "turn" ? null : this.now() + (ask.timer === "respond" ? RESPOND_MS : CHOOSE_MS);
       this.current = { ask, deadline };
     } catch (e) {
       if (!(e instanceof GameOver)) throw e;
@@ -782,7 +781,8 @@ export class Duel {
 
   private *playTurn(p: Player): Gen {
     this.turn++;
-    this.turnDeadline = this.now() + TURN_MS;
+    // Không giới hạn thời gian lượt (Minh yêu cầu bỏ đồng hồ đếm lượt).
+    this.turnDeadline = null;
     for (const q of this.players) {
       for (const m of q.monsters) if (m) {
         m.attacks = 0;
@@ -1382,9 +1382,9 @@ export class Duel {
     return opts;
   }
 
-  private shouldAsk(p: Player, opts: PromptOption[]): boolean {
-    // Người có bài úp luôn được hỏi, để đối thủ không đoán được bài úp.
-    return opts.length > 0 || p.st.some((s) => s && !s.faceUp);
+  /** Chỉ hỏi phản ứng khi thật sự có lá dùng được (không hỏi thừa mỗi lần). */
+  private shouldAsk(opts: PromptOption[]): boolean {
+    return opts.length > 0;
   }
 
   /** Đặt các mắt xích vào chain, hỏi phản ứng, rồi chạy ngược từ mắt xích cuối. */
@@ -1400,7 +1400,7 @@ export class Duel {
       let reacted = false;
       for (const p of order) {
         const opts = this.respondOptions(p, events);
-        if (!this.shouldAsk(p, opts)) {
+        if (!this.shouldAsk(opts)) {
           passes++;
         } else {
           const [id] = yield* this.ask(p.id, "respond", [...opts, { id: "pass", act: "pass" }], 1, 1, "respond");

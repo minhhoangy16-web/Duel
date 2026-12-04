@@ -10,6 +10,9 @@ export const cardImage = (id: string) => `/cards/full/${id}.webp?v=${ART_VERSION
 /** Ảnh minh họa đã cắt khỏi khung, dùng cho lá nhỏ trên bàn và trong lúc draft. */
 export const cardArt = (id: string) => `/cards/art/${id}.webp?v=${ART_VERSION}`;
 
+/** Ảnh mặt sau lá bài (lá úp). Thay file client/public/cards/back.webp rồi tăng ART_VERSION. */
+export const cardBack = `/cards/back.webp?v=${ART_VERSION}`;
+
 /** Các Token đã có ảnh (tên file = tên Token viết thường, nối bằng dấu "-"). */
 const TOKEN_ART = new Set(["bangboo-token", "guard-boar-token", "lightning-lord-token", "oz-token", "solar-isotoma-token"]);
 
@@ -94,6 +97,43 @@ export function CardTile({
         </svg>
       </button>
     </div>
+  );
+}
+
+/** Lá bài dạng ảnh (nguyên lá) trong lưới: bấm để chọn, chuột phải để phóng to. */
+export function CardPic({
+  id,
+  lang,
+  onZoom,
+  onClick,
+  selected,
+  dim,
+  badge,
+}: {
+  id: string;
+  lang: Lang;
+  onZoom: (id: string) => void;
+  onClick?: () => void;
+  selected?: boolean;
+  dim?: boolean;
+  badge?: string;
+}) {
+  const card = CARD_BY_ID.get(id);
+  if (!card) return null;
+  const title = `${card.name[lang]}\n${typeLine(card, lang)}\n\n${cardText(card, lang).join("\n")}`;
+  return (
+    <button
+      type="button"
+      className={`pic ${card.type} ${selected ? "selected" : ""} ${dim ? "dim" : ""} ${onClick ? "" : "static"}`}
+      title={title}
+      aria-label={card.name[lang]}
+      aria-pressed={selected}
+      onClick={onClick ?? (() => onZoom(id))}
+      onContextMenu={(event) => { event.preventDefault(); onZoom(id); }}
+    >
+      <img src={cardImage(id)} alt="" loading="lazy" decoding="async" width={600} height={800} />
+      {badge && <span className="pic-badge">{badge}</span>}
+    </button>
   );
 }
 

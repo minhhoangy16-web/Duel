@@ -50,6 +50,11 @@ export class DuelRoom extends Room {
       this.afterDraftChange();
     });
 
+    this.onMessage(ClientMsg.BackToLobby, (client) => {
+      if (this.lobby.phase !== "duel" || !this.duel?.over) return this.sendError(client, "wrong_phase");
+      this.backToLobby();
+    });
+
     this.onMessage(ClientMsg.AddBot, (client) => {
       const err = this.lobby.addBot(client.sessionId);
       if (err) return this.sendError(client, err);
@@ -175,6 +180,22 @@ export class DuelRoom extends Room {
       if (this.lobby.phase === "deckbuild") this.checkAllReady();
       this.broadcastState();
     }
+  }
+
+  /** Ván xong: bỏ draft/deck/trận cũ, cả phòng về phòng chờ. */
+  private backToLobby(): void {
+    this.timer?.clear();
+    this.timer = null;
+    this.botTimer?.clear();
+    this.botTimer = null;
+    this.draft = null;
+    this.deckBuild = null;
+    this.duel = null;
+    this.seats = [];
+    this.botTried.clear();
+    this.lobby.backToLobby();
+    void this.unlock();
+    this.broadcastState();
   }
 
   // ---------- Draft ----------

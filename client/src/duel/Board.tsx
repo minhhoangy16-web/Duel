@@ -6,7 +6,8 @@ import { CARD_BY_ID, CHAT_MAX_LENGTH, ClientMsg, type CardView, type DuelPlayerV
 import type { Lang } from "../i18n.ts";
 import { Countdown } from "../Draft.tsx";
 import { cardDetail, cardName, dt, logText, reasonText } from "./text.ts";
-import { artId, cardArt, cardImage } from "../cards.tsx";
+import { artId, cardArt, cardBack, cardImage } from "../cards.tsx";
+import { CardZoom } from "../CardZoom.tsx";
 import "./board.css";
 
 const PHASES: Phase[] = ["draw", "standby", "main1", "battle", "main2", "end"];
@@ -40,6 +41,7 @@ export function Board({
   controls,
   chat,
   onSwitchLang,
+  onLeave,
 }: {
   view: DuelView;
   room: Room;
@@ -48,12 +50,19 @@ export function Board({
   controls?: ReactNode;
   chat: ChatMessage[];
   onSwitchLang: () => void;
+  onLeave: () => void;
 }) {
   const T = dt(lang);
+  // Đóng bảng kết quả để xem lại bàn đấu.
+  const [hideResult, setHideResult] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   // Đang xem Mộ / Trục xuất của ai.
-  const [pile, setPile] = useState<{ owner: string; kind: "gy" | "banished" } | null>(null);
+  const [pile, setPile] = useState<{ owner: string; kind: "gy" | "banished" | "extra" } | null>(null);
+  // Phóng to 1 lá (chuột phải trong khung chọn bài).
+  const [zoomId, setZoomId] = useState<string | null>(null);
+  // Thu nhỏ khung chọn bài để xem sân.
+  const [pickHidden, setPickHidden] = useState(false);
   const [tab, setTab] = useState<SideTab>(() => (loadPref("duel.sideTab") as SideTab) ?? "info");
   const changeTab = (t: SideTab) => {
     setTab(t);
@@ -100,6 +109,7 @@ export function Board({
   if (lastPrompt !== promptId) {
     setLastPrompt(promptId);
     setPicked([]);
+    setPickHidden(false);
   }
 
   const send = (ids: string[]) => {
@@ -128,6 +138,12 @@ export function Board({
   const boardPick = mine && !!key && TARGET_KEYS.has(key);
   const optionFor = (uid: string) => options.filter((o) => o.uid === uid);
   const isTarget = (uid: string) => boardPick && options.some((o) => o.uid === uid && o.act === "card");
+  // Câu hỏi chọn lá không nằm trên sân (tìm trong Deck, Mộ, trên tay...): hiện khung có hình lá bài.
+  const pickCards =
+    mine && !boardPick && key !== "main" && key !== "battle" && key !== "respond"
+      ? options.filter((o) => o.act === "card" && !!(o.cardId ?? (o.uid && byUid.get(o.uid)?.cardId)))
+      : [];
+  const showPicker = pickCards.length > 0 && !pickHidden;
 
   function clickCard(uid: string) {
     if (isTarget(uid)) {
@@ -243,10 +259,10 @@ export function Board({
 
               <div className="player-board-grid">
                 <div className="side-piles-col">
-                  <div className="zone-pile">
+                  <button type="button" className="zone-pile is-clickable" onClick={() => setPile({ owner: self.id, kind: "extra" })} title={T.viewExtra}>
                     <span className="zone-pile-title">{T.extra}</span>
                     <span className="zone-pile-count">{self.extraCount}</span>
-                  </div>
+                  </button>
                   <div className="zone-pile">
                     <span className="zone-pile-title">{T.deck}</span>
                     <span className="zone-pile-count">{self.deckCount}</span>
@@ -313,6 +329,8 @@ export function Board({
             boardPick={boardPick}
             selActions={selActions}
             globalActions={globalActions}
+            pickerHidden={pickCards.length > 0 && pickHidden}
+            onShowPicker={() => setPickHidden(false)}
           />
 
           <section className="panel-box side-tabs">
@@ -386,7 +404,7 @@ export function Board({
       {pile &&
         (() => {
           const owner = players.find((p) => p.id === pile.owner);
-          const cards = owner ? [...owner[pile.kind]].reverse() : [];
+          const cards = owner ? [...(owner[pile.kind] ?? [])].reverse() : [];
           return (
             <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={T[pile.kind]} onClick={() => setPile(null)}>
               <div className="pile-modal" onClick={(e) => e.stopPropagation()}>
@@ -418,15 +436,48 @@ export function Board({
           );
         })()}
 
-      {view.over && (
+      {showPicker && (
+        <PickModal
+          prompt={view.prompt!}
+          options={options}
+          pickCards={pickCards}
+          lang={lang}
+          byUid={byUid}
+          picked={picked}
+          setPicked={setPicked}
+          send={send}
+          onZoom={setZoomId}
+          onHide={() => setPickHidden(true)}
+        />
+      )}
+      {zoomId && <CardZoom id={zoomId} lang={lang} onClose={() => setZoomId(null)} />}
+
+      {view.over && !hideResult && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="result-overlay">
             <div className={`result-title ${view.draw ? "is-draw" : view.winner === me ? "is-win" : "is-lose"}`}>
               {view.draw ? T.drawGame : view.winner === me ? T.youWin : `${nameOf(view.winner ?? undefined)} ${T.winner}`}
             </div>
             {!view.draw && view.winner !== me && <p className="result-sub">{T.youLose}</p>}
+            <div className="result-actions">
+              <button type="button" className="btn-action is-primary" onClick={() => room.send(ClientMsg.BackToLobby)}>
+                {T.backToLobby}
+              </button>
+              <button type="button" className="btn-action is-ghost" onClick={() => setHideResult(true)}>
+                {T.viewBoard}
+              </button>
+              <button type="button" className="btn-action is-ghost" onClick={onLeave}>
+                {T.leaveRoom}
+              </button>
+            </div>
+            <p className="result-sub small-note">{T.backToLobbyHint}</p>
           </div>
         </div>
+      )}
+      {view.over && hideResult && (
+        <button type="button" className="btn-action is-primary result-reopen" onClick={() => setHideResult(false)}>
+          {T.showResult}
+        </button>
       )}
     </div>
   );
@@ -562,10 +613,13 @@ function GCard({
   const level = v.token?.level ?? (c && (c.type === "monster" || c.type === "fusion") ? c.level : undefined);
   const stats =
     v.atk != null ? `${v.atk}/${v.def}` : c && (c.type === "monster" || c.type === "fusion") ? `${c.atk}/${c.def}` : c?.type === "spell" ? "Spell" : c?.type === "trap" ? "Trap" : "";
+  // Lá úp trên sân (của mình hay của đối thủ) đều hiện mặt sau; lá của mình vẫn bấm vào để xem.
+  const back = !known || (field && !v.faceUp);
   const cls = [
     "gcard",
-    known ? colorClass(v) : "",
+    known && !back ? colorClass(v) : "",
     !known ? "is-facedown" : "",
+    back ? "is-back" : "",
     known && field && !v.faceUp ? "is-set" : "",
     def ? "is-def" : "",
     state.selected ? "is-selected" : "",
@@ -578,8 +632,22 @@ function GCard({
     .filter(Boolean)
     .join(" ");
   return (
-    <button type="button" className={cls} onClick={onClick} aria-label={known ? name : T.faceDown}>
-      {known && (
+    <button
+      type="button"
+      className={cls}
+      onClick={onClick}
+      aria-label={known ? (back ? `${name} (${T.faceDown})` : name) : T.faceDown}
+      title={known && back ? `${name} (${T.faceDown})` : undefined}
+      style={back ? { backgroundImage: `url(${cardBack})` } : undefined}
+    >
+      {known && back && (
+        <>
+          <span className="back-name">{name}</span>
+          <span className="set-badge">{T.faceDown}</span>
+          {state.targeted && <span className="target-badge">{T.targetTag}</span>}
+        </>
+      )}
+      {known && !back && (
         <>
           <span className="card-top">
             <span className="card-name">{name}</span>
@@ -592,7 +660,6 @@ function GCard({
           )}
           <span className="card-stats">{stats}</span>
           {def && v.faceUp && <span className="def-badge">{T.defense}</span>}
-          {field && !v.faceUp && <span className="set-badge">{T.faceDown}</span>}
           {equipped && <span className="equip-tag">{T.equipTag}</span>}
           {state.targeted && <span className="target-badge">{T.targetTag}</span>}
         </>
@@ -723,6 +790,8 @@ function PromptBox({
   boardPick,
   selActions,
   globalActions,
+  pickerHidden,
+  onShowPicker,
 }: {
   view: DuelView;
   me: string;
@@ -735,6 +804,8 @@ function PromptBox({
   boardPick: boolean;
   selActions: PromptOption[];
   globalActions: PromptOption[];
+  pickerHidden: boolean;
+  onShowPicker: () => void;
 }) {
   const T = dt(lang);
   const prompt = view.prompt;
@@ -819,6 +890,11 @@ function PromptBox({
         {key !== "attackTarget" && <Countdown deadline={prompt.deadline} lang={lang} />}
       </div>
       <div className="prompt-question">{text}</div>
+      {pickerHidden && (
+        <button type="button" className="btn-action is-primary" onClick={onShowPicker}>
+          {T.openPicker}
+        </button>
+      )}
       {listed.length > 0 && (
         <div className="prompt-actions">
           {listed.map((o) =>
@@ -846,5 +922,98 @@ function PromptBox({
         </button>
       )}
     </section>
+  );
+}
+
+/** Khung chọn lá có hình (như EDOPro): dùng khi tìm bài trong Deck, Mộ, trên tay... */
+function PickModal({
+  prompt,
+  options,
+  pickCards,
+  lang,
+  byUid,
+  picked,
+  setPicked,
+  send,
+  onZoom,
+  onHide,
+}: {
+  prompt: NonNullable<DuelView["prompt"]>;
+  options: PromptOption[];
+  pickCards: PromptOption[];
+  lang: Lang;
+  byUid: Map<string, CardView>;
+  picked: string[];
+  setPicked: (f: (cur: string[]) => string[]) => void;
+  send: (ids: string[]) => void;
+  onZoom: (id: string) => void;
+  onHide: () => void;
+}) {
+  const T = dt(lang);
+  const others = options.filter((o) => !pickCards.includes(o));
+  const single = prompt.max <= 1;
+  const toggle = (id: string) =>
+    setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : single ? [id] : cur.length < prompt.max ? [...cur, id] : cur));
+  const ok = picked.length >= Math.max(1, prompt.min) && picked.length <= prompt.max && picked.every((id) => pickCards.some((o) => o.id === id));
+  return (
+    <div className="modal-backdrop pick-backdrop" role="dialog" aria-modal="true" aria-label={reasonText(prompt.reason, lang)}>
+      <div className="pick-modal">
+        <div className="modal-header">
+          <h3 className="modal-title">
+            {reasonText(prompt.reason, lang)}
+            {!single && (
+              <span className="pick-count">
+                {" "}
+                ({picked.length}/{prompt.max})
+              </span>
+            )}
+          </h3>
+          <span className="pick-timer">
+            <Countdown deadline={prompt.deadline} lang={lang} />
+          </span>
+        </div>
+        <p className="pick-hint">{T.pickHint}</p>
+        <div className="pick-grid">
+          {pickCards.map((o) => {
+            const v = o.uid ? byUid.get(o.uid) : undefined;
+            const cardId = o.cardId ?? v?.cardId ?? undefined;
+            const img = artId(cardId, v?.token);
+            const name = cardName(cardId, lang, v?.token);
+            const on = picked.includes(o.id);
+            return (
+              <button
+                key={o.id}
+                type="button"
+                className={`pick-card ${on ? "is-on" : ""}`}
+                aria-pressed={on}
+                title={name}
+                onClick={() => toggle(o.id)}
+                onDoubleClick={() => single && send([o.id])}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  if (cardId) onZoom(cardId);
+                }}
+              >
+                {img ? <img src={cardImage(img)} alt="" loading="lazy" decoding="async" /> : <span className="pick-noimg">{name}</span>}
+                <span className="pick-name">{name}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="pick-actions">
+          <button type="button" className="btn-action is-ghost" onClick={onHide}>
+            {T.hidePicker}
+          </button>
+          {others.map((o) => (
+            <button key={o.id} type="button" className="btn-action is-ghost" onClick={() => send([o.id])}>
+              {T.act[o.act] ?? o.act}
+            </button>
+          ))}
+          <button type="button" className="btn-action is-primary" disabled={!ok} onClick={() => send(picked)}>
+            {T.confirm}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

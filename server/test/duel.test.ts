@@ -97,13 +97,15 @@ test("người xem không thấy bài trên tay và bài úp của người khá
   assert.equal(v.prompt?.options, undefined);
 });
 
-test("hết giờ lượt thì máy tự kết thúc lượt", () => {
+test("lượt chơi không giới hạn thời gian: để lâu cũng không bị mất lượt", () => {
   let t = 0;
   const duel = new Duel(seatsFor(2, mulberry32(3)), { seed: 5, now: () => t });
   const first = duel.turnPlayer.id;
-  t += 3 * 60_000 + 1;
-  assert.equal(duel.tick(), true);
-  assert.notEqual(duel.turnPlayer.id, first);
+  assert.equal(duel.turnDeadline, null);
+  assert.equal(duel.nextDeadline(), null);
+  t += 60 * 60_000;
+  assert.equal(duel.tick(), false);
+  assert.equal(duel.turnPlayer.id, first);
 });
 
 test("người đối diện: 4 người là ghế bên kia, còn 3 người thì người sau ghế trống", () => {

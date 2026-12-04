@@ -1,5 +1,5 @@
-// Xếp deck sau draft: chọn đúng 30 lá làm deck chính, Fusion tự vào Extra Deck.
-import { CARD_BY_ID, DECK_SIZE, type DeckView } from "@duel/shared";
+// Xếp deck sau draft: chọn đúng 30 lá làm deck chính (ít hơn nếu không đủ lá thường), Fusion tự vào Extra Deck.
+import { CARD_BY_ID, DECK_SIZE, deckTarget, type DeckView } from "@duel/shared";
 import type { DraftSeat } from "./draft.ts";
 
 interface Builder {
@@ -44,14 +44,14 @@ export class DeckBuild {
     const unique = new Set(cardIds);
     if (unique.size !== cardIds.length || ![...unique].every((c) => typeof c === "string" && b.pool.includes(c))) return "bad_deck";
     b.deck = [...unique] as string[];
-    if (b.deck.length !== DECK_SIZE) b.ready = false;
+    if (b.deck.length !== deckTarget(b.pool.length)) b.ready = false;
     return null;
   }
 
   setReady(id: string, ready: unknown): "bad_deck" | "wrong_phase" | null {
     const b = this.builders.get(id);
     if (!b) return "wrong_phase";
-    if (ready === true && b.deck.length !== DECK_SIZE) return "bad_deck";
+    if (ready === true && b.deck.length !== deckTarget(b.pool.length)) return "bad_deck";
     b.ready = ready === true;
     return null;
   }
