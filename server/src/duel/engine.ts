@@ -12,7 +12,6 @@ import {
   STARTING_HAND,
   STARTING_LP,
   ST_ZONES,
-  TURN_MS,
   type Ability,
   type Action,
   type Attribute,
@@ -289,7 +288,7 @@ export class Duel {
       }
       const ask = r.value;
       const deadline =
-        ask.timer === "turn" ? this.turnDeadline : this.now() + (ask.timer === "respond" ? RESPOND_MS : CHOOSE_MS);
+        ask.timer === "turn" ? null : this.now() + (ask.timer === "respond" ? RESPOND_MS : CHOOSE_MS);
       this.current = { ask, deadline };
     } catch (e) {
       if (!(e instanceof GameOver)) throw e;
@@ -782,7 +781,8 @@ export class Duel {
 
   private *playTurn(p: Player): Gen {
     this.turn++;
-    this.turnDeadline = this.now() + TURN_MS;
+    // Không giới hạn thời gian lượt (Minh yêu cầu bỏ đồng hồ đếm lượt).
+    this.turnDeadline = null;
     for (const q of this.players) {
       for (const m of q.monsters) if (m) {
         m.attacks = 0;

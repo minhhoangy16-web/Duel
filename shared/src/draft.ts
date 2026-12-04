@@ -23,6 +23,11 @@ export const PICK_SIZE = 5;
 export const POOL_TARGET = 40;
 /** Deck chính đúng 30 lá. */
 export const DECK_SIZE = 30;
+/**
+ * Số lá deck chính cần có: 30, hoặc ít hơn nếu người chơi không có đủ lá thường
+ * (vd. lấy quá nhiều Fusion) — khi đó dùng hết số lá thường đang có.
+ */
+export const deckTarget = (poolSize: number) => Math.max(1, Math.min(DECK_SIZE, poolSize));
 
 /** Gói có 5 × số người lá. */
 export const packSize = (players: number) => PICK_SIZE * players;

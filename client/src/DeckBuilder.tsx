@@ -1,10 +1,10 @@
-// Xếp deck: chọn đúng 30 lá từ bài đã draft. Fusion tự vào Extra Deck.
+// Xếp deck: chọn đúng 30 lá từ bài đã draft (ít hơn nếu không đủ lá thường). Fusion tự vào Extra Deck.
 import { useState } from "react";
 import { CardZoom } from "./CardZoom.tsx";
 import type { Room } from "@colyseus/sdk";
-import { ClientMsg, DECK_SIZE, type DeckView } from "@duel/shared";
+import { ClientMsg, deckTarget, type DeckView } from "@duel/shared";
 import { t, type Lang } from "./i18n.ts";
-import { CardRow, countTypes, sortCards } from "./cards.tsx";
+import { CardPic, countTypes, sortCards } from "./cards.tsx";
 
 export function DeckBuilder({ view, room, lang, locked }: { view: DeckView; room: Room; lang: Lang; locked: boolean }) {
   const [zoomId, setZoomId] = useState<string | null>(null);
@@ -12,6 +12,9 @@ export function DeckBuilder({ view, room, lang, locked }: { view: DeckView; room
   const side = view.pool.filter((c) => !inDeck.has(c));
   const editable = !locked && !view.ready;
   const counts = countTypes(view.deck);
+  // Thường là 30; nếu lỡ lấy nhiều Fusion mà không đủ lá thường thì dùng hết số lá thường đang có.
+  const DECK_SIZE = deckTarget(view.pool.length);
+  const short = DECK_SIZE < 30;
 
   const send = (deck: string[]) => room.send(ClientMsg.SetDeck, deck);
   const add = (id: string) => editable && view.deck.length < DECK_SIZE && send([...view.deck, id]);
@@ -46,11 +49,11 @@ export function DeckBuilder({ view, room, lang, locked }: { view: DeckView; room
             {t(lang, "pool")} · {side.length}
           </h2>
           <p className="muted small">{t(lang, "clickToAdd")}</p>
-          <ul className="rows">
+          <div className="pics">
             {sortCards(side, lang).map((id) => (
-              <CardRow key={id} id={id} lang={lang} onZoom={setZoomId} onClick={editable ? () => add(id) : undefined} action={editable ? "+" : undefined} />
+              <CardPic key={id} id={id} lang={lang} onZoom={setZoomId} onClick={editable ? () => add(id) : undefined} dim={editable && view.deck.length >= DECK_SIZE} />
             ))}
-          </ul>
+          </div>
         </section>
 
         <section className={`card ${view.deck.length === DECK_SIZE ? "full" : ""}`}>
@@ -59,20 +62,22 @@ export function DeckBuilder({ view, room, lang, locked }: { view: DeckView; room
           </h2>
           <p className="muted small">
             {t(lang, "monster")} {counts.monster} · {t(lang, "spell")} {counts.spell} · {t(lang, "trap")} {counts.trap}
+            {editable && ` · ${t(lang, "clickToRemove")}`}
           </p>
-          <ul className="rows">
+          {short && <p className="notice-warn small">{t(lang, "shortDeck").replace("{n}", String(DECK_SIZE))}</p>}
+          <div className="pics">
             {sortCards(view.deck, lang).map((id) => (
-              <CardRow key={id} id={id} lang={lang} onZoom={setZoomId} onClick={editable ? () => remove(id) : undefined} action={editable ? "−" : undefined} />
+              <CardPic key={id} id={id} lang={lang} onZoom={setZoomId} onClick={editable ? () => remove(id) : undefined} />
             ))}
-          </ul>
+          </div>
           <h2>
             {t(lang, "extraDeck")} · {view.extra.length}
           </h2>
-          <ul className="rows">
+          <div className="pics">
             {sortCards(view.extra, lang).map((id) => (
-              <CardRow key={id} id={id} lang={lang} onZoom={setZoomId} />
+              <CardPic key={id} id={id} lang={lang} onZoom={setZoomId} />
             ))}
-          </ul>
+          </div>
         </section>
       </div>
 

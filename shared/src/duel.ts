@@ -8,12 +8,14 @@ export const STARTING_HAND = 5;
 export const HAND_LIMIT = 6;
 export const MONSTER_ZONES = 3;
 export const ST_ZONES = 3;
-/** Thời gian mỗi lượt (ms). */
-export const TURN_MS = 3 * 60_000;
+/**
+ * Lượt chơi không giới hạn thời gian. Chỉ các câu hỏi giữa chừng mới có đồng hồ,
+ * và đồng hồ đếm lại từ đầu mỗi lần có câu hỏi mới (để ván không bị kẹt khi ai đó bỏ đi).
+ */
 /** Thời gian mỗi lần hỏi phản ứng (ms). */
-export const RESPOND_MS = 15_000;
-/** Thời gian cho các lựa chọn khác giữa lúc chạy hiệu ứng (ms). */
-export const CHOOSE_MS = 30_000;
+export const RESPOND_MS = 20_000;
+/** Thời gian cho các lựa chọn khác giữa lúc chạy hiệu ứng, vd. chọn lá để tìm (ms). */
+export const CHOOSE_MS = 60_000;
 
 /** Một lá bài trên bàn hoặc trên tay, như người xem được thấy. */
 export interface CardView {
