@@ -1382,9 +1382,9 @@ export class Duel {
     return opts;
   }
 
-  private shouldAsk(p: Player, opts: PromptOption[]): boolean {
-    // Người có bài úp luôn được hỏi, để đối thủ không đoán được bài úp.
-    return opts.length > 0 || p.st.some((s) => s && !s.faceUp);
+  /** Chỉ hỏi phản ứng khi thật sự có lá dùng được (không hỏi thừa mỗi lần). */
+  private shouldAsk(opts: PromptOption[]): boolean {
+    return opts.length > 0;
   }
 
   /** Đặt các mắt xích vào chain, hỏi phản ứng, rồi chạy ngược từ mắt xích cuối. */
@@ -1400,7 +1400,7 @@ export class Duel {
       let reacted = false;
       for (const p of order) {
         const opts = this.respondOptions(p, events);
-        if (!this.shouldAsk(p, opts)) {
+        if (!this.shouldAsk(opts)) {
           passes++;
         } else {
           const [id] = yield* this.ask(p.id, "respond", [...opts, { id: "pass", act: "pass" }], 1, 1, "respond");
