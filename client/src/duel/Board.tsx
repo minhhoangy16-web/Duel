@@ -6,7 +6,7 @@ import { CARD_BY_ID, CHAT_MAX_LENGTH, ClientMsg, type CardView, type DuelPlayerV
 import type { Lang } from "../i18n.ts";
 import { Countdown } from "../Draft.tsx";
 import { cardDetail, cardName, dt, logText, reasonText } from "./text.ts";
-import { cardArt, cardImage } from "../cards.tsx";
+import { artId, cardArt, cardImage } from "../cards.tsx";
 import "./board.css";
 
 const PHASES: Phase[] = ["draw", "standby", "main1", "battle", "main2", "end"];
@@ -462,11 +462,11 @@ function BigCard({ v, detail, lang }: { v?: CardView; detail: ReturnType<typeof 
       </div>
     );
   }
-  const c = v.cardId ? CARD_BY_ID.get(v.cardId) : undefined;
-  if (c) {
+  const img = artId(v.cardId, v.token);
+  if (img) {
     return (
       <div className="big-card has-image">
-        <img src={cardImage(c.id)} alt={detail.name} />
+        <img src={cardImage(img)} alt={detail.name} />
       </div>
     );
   }
@@ -558,6 +558,7 @@ function GCard({
   const def = v.position === "def";
   const c = v.cardId ? CARD_BY_ID.get(v.cardId) : undefined;
   const name = cardName(v.cardId, lang, v.token);
+  const art = artId(v.cardId, v.token);
   const level = v.token?.level ?? (c && (c.type === "monster" || c.type === "fusion") ? c.level : undefined);
   const stats =
     v.atk != null ? `${v.atk}/${v.def}` : c && (c.type === "monster" || c.type === "fusion") ? `${c.atk}/${c.def}` : c?.type === "spell" ? "Spell" : c?.type === "trap" ? "Trap" : "";
@@ -584,8 +585,8 @@ function GCard({
             <span className="card-name">{name}</span>
             {level != null && <span>★{level}</span>}
           </span>
-          {c ? (
-            <span className="card-art has-art" style={{ backgroundImage: `url(${cardArt(c.id)})` }} />
+          {art ? (
+            <span className="card-art has-art" style={{ backgroundImage: `url(${cardArt(art)})` }} />
           ) : (
             <span className="card-art">{name}</span>
           )}

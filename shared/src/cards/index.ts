@@ -10,6 +10,7 @@ import type { Card } from "./types.ts";
 
 export * from "./types.ts";
 export { cardText, effectText, targetText, GAME_NAMES, ATTRIBUTE_NAMES } from "./text.ts";
+export { slug } from "./build.ts";
 export { FUSIONS, GENSHIN, HI3, HSR, SPELLS, TRAPS, ZZZ };
 
 export const CUBE: Card[] = [...GENSHIN, ...HSR, ...HI3, ...ZZZ, ...FUSIONS, ...SPELLS, ...TRAPS];
