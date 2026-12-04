@@ -1,11 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CUBE, FUSIONS, GENSHIN, HI3, HSR, SPELLS, TRAPS, ZZZ, cardText, type Card, type Effect } from "@duel/shared";
+import { CUBE, FUSIONS, GENSHIN, HI3, HSR, NEW_FUSIONS, NEW_MONSTERS, NEW_SPELLS, NEW_TRAPS, SPELLS, TRAPS, ZZZ, cardText, type Card, type Effect } from "@duel/shared";
 
 const monsters = [...GENSHIN, ...HSR, ...HI3, ...ZZZ];
 
-test("cube có đúng 180 lá, chia đúng nhóm", () => {
-  assert.equal(CUBE.length, 180);
+test("cube có 180 lá gốc + 44 lá mới, chia đúng nhóm", () => {
+  assert.equal(CUBE.length, 224);
+  assert.equal(NEW_MONSTERS.length, 18);
+  assert.equal(NEW_FUSIONS.length, 3);
+  assert.equal(NEW_SPELLS.length, 12);
+  assert.equal(NEW_TRAPS.length, 11);
   assert.equal(GENSHIN.length, 23);
   assert.equal(HSR.length, 22);
   assert.equal(HI3.length, 18);

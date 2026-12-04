@@ -72,7 +72,10 @@ export type ReasonKey =
   | "attackTarget"
   | "optional"
   | "equipTarget"
-  | "zone";
+  | "zone"
+  | "lookTop" // chọn 1 lá trong mấy lá trên cùng deck
+  | "handDiscard" // chọn 1 lá trên tay đối thủ để họ bỏ
+  | "upkeep"; // trả LP để giữ lá Duy trì
 
 export interface Reason {
   key: ReasonKey;
@@ -83,6 +86,7 @@ export interface Reason {
 
 export type OptionAct =
   | "summon" // Triệu hồi Thường
+  | "specialSummon" // tự Triệu hồi Đặc biệt từ tay
   | "set" // set quái
   | "flipSummon"
   | "position"

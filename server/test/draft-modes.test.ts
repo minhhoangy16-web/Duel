@@ -27,7 +27,7 @@ for (const n of [2, 3, 4]) {
     checkPools(draft, seats, 45);
     const sizes = new Set(seats.map((s) => draft.pools.get(s.id)!.length));
     assert.equal(sizes.size, 1);
-    assert.equal([...sizes][0], n === 4 ? 45 : 60);
+    assert.equal([...sizes][0], Math.min(60, Math.floor(ids.length / n)));
   });
 
   test(`Tower ${n} người: lần lượt lấy 2 trong 6 lá, mỗi người đúng 40 lá`, () => {

@@ -111,6 +111,9 @@ export function botAnswer(ask: Ask, view: DuelView, me: string, rng: () => numbe
   switch (ask.reason.key) {
     case "main": {
       // Thứ tự ưu tiên: kích hoạt hiệu ứng, triệu hồi quái mạnh nhất, úp Trap, lật quái, rồi đánh hoặc hết lượt.
+      // Tự Triệu hồi Đặc biệt từ tay (không tốn lượt Triệu hồi Thường).
+      const hss = by("specialSummon").filter(fresh);
+      if (hss.length) return [desc((o) => atkOf(info(o)?.card)).find((o) => hss.includes(o))!.id];
       const activate = by("activate").filter(fresh);
       if (activate.length && rng() < 0.85) return [activate[Math.floor(rng() * activate.length)].id];
       const summons = [...by("summon"), ...by("set")].filter(fresh);
@@ -164,7 +167,14 @@ export function botAnswer(ask: Ask, view: DuelView, me: string, rng: () => numbe
       return [(chosen ?? opts[0]).id];
     }
     case "respond": {
-      const acts = opts.filter((o) => o.act === "activate" || o.act === "card");
+      // Không dùng Trap Phản đòn để chặn lá của chính mình.
+      const top = view.chain[view.chain.length - 1];
+      const ownTop = top?.controller === me;
+      const acts = opts.filter((o) => {
+        if (o.act !== "activate" && o.act !== "card") return false;
+        const c = CARD_BY_ID.get(info(o)?.card.cardId ?? "");
+        return !(ownTop && c?.type === "trap" && c.subtype === "counter");
+      });
       if (acts.length && rng() < 0.75) return [acts[0].id];
       return [(by("pass")[0] ?? opts[0]).id];
     }
@@ -176,6 +186,8 @@ export function botAnswer(ask: Ask, view: DuelView, me: string, rng: () => numbe
       return pickN(asc((o) => valueOf(info(o)?.card ?? ({ cardId: o.cardId } as CardView))));
     case "search":
     case "recover":
+    case "lookTop":
+    case "handDiscard":
     case "summonCard":
     case "fusionMonster":
       return pickN(desc((o) => (o.cardId ? cardScore(o.cardId) : valueOf(info(o)?.card))));
@@ -199,6 +211,9 @@ export function botAnswer(ask: Ask, view: DuelView, me: string, rng: () => numbe
     }
     case "optional":
       return [(by("yes")[0] ?? opts[0]).id];
+    case "upkeep":
+      // Còn nhiều LP thì trả để giữ lá.
+      return [((me_?.lp ?? 0) > 2500 ? by("yes")[0] : by("no")[0])?.id ?? opts[0].id];
     default: {
       const shuffled = [...opts].sort(() => rng() - 0.5);
       return pickN(shuffled);

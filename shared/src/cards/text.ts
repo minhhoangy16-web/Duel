@@ -64,6 +64,7 @@ const ABILITY: Record<Ability, Record<Lang, string>> = {
   stImmune: { vi: "không bị phá hủy bởi Spell/Trap", en: "cannot be destroyed by Spell/Trap effects" },
   cannotAttackDirect: { vi: "không thể tấn công trực tiếp", en: "cannot attack directly" },
   cannotAttack: { vi: "không thể tấn công", en: "cannot attack" },
+  fusionSubstitute: { vi: "thay được cho 1 nguyên liệu Dung Hợp có tên", en: "can substitute for 1 named Fusion Material" },
 };
 
 /** Sửa động từ tiếng Anh khi chủ ngữ là số nhiều ("all monsters gain"). */
@@ -146,6 +147,7 @@ export function targetText(t: Target, lang: Lang): string {
       return `${head}${t.faceDown ? " Set" : ""} ${noun} ${SIDE[t.side].en}`;
     }
     case "card":
+      if (t.count === "all") return vi ? `mọi lá bài ${SIDE[t.side].vi}` : `all cards ${SIDE[t.side].en}`;
       if (t.count === 1) return vi ? `1 lá bài ${SIDE[t.side].vi}` : `1 card ${SIDE[t.side].en}`;
       return vi ? `tối đa ${t.count} lá bài ${SIDE[t.side].vi}` : `up to ${t.count} cards ${SIDE[t.side].en}`;
   }
@@ -154,6 +156,8 @@ export function targetText(t: Target, lang: Lang): string {
 function queryText(q: CardQuery, lang: Lang): string {
   if (q.type === "spell") return lang === "vi" ? "1 lá Spell" : "1 Spell";
   if (q.type === "trap") return lang === "vi" ? "1 lá Trap" : "1 Trap";
+  if (q.type === "fusionSpell") return lang === "vi" ? "1 lá Spell Dung Hợp" : "1 Fusion Spell";
+  if (q.type === "fusionBase") return lang === "vi" ? "1 nhân vật gốc của quái Fusion trong Extra Deck" : "1 base character of a Fusion Monster in your Extra Deck";
   return monsterPhrase(lang, 1, q.filter);
 }
 
@@ -178,6 +182,7 @@ function actionText(a: Action, lang: Lang): string {
     case "discardRandom":
       return vi ? `${PLAYER[a.player].vi} bỏ 1 lá ngẫu nhiên trên tay` : `${PLAYER[a.player].en} discards 1 random card`;
     case "damage":
+      if (a.per) return vi ? `gây sát thương cho ${PLAYER[a.player].vi}` : `inflict damage to ${PLAYER[a.player].en}`;
       return vi ? `gây ${num(a.n)} sát thương cho ${PLAYER[a.player].vi}` : `inflict ${num(a.n)} damage to ${PLAYER[a.player].en}`;
     case "heal":
       return vi ? `hồi ${num(a.n)} LP` : `gain ${num(a.n)} LP`;
@@ -201,9 +206,11 @@ function actionText(a: Action, lang: Lang): string {
       const who = targetText(a.target, lang);
       if (vi) {
         if (a.to === "switch") return `đổi tư thế ${who}`;
+        if (a.to === "down") return `đổi ${who} sang tư thế phòng thủ úp`;
         return `đổi ${who} sang tư thế ${a.to === "atk" ? "tấn công" : "phòng thủ"}`;
       }
       if (a.to === "switch") return `change the battle position of ${who}`;
+      if (a.to === "down") return `change ${who} to face-down Defense Position`;
       return `change ${who} to ${a.to === "atk" ? "Attack" : "Defense"} Position`;
     }
     case "specialSummon": {
@@ -212,7 +219,11 @@ function actionText(a: Action, lang: Lang): string {
         gy: { vi: "mộ", en: "GY" },
         deck: { vi: "deck", en: "Deck" },
         handOrGy: { vi: "tay hoặc mộ", en: "hand or GY" },
+        gyOrDeck: { vi: "mộ hoặc deck", en: "GY or Deck" },
+        anyGy: { vi: "mộ của bất kỳ ai", en: "any GY" },
+        this: { vi: "mộ", en: "GY" },
       }[a.from];
+      if (a.from === "this") return vi ? "Triệu hồi Đặc biệt lá này" : "Special Summon this card";
       const what = monsterPhrase(lang, 1, a.filter);
       const pos = a.position
         ? vi
@@ -253,6 +264,32 @@ function actionText(a: Action, lang: Lang): string {
       const who = targetText(a.target, lang);
       return vi ? `${who} ${ABILITY[a.ability].vi} đến hết lượt` : agree(a.target, `${who} ${ABILITY[a.ability].en} until the end of this turn`, lang);
     }
+    case "roll":
+      return vi ? (a.coin ? "tung 1 đồng xu" : "tung 1 xúc xắc") : a.coin ? "toss a coin" : "roll a die";
+    case "onRoll":
+      return joinActions(a.actions.map((x) => actionText(x, lang)), lang);
+    case "lookTop":
+      return vi ? `xem ${a.n} lá trên cùng deck, lấy 1 lá lên tay, còn lại vào mộ` : `look at the top ${a.n} cards of your Deck, add 1 to your hand, and send the rest to the GY`;
+    case "mill":
+      return vi ? `gửi ${a.n} lá trên cùng deck của bạn vào mộ` : `send the top ${a.n} cards of your Deck to the GY`;
+    case "discardChosen":
+      return vi ? `xem tay ${PLAYER[a.player].vi}, chọn 1 lá để bỏ` : `look at the hand of ${PLAYER[a.player].en} and discard 1 card of your choice`;
+    case "control":
+      return vi ? `lấy quyền điều khiển ${targetText(a.target, lang)} đến hết lượt` : `take control of ${targetText(a.target, lang)} until the end of this turn`;
+    case "reshuffle":
+      return vi ? "mỗi người bỏ hết bài trên tay rồi rút lại bằng số đó" : "each player discards their hand, then draws that many cards";
+    case "negateActivation":
+      return vi ? "vô hiệu lá đó và phá hủy nó" : "negate the activation and destroy it";
+    case "shield":
+      return vi ? "lượt này bạn không nhận sát thương chiến đấu" : "you take no battle damage this turn";
+    case "noNormalSummon":
+      return vi ? "lượt này bạn không thể Triệu hồi Thường" : "you cannot Normal Summon this turn";
+    case "upkeep":
+      return vi ? `trả ${num(a.lp)} LP, hoặc phá hủy lá này` : `pay ${num(a.lp)} LP or destroy this card`;
+    case "zeroAtk":
+      return vi ? `ATK của ${targetText(a.target, lang)} thành 0` : `the ATK of ${targetText(a.target, lang)} becomes 0`;
+    case "ifWasMine":
+      return joinActions(a.actions.map((x) => actionText(x, lang)), lang);
   }
 }
 
@@ -304,6 +341,12 @@ function triggerText(t: Trigger, lang: Lang): string {
       return vi ? "Khi 1 đối thủ Triệu hồi Thường hoặc Triệu hồi Đặc biệt 1 quái" : "When an opponent Normal or Special Summons a monster";
     case "allyDestroyedByBattle":
       return vi ? "Khi 1 quái của bạn bị phá hủy trong chiến đấu" : "When a monster you control is destroyed by battle";
+    case "discarded":
+      return vi ? "Khi lá này bị bỏ từ tay vào mộ" : "If this card is discarded from your hand to the GY";
+    case "handSummon":
+      return vi ? "Bạn có thể Triệu hồi Đặc biệt lá này từ tay" : "You can Special Summon this card from your hand";
+    case "cardActivated":
+      return vi ? `Khi 1 lá ${t.type === "spell" ? "Spell" : "Trap"} được kích hoạt` : `When a ${t.type === "spell" ? "Spell" : "Trap"} Card is activated`;
   }
 }
 
@@ -322,6 +365,11 @@ function joinActions(parts: string[], lang: Lang): string {
 
 export function effectText(e: Effect, lang: Lang, isMonster: boolean): string {
   const vi = lang === "vi";
+  if (e.kind === "passive") {
+    if (e.rule === "attackLock") return vi ? `Quái có ${num(e.n)} ATK trở lên không thể tuyên bố tấn công.` : `Monsters with ${num(e.n)} or more ATK cannot declare an attack.`;
+    if (e.rule === "burnOppSummon") return vi ? `Mỗi khi 1 đối thủ Triệu hồi 1 quái: gây ${num(e.n)} sát thương cho người đó.` : `Each time an opponent Summons a monster: inflict ${num(e.n)} damage to them.`;
+    return vi ? `Mỗi khi 1 lá bài của đối thủ bị gửi vào mộ: gây ${num(e.n)} sát thương cho người đó.` : `Each time an opponent's card is sent to the GY: inflict ${num(e.n)} damage to them.`;
+  }
   if (e.kind === "static") {
     const prefixed = isMonster && e.target.kind !== "this";
     const who = prefixed && vi ? targetText(e.target, lang) : cap(targetText(e.target, lang));
@@ -390,6 +438,10 @@ export function cardText(card: Card, lang: Lang): string[] {
     lines.push(vi ? `Chỉ trang bị cho ${monsterPhrase(lang, 1, card.equipFilter)}.` : `Equip only to ${monsterPhrase(lang, 1, card.equipFilter).replace(/^1 /, "a ")}.`);
   }
   const isMonster = card.type === "monster" || card.type === "fusion";
+  if (card.text) {
+    lines.push(...card.text[lang]);
+    return lines;
+  }
   for (const e of card.effects) lines.push(effectText(e, lang, isMonster));
   if (lines.length === 0) lines.push(vi ? "(Không hiệu ứng)" : "(No effect)");
   return lines;
