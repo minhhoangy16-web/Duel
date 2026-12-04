@@ -1,6 +1,27 @@
 // Hiển thị lá bài: ô bài đầy đủ (khi chọn) và dòng bài gọn (trong danh sách).
-import { ATTRIBUTE_NAMES, CARD_BY_ID, GAME_NAMES, cardText, type Card } from "@duel/shared";
+import { ATTRIBUTE_NAMES, CARD_BY_ID, GAME_NAMES, cardText, slug, type Card } from "@duel/shared";
 import { t, type Lang } from "./i18n.ts";
+
+/** Đổi số này khi thay ảnh lá bài, để trình duyệt tải ảnh mới thay vì dùng ảnh cũ đã lưu. */
+const ART_VERSION = 1;
+
+/** Ảnh nguyên lá bài (600×800, có khung và chữ tiếng Anh). */
+export const cardImage = (id: string) => `/cards/full/${id}.webp?v=${ART_VERSION}`;
+/** Ảnh minh họa đã cắt khỏi khung, dùng cho lá nhỏ trên bàn và trong lúc draft. */
+export const cardArt = (id: string) => `/cards/art/${id}.webp?v=${ART_VERSION}`;
+
+/** Các Token đã có ảnh (tên file = tên Token viết thường, nối bằng dấu "-"). */
+const TOKEN_ART = new Set(["bangboo-token", "guard-boar-token", "lightning-lord-token", "oz-token", "solar-isotoma-token"]);
+
+/** Mã ảnh của 1 lá trên bàn: lá thường dùng mã lá, Token dùng tên Token (nếu đã có ảnh). */
+export function artId(cardId?: string | null, token?: { name: string } | null): string | undefined {
+  if (cardId && CARD_BY_ID.has(cardId)) return cardId;
+  if (token) {
+    const id = slug(token.name);
+    if (TOKEN_ART.has(id)) return id;
+  }
+  return undefined;
+}
 
 const TYPE_ORDER: Record<Card["type"], number> = { monster: 0, fusion: 1, spell: 2, trap: 3 };
 
@@ -53,6 +74,7 @@ export function CardTile({
           <span className="tile-name">{card.name[lang]}</span>
           {isMonster && <span className="tile-level">★{card.level}</span>}
         </span>
+        <img className="tile-art" src={cardArt(id)} alt="" loading="lazy" decoding="async" />
         <span className="tile-type">{typeLine(card, lang)}</span>
         <span className="tile-text">
           {cardText(card, lang).map((line, i) => (

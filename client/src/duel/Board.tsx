@@ -6,6 +6,7 @@ import { CARD_BY_ID, CHAT_MAX_LENGTH, ClientMsg, type CardView, type DuelPlayerV
 import type { Lang } from "../i18n.ts";
 import { Countdown } from "../Draft.tsx";
 import { cardDetail, cardName, dt, logText, reasonText } from "./text.ts";
+import { artId, cardArt, cardImage } from "../cards.tsx";
 import "./board.css";
 
 const PHASES: Phase[] = ["draw", "standby", "main1", "battle", "main2", "end"];
@@ -461,12 +462,19 @@ function BigCard({ v, detail, lang }: { v?: CardView; detail: ReturnType<typeof 
       </div>
     );
   }
-  const c = v.cardId ? CARD_BY_ID.get(v.cardId) : undefined;
+  const img = artId(v.cardId, v.token);
+  if (img) {
+    return (
+      <div className="big-card has-image">
+        <img src={cardImage(img)} alt={detail.name} />
+      </div>
+    );
+  }
   const typeLine = detail.meta.split(" · ").slice(0, 2).join(" · ");
   return (
     <div className={`big-card ${colorClass(v)}`}>
       <div className="big-card-name">{detail.name}</div>
-      <div className="big-card-art">{c && (c.type === "monster" || c.type === "fusion") ? "★".repeat(c.level) : v.token ? "Token" : ""}</div>
+      <div className="big-card-art">{v.token ? "Token" : ""}</div>
       <div className="big-card-type">{typeLine}</div>
       {detail.stat && <div className="big-card-stat">{detail.stat.split(" (")[0]}</div>}
     </div>
@@ -550,6 +558,7 @@ function GCard({
   const def = v.position === "def";
   const c = v.cardId ? CARD_BY_ID.get(v.cardId) : undefined;
   const name = cardName(v.cardId, lang, v.token);
+  const art = artId(v.cardId, v.token);
   const level = v.token?.level ?? (c && (c.type === "monster" || c.type === "fusion") ? c.level : undefined);
   const stats =
     v.atk != null ? `${v.atk}/${v.def}` : c && (c.type === "monster" || c.type === "fusion") ? `${c.atk}/${c.def}` : c?.type === "spell" ? "Spell" : c?.type === "trap" ? "Trap" : "";
@@ -576,7 +585,11 @@ function GCard({
             <span className="card-name">{name}</span>
             {level != null && <span>★{level}</span>}
           </span>
-          <span className="card-art">{name}</span>
+          {art ? (
+            <span className="card-art has-art" style={{ backgroundImage: `url(${cardArt(art)})` }} />
+          ) : (
+            <span className="card-art">{name}</span>
+          )}
           <span className="card-stats">{stats}</span>
           {def && v.faceUp && <span className="def-badge">{T.defense}</span>}
           {field && !v.faceUp && <span className="set-badge">{T.faceDown}</span>}

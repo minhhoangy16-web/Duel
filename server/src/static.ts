@@ -30,7 +30,9 @@ export function serveClient(req: IncomingMessage, res: ServerResponse, next: () 
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(DIST, "index.html");
   const ext = extname(file);
   res.setHeader("Content-Type", TYPES[ext] ?? "application/octet-stream");
-  // File trong /assets có mã băm trong tên nên lưu đệm lâu được; index.html thì không.
-  res.setHeader("Cache-Control", path.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache");
+  // File trong /assets có mã băm trong tên nên lưu đệm lâu được; ảnh lá bài (/cards) có số phiên bản
+  // trong đường dẫn (?v=...) nên cũng lưu đệm lâu được; index.html thì không.
+  const longCache = path.startsWith("/assets/") || path.startsWith("/cards/");
+  res.setHeader("Cache-Control", longCache ? "public, max-age=31536000, immutable" : "no-cache");
   res.end(req.method === "HEAD" ? undefined : readFileSync(file));
 }
