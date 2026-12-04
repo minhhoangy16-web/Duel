@@ -204,6 +204,7 @@ export function App() {
           me={room.sessionId}
           chat={chat}
           onSwitchLang={switchLang}
+          onLeave={leave}
           controls={
             <>
               {errorLine}

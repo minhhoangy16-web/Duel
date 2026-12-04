@@ -78,6 +78,17 @@ export class Lobby {
     }
   }
 
+  /** Ván đã xong: cả phòng quay về phòng chờ. Người đã rời hẳn thì bỏ khỏi ghế. */
+  backToLobby(): void {
+    if (this.phase === "lobby") return;
+    for (const p of [...this.players.values()]) if (p.left) this.players.delete(p.id);
+    this.phase = "lobby";
+    if (this.hostId === null || !this.players.has(this.hostId)) {
+      const next = [...this.players.values()].filter((x) => !x.bot).sort((a, b) => a.joinedAt - b.joinedAt)[0];
+      this.hostId = next ? next.id : null;
+    }
+  }
+
   /** Chủ phòng thêm 1 máy vào ghế trống đầu tiên. */
   addBot(byId: string): "not_host" | "wrong_phase" | "room_full" | null {
     if (this.phase !== "lobby") return "wrong_phase";

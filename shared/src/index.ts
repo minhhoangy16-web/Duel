@@ -63,6 +63,8 @@ export const ClientMsg = {
   Answer: "answer",
   /** Gửi tin nhắn chat trong phòng: string. */
   Chat: "chat",
+  /** Ván đã xong: cả phòng quay về phòng chờ để chơi ván mới. */
+  BackToLobby: "backToLobby",
   /** Đầu hàng trong trận. */
   Surrender: "surrender",
   /** Chủ phòng thêm 1 máy vào ghế trống. */

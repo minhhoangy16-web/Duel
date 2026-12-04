@@ -1600,3 +1600,9 @@
 .pick-name { font-size: 12px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pick-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .pick-actions .btn-action { width: auto; min-width: 120px; }
+
+/* Nút ở bảng kết quả cuối ván. */
+.result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.result-actions .btn-action { width: auto; min-width: 130px; }
+.result-sub.small-note { font-size: 12px; opacity: 0.8; margin: 0; }
+.result-reopen { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: auto; z-index: 65; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }

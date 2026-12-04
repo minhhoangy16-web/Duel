@@ -41,6 +41,7 @@ export function Board({
   controls,
   chat,
   onSwitchLang,
+  onLeave,
 }: {
   view: DuelView;
   room: Room;
@@ -49,8 +50,11 @@ export function Board({
   controls?: ReactNode;
   chat: ChatMessage[];
   onSwitchLang: () => void;
+  onLeave: () => void;
 }) {
   const T = dt(lang);
+  // Đóng bảng kết quả để xem lại bàn đấu.
+  const [hideResult, setHideResult] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   // Đang xem Mộ / Trục xuất của ai.
@@ -448,15 +452,32 @@ export function Board({
       )}
       {zoomId && <CardZoom id={zoomId} lang={lang} onClose={() => setZoomId(null)} />}
 
-      {view.over && (
+      {view.over && !hideResult && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="result-overlay">
             <div className={`result-title ${view.draw ? "is-draw" : view.winner === me ? "is-win" : "is-lose"}`}>
               {view.draw ? T.drawGame : view.winner === me ? T.youWin : `${nameOf(view.winner ?? undefined)} ${T.winner}`}
             </div>
             {!view.draw && view.winner !== me && <p className="result-sub">{T.youLose}</p>}
+            <div className="result-actions">
+              <button type="button" className="btn-action is-primary" onClick={() => room.send(ClientMsg.BackToLobby)}>
+                {T.backToLobby}
+              </button>
+              <button type="button" className="btn-action is-ghost" onClick={() => setHideResult(true)}>
+                {T.viewBoard}
+              </button>
+              <button type="button" className="btn-action is-ghost" onClick={onLeave}>
+                {T.leaveRoom}
+              </button>
+            </div>
+            <p className="result-sub small-note">{T.backToLobbyHint}</p>
           </div>
         </div>
+      )}
+      {view.over && hideResult && (
+        <button type="button" className="btn-action is-primary result-reopen" onClick={() => setHideResult(false)}>
+          {T.showResult}
+        </button>
       )}
     </div>
   );
