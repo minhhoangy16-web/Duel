@@ -3,7 +3,7 @@ import { ATTRIBUTE_NAMES, CARD_BY_ID, GAME_NAMES, cardText, slug, type Card } fr
 import { t, type Lang } from "./i18n.ts";
 
 /** Đổi số này khi thay ảnh lá bài, để trình duyệt tải ảnh mới thay vì dùng ảnh cũ đã lưu. */
-const ART_VERSION = 1;
+const ART_VERSION = 2;
 
 /** Ảnh nguyên lá bài (600×800, có khung và chữ tiếng Anh). */
 export const cardImage = (id: string) => `/cards/full/${id}.webp?v=${ART_VERSION}`;

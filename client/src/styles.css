@@ -93,6 +93,7 @@ h2 { margin: 0 0 8px; font-size: 16px; }
 .countdown.urgent { color: var(--warn); }
 .draft-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .draft-head p { margin: 0; font-weight: 600; }
+.draft-actions { display: flex; gap: 8px; margin-left: auto; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .tile {
