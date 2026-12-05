@@ -142,6 +142,10 @@ export interface LogEntry {
   cardId?: string;
   target?: string;
   value?: number;
+  /** Lá liên quan trên bàn (để trang web chạy hiệu ứng hình). */
+  uid?: string;
+  /** Lá bị tấn công. */
+  tuid?: string;
 }
 
 export interface DuelView {

@@ -19,8 +19,8 @@ import { DeckBuild } from "./deckbuild.ts";
 import { Duel } from "./duel/engine.ts";
 import { botAnswer, botBid, botBuildDeck, botDraftPick } from "./bot.ts";
 
-/** Máy chờ một chút trước khi trả lời, để người chơi kịp thấy chuyện gì xảy ra. */
-const BOT_DELAY_MS = { turn: 700, respond: 450, choose: 600 } as const;
+/** Máy chờ một chút trước khi trả lời, để người chơi kịp thấy chuyện gì xảy ra (và hiệu ứng hình kịp chạy). */
+const BOT_DELAY_MS = { turn: 1000, respond: 500, choose: 700 } as const;
 
 export class DuelRoom extends Room {
   maxClients = MAX_PLAYERS;

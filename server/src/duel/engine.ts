@@ -941,7 +941,7 @@ export class Duel {
     if (c.zone !== "hand" || this.freeMonsterZones(p) === 0) return;
     const pos = yield* this.choosePosition(p.id, this.name(c));
     this.placeMonster(c, p, true, pos);
-    this.log_("specialSummon", { player: p.id, cardId: this.name(c) });
+    this.log_("specialSummon", { player: p.id, cardId: this.name(c), uid: c.uid });
     this.pending.push({ t: "summon", kind: "special", inst: c, player: p.id });
     yield* this.flush(p.id, true);
   }
@@ -958,19 +958,19 @@ export class Duel {
       m.tributedAttrs = victims.filter((v) => isMonsterCard(v.card) && !v.token).map((v) => (v.card as MonsterLike).attribute);
       for (const v of victims) {
         this.moveTo(v, "gy");
-        this.log_("tribute", { player: p.id, cardId: v.faceUp ? this.name(v) : undefined });
+        this.log_("tribute", { player: p.id, cardId: v.faceUp ? this.name(v) : undefined, uid: v.uid });
       }
     }
     p.normalSummonedTurn = this.turn;
     const attrs = m.tributedAttrs;
     if (set) {
       this.placeMonster(m, p, false, "def");
-      this.log_("setMonster", { player: p.id });
+      this.log_("setMonster", { player: p.id, uid: m.uid });
       return;
     }
     this.placeMonster(m, p, true, "atk");
     m.tributedAttrs = attrs;
-    this.log_("summon", { player: p.id, cardId: this.name(m) });
+    this.log_("summon", { player: p.id, cardId: this.name(m), uid: m.uid });
     this.pending.push({ t: "summon", kind: "normal", inst: m, player: p.id });
     yield* this.flush(p.id, true);
   }
@@ -979,7 +979,7 @@ export class Duel {
     m.faceUp = true;
     m.position = "atk";
     m.positionChangedTurn = this.turn;
-    this.log_("flipSummon", { player: p.id, cardId: this.name(m) });
+    this.log_("flipSummon", { player: p.id, cardId: this.name(m), uid: m.uid });
     this.pending.push({ t: "flip", inst: m }, { t: "summon", kind: "flip", inst: m, player: p.id });
     yield* this.flush(p.id, true);
   }
@@ -992,7 +992,7 @@ export class Duel {
 
   private setST(p: Player, c: Inst): void {
     if (!this.placeST(c, p, false)) return;
-    this.log_("setST", { player: p.id });
+    this.log_("setST", { player: p.id, uid: c.uid });
   }
 
   // ---------- Kích hoạt ----------
@@ -1186,7 +1186,7 @@ export class Duel {
       } else {
         c.faceUp = true;
       }
-      this.log_("activate", { player: p.id, cardId: card.id });
+      this.log_("activate", { player: p.id, cardId: card.id, uid: c.uid });
       const base: Ctx = {
         source: c,
         controller: p.id,
@@ -1223,7 +1223,7 @@ export class Duel {
     const e = card.effects[effectIndex];
     if (!e || e.kind !== "trigger") return null;
     if (e.oncePerTurn) c.used.set(effectIndex, this.turn);
-    this.log_("activate", { player: p.id, cardId: this.name(c) });
+    this.log_("activate", { player: p.id, cardId: this.name(c), uid: c.uid });
     const ctx: Ctx = { source: c, controller: p.id, effect: e, effectIndex, opp: null, event: null, last: [], lastDestroyed: [], equipTarget: null };
     yield* this.payCost(p, c, e.cost);
     if (this.usesOpp(e)) ctx.opp = (yield* this.chooseOppFor(p, ctx))?.id ?? null;
@@ -1292,7 +1292,7 @@ export class Duel {
             const optional = !!e.oncePerTurn || !!e.cost;
             if (optional && !(yield* this.yesNo(owner.id, "optional", this.name(src)))) continue;
             if (e.oncePerTurn) src.used.set(k, this.turn);
-            this.log_("trigger", { player: owner.id, cardId: this.name(src) });
+            this.log_("trigger", { player: owner.id, cardId: this.name(src), uid: src.uid });
             yield* this.payCost(owner, src, e.cost);
             if (this.usesOpp(e)) ctx.opp = (yield* this.chooseOppFor(owner, ctx))?.id ?? null;
             links.push({ ctx, kind: "effect" });
@@ -1678,7 +1678,7 @@ export class Duel {
           const pos = a.position ?? (yield* this.choosePosition(me.id, this.name(c)));
           fromDeck ||= c.zone === "deck";
           this.placeMonster(c, me, true, pos);
-          this.log_("specialSummon", { player: me.id, cardId: this.name(c) });
+          this.log_("specialSummon", { player: me.id, cardId: this.name(c), uid: c.uid });
           this.pending.push({ t: "summon", kind: "special", inst: c, player: me.id });
           ctx.last.push(c);
         }
@@ -1878,7 +1878,7 @@ export class Duel {
     if (t.zone !== "monster" && t.zone !== "st") return false;
     if (t.zone === "monster" && !byBattle && by && (by.card.type === "spell" || by.card.type === "trap") && this.has(t, "stImmune")) return false;
     const controller = t.controller;
-    this.log_("destroy", { player: controller, cardId: t.faceUp || t.zone === "monster" ? this.name(t) : this.name(t) });
+    this.log_("destroy", { player: controller, cardId: this.name(t), uid: t.uid });
     this.moveTo(t, "gy");
     this.pending.push({ t: "destroyed", inst: t, controller, byBattle, other });
     return true;
@@ -1948,7 +1948,7 @@ export class Duel {
       }
     }
     if (!this.placeMonster(f, me, true, "atk")) return null;
-    this.log_("fusion", { player: me.id, cardId: this.name(f) });
+    this.log_("fusion", { player: me.id, cardId: this.name(f), uid: f.uid });
     this.pending.push({ t: "summon", kind: "fusion", inst: f, player: me.id });
     return f;
   }
@@ -2010,6 +2010,8 @@ export class Duel {
       player: p.id,
       cardId: this.name(attacker),
       target: isDirect ? player : target!.faceUp ? this.name(target!) : undefined,
+      uid: attacker.uid,
+      ...(target ? { tuid: target.uid } : {}),
     });
     this.pending.push({ t: "attack", attacker, player, target });
     yield* this.flush(p.id, true);

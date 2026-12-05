@@ -8,6 +8,8 @@ import { Countdown } from "../Draft.tsx";
 import { cardDetail, cardName, dt, logText, reasonText } from "./text.ts";
 import { artId, cardArt, cardBack, cardImage } from "../cards.tsx";
 import { CardZoom } from "../CardZoom.tsx";
+import { useFx } from "./fx.ts";
+import { ChainDisplay } from "./Chain.tsx";
 import "./board.css";
 
 const PHASES: Phase[] = ["draw", "standby", "main1", "battle", "main2", "end"];
@@ -74,6 +76,15 @@ export function Board({
     setAskReact(!askReact);
     savePref("duel.askReact", askReact ? "off" : "on");
   };
+  // Hiệu ứng hình (animation): bật mặc định, tắt được trong Cài đặt.
+  const [fxOn, setFxOn] = useState(() => loadPref("duel.fx") !== "off");
+  const toggleFx = () => {
+    setFxOn(!fxOn);
+    savePref("duel.fx", fxOn ? "off" : "on");
+  };
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Thu nhỏ ô câu hỏi ở giữa màn hình.
+  const [promptMin, setPromptMin] = useState(false);
   const [sureSurrender, setSureSurrender] = useState(false);
   // Số tin chat chưa đọc (khi không mở tab Chat).
   const [seenChat, setSeenChat] = useState(chat.length);
@@ -110,6 +121,7 @@ export function Board({
     setLastPrompt(promptId);
     setPicked([]);
     setPickHidden(false);
+    setPromptMin(false);
   }
 
   const send = (ids: string[]) => {
@@ -188,11 +200,33 @@ export function Board({
   const oppSlots: (DuelPlayerView | null)[] = opponents.length === 1 ? [null, opponents[0], null] : opponents;
   const oppClass = opponents.length === 1 ? "is-2p" : opponents.length === 2 ? "is-3p" : "";
 
+  useFx({ view, me, lang, enabled: fxOn, rootRef, nameOf });
+  // Câu hỏi giữa chừng (phản ứng, chọn mục tiêu, có/không...) hiện ở giữa màn hình; nút của lượt vẫn ở cột phải.
+  const centerPrompt = !!prompt && !view.over && key !== "main" && key !== "battle";
+
+  const promptBox = (
+    <PromptBox
+      view={view}
+      me={me}
+      lang={lang}
+      byUid={byUid}
+      picked={picked}
+      setPicked={setPicked}
+      send={send}
+      nameOf={nameOf}
+      boardPick={boardPick}
+      selActions={selActions}
+      globalActions={globalActions}
+      pickerHidden={pickCards.length > 0 && pickHidden}
+      onShowPicker={() => setPickHidden(false)}
+    />
+  );
+
   const seatProps = { lang, byUid, equipped, stateOf, onCard: clickCard, onPile: (owner: string, kind: "gy" | "banished") => setPile({ owner, kind }) };
   const myTurn = view.turnPlayer === me;
 
   return (
-    <div className="hd">
+    <div className="hd" ref={rootRef}>
       <header className="hd-topbar">
         <div className="hd-topbar-left">
           <span className="brand-badge">✦ Duel</span>
@@ -239,7 +273,7 @@ export function Board({
           </div>
 
           {self && (
-            <section className={`player-board ${myTurn ? "is-active-turn" : ""}`} aria-label={T.yourField}>
+            <section className={`player-board ${myTurn ? "is-active-turn" : ""}`} aria-label={T.yourField} data-seat={self.id}>
               <div className="player-hud">
                 <div className="player-identity">
                   <span className="seat-avatar is-me">{self.nickname.slice(0, 1).toUpperCase()}</span>
@@ -253,7 +287,9 @@ export function Board({
                     {T.hand} <strong>{(self.hand ?? []).length}</strong>/6
                   </span>
                   <LpBar lp={self.lp} big />
-                  <span className={`player-lp-value ${self.lp <= 2500 ? "is-low" : ""}`}>{self.lp} LP</span>
+                  <span className={`player-lp-value ${self.lp <= 2500 ? "is-low" : ""}`} data-lp={self.id}>
+                    {self.lp} LP
+                  </span>
                 </div>
               </div>
 
@@ -263,7 +299,7 @@ export function Board({
                     <span className="zone-pile-title">{T.extra}</span>
                     <span className="zone-pile-count">{self.extraCount}</span>
                   </button>
-                  <div className="zone-pile">
+                  <div className="zone-pile" data-deck={self.id}>
                     <span className="zone-pile-title">{T.deck}</span>
                     <span className="zone-pile-count">{self.deckCount}</span>
                   </div>
@@ -283,7 +319,7 @@ export function Board({
                 </div>
 
                 <div className="side-piles-col">
-                  <PileButton title={T.gy} cards={self.gy} lang={lang} onClick={() => setPile({ owner: self.id, kind: "gy" })} />
+                  <PileButton title={T.gy} cards={self.gy} lang={lang} gyOf={self.id} onClick={() => setPile({ owner: self.id, kind: "gy" })} />
                   <PileButton title={T.banished} cards={self.banished} lang={lang} onClick={() => setPile({ owner: self.id, kind: "banished" })} />
                 </div>
               </div>
@@ -296,6 +332,27 @@ export function Board({
                 <GCard key={c.uid} v={c} lang={lang} state={{ selected: selected === c.uid, playable: optionFor(c.uid).length > 0 }} onClick={() => clickCard(c.uid)} />
               ))}
             </section>
+          )}
+
+          <ChainDisplay chain={view.chain} lang={lang} nameOf={nameOf} enabled={fxOn} />
+
+          {centerPrompt && (
+            <div className={`center-prompt ${promptMin ? "is-min" : ""} ${mine ? "is-mine" : "is-other"}`}>
+              {promptMin ? (
+                <button type="button" className="btn-action is-primary" onClick={() => setPromptMin(false)}>
+                  {T.promptMax}
+                </button>
+              ) : (
+                <>
+                  {mine && (
+                    <button type="button" className="center-prompt-min" onClick={() => setPromptMin(true)} title={T.promptMin}>
+                      ▾
+                    </button>
+                  )}
+                  {promptBox}
+                </>
+              )}
+            </div>
           )}
         </section>
 
@@ -317,21 +374,15 @@ export function Board({
             </div>
           </section>
 
-          <PromptBox
-            view={view}
-            me={me}
-            lang={lang}
-            byUid={byUid}
-            picked={picked}
-            setPicked={setPicked}
-            send={send}
-            nameOf={nameOf}
-            boardPick={boardPick}
-            selActions={selActions}
-            globalActions={globalActions}
-            pickerHidden={pickCards.length > 0 && pickHidden}
-            onShowPicker={() => setPickHidden(false)}
-          />
+          {centerPrompt ? (
+            <section className="panel-box prompt-box is-idle">
+              <div className="panel-title">
+                <span>{T.promptTitle}</span>
+              </div>
+            </section>
+          ) : (
+            promptBox
+          )}
 
           <section className="panel-box side-tabs">
             <div className="tab-bar" role="tablist">
@@ -394,6 +445,11 @@ export function Board({
                     <input type="checkbox" checked={askReact} onChange={toggleReact} />
                   </label>
                   <p className="setting-hint">{T.setReactHint}</p>
+                  <label className="setting-row">
+                    <span>{T.setFx}</span>
+                    <input type="checkbox" checked={fxOn} onChange={toggleFx} />
+                  </label>
+                  <p className="setting-hint">{T.setFxHint}</p>
                 </div>
               )}
             </div>
@@ -639,6 +695,10 @@ function GCard({
       aria-label={known ? (back ? `${name} (${T.faceDown})` : name) : T.faceDown}
       title={known && back ? `${name} (${T.faceDown})` : undefined}
       style={back ? { backgroundImage: `url(${cardBack})` } : undefined}
+      data-uid={v.uid}
+      data-img={back ? "back" : art ? cardImage(art) : ""}
+      data-name={known ? name : ""}
+      data-def={def ? "1" : undefined}
     >
       {known && back && (
         <>
@@ -687,10 +747,10 @@ function Slot({ v, empty, lang, equipped, stateOf, onCard }: { v: CardView | nul
 }
 
 /** Ô Mộ / Trục xuất của bạn: số lá và lá trên cùng. */
-function PileButton({ title, cards, lang, onClick }: { title: string; cards: CardView[]; lang: Lang; onClick: () => void }) {
+function PileButton({ title, cards, lang, gyOf, onClick }: { title: string; cards: CardView[]; lang: Lang; gyOf?: string; onClick: () => void }) {
   const top = cards.at(-1);
   return (
-    <button type="button" className="zone-pile is-clickable" onClick={onClick}>
+    <button type="button" className="zone-pile is-clickable" onClick={onClick} data-gy={gyOf}>
       <span className="zone-pile-title">{title}</span>
       <span className="zone-pile-count">{cards.length}</span>
       {top && <span className="zone-pile-top">{cardName(top.cardId, lang, top.token)}</span>}
@@ -724,7 +784,7 @@ function OpponentSeat({
     .filter(Boolean)
     .join(" ");
   return (
-    <div className={cls}>
+    <div className={cls} data-seat={p.id}>
       <div className="seat-header">
         <div className="seat-identity">
           <span className="seat-avatar" title={label}>
@@ -745,7 +805,9 @@ function OpponentSeat({
           <span className="mini-counts">
             {T.hand} {p.handCount} · D {p.deckCount} · ED {p.extraCount}
           </span>
-          <span className={`lp-pill ${p.lp <= 2500 ? "is-low" : ""}`}>{p.lp} LP</span>
+          <span className={`lp-pill ${p.lp <= 2500 ? "is-low" : ""}`} data-lp={p.id}>
+            {p.lp} LP
+          </span>
         </div>
       </div>
       <LpBar lp={p.lp} />
@@ -763,7 +825,7 @@ function OpponentSeat({
           </div>
         </div>
         <div className="opponent-piles">
-          <button type="button" className="mini-pile" onClick={() => seat.onPile(p.id, "gy")}>
+          <button type="button" className="mini-pile" onClick={() => seat.onPile(p.id, "gy")} data-gy={p.id}>
             <span>{T.gy}</span>
             <strong>{p.gy.length}</strong>
           </button>

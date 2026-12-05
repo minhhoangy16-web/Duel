@@ -42,6 +42,17 @@ export function DraftScreen({ view, room, lang }: { view: DraftView; room: Room;
     );
   }
 
+  // Chọn ngẫu nhiên cho đủ số lá còn thiếu (giữ các lá đã chọn), rồi bấm Xác nhận.
+  function randomPick() {
+    if (!view.canPick || !view.pack) return;
+    const rest = view.pack.filter((id) => !chosen.includes(id));
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
+    }
+    setChosen([...chosen, ...rest.slice(0, Math.max(0, view.pickCount - chosen.length))]);
+  }
+
   function confirm() {
     room.send(ClientMsg.Pick, chosen);
     setChosen([]);
@@ -98,9 +109,14 @@ export function DraftScreen({ view, room, lang }: { view: DraftView; room: Room;
             </p>
             {view.canPick && view.mode === "tower" && <span className="muted small">{t(lang, "towerHint")}</span>}
             {view.canPick && (
-              <button type="button" className="primary" disabled={chosen.length !== view.pickCount} onClick={confirm}>
-                {t(lang, "confirmPick")}
-              </button>
+              <span className="draft-actions">
+                <button type="button" onClick={randomPick} disabled={chosen.length >= Math.min(view.pickCount, view.pack.length)}>
+                  {t(lang, "randomPick")}
+                </button>
+                <button type="button" className="primary" disabled={chosen.length !== view.pickCount} onClick={confirm}>
+                  {t(lang, "confirmPick")}
+                </button>
+              </span>
             )}
           </div>
           <div className="tiles">
