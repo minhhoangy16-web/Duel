@@ -10,8 +10,8 @@ import "./packs.css";
 
 /** Đổi số này khi thay ảnh bao pack trong client/public/packs. */
 const PACK_ART_VERSION = 1;
-/** Ảnh bao pack theo game (client/public/packs/<game>-<số>.webp). Honkai Impact 3 chưa có ảnh nên dùng ảnh "Hành Trình Sao". */
-const PACK_ART: Record<Game | "star", number> = { genshin: 5, hsr: 3, zzz: 5, hi3: 0, star: 1 };
+/** Ảnh bao pack theo game (client/public/packs/<game>-<số>.webp). Pack không có quái nào dùng ảnh "Hành Trình Sao" (star-0). */
+const PACK_ART: Record<Game | "star", number> = { genshin: 5, hsr: 3, zzz: 5, hi3: 2, star: 1 };
 const PACK_SUB: Record<Lang, Record<Game | "star", string>> = {
   vi: { genshin: "TEYVAT", hsr: "TÀU ASTRAL", zzz: "NEW ERIDU", hi3: "HONKAI IMPACT", star: "HÀNH TRÌNH SAO" },
   en: { genshin: "TEYVAT", hsr: "ASTRAL EXPRESS", zzz: "NEW ERIDU", hi3: "HONKAI IMPACT", star: "STAR JOURNEY" },
