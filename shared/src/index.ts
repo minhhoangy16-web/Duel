@@ -53,6 +53,10 @@ export const ClientMsg = {
   SetSettings: "setSettings",
   /** Chọn lá trong draft: string[] mã lá. */
   Pick: "pick",
+  /** Màn mở pack: string[] id các pack đã chọn. */
+  ChoosePacks: "choosePacks",
+  /** Màn mở pack: đã xem xong hiệu ứng xé pack. */
+  PacksOpened: "packsOpened",
   /** Auction Draft: đặt giá cho lô hiện tại: number điểm. */
   Bid: "bid",
   /** Đặt deck chính: string[] mã lá. */
@@ -111,3 +115,4 @@ export function cleanNickname(raw: unknown): string | null {
 export * from "./cards/index.ts";
 export * from "./draft.ts";
 export * from "./duel.ts";
+export * from "./packs.ts";

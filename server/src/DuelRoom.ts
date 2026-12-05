@@ -17,7 +17,7 @@ import { Lobby } from "./lobby.ts";
 import { Draft, type DraftSeat } from "./draft.ts";
 import { DeckBuild } from "./deckbuild.ts";
 import { Duel } from "./duel/engine.ts";
-import { botAnswer, botBid, botBuildDeck, botDraftPick } from "./bot.ts";
+import { botAnswer, botBid, botBuildDeck, botChoosePacks, botDraftPick } from "./bot.ts";
 
 /** Máy chờ một chút trước khi trả lời, để người chơi kịp thấy chuyện gì xảy ra (và hiệu ứng hình kịp chạy). */
 const BOT_DELAY_MS = { turn: 1000, respond: 500, choose: 700 } as const;
@@ -83,6 +83,20 @@ export class DuelRoom extends Room {
     this.onMessage(ClientMsg.Pick, (client, cardIds: unknown) => {
       if (!this.draft || this.lobby.phase !== "draft") return this.sendError(client, "wrong_phase");
       const err = this.draft.pick(client.sessionId, cardIds);
+      if (err) return this.sendError(client, err);
+      this.afterDraftChange();
+    });
+
+    this.onMessage(ClientMsg.ChoosePacks, (client, packIds: unknown) => {
+      if (!this.draft || this.lobby.phase !== "draft") return this.sendError(client, "wrong_phase");
+      const err = this.draft.choosePacks(client.sessionId, packIds);
+      if (err) return this.sendError(client, err);
+      this.afterDraftChange();
+    });
+
+    this.onMessage(ClientMsg.PacksOpened, (client) => {
+      if (!this.draft || this.lobby.phase !== "draft") return this.sendError(client, "wrong_phase");
+      const err = this.draft.packsOpened(client.sessionId);
       if (err) return this.sendError(client, err);
       this.afterDraftChange();
     });
@@ -206,6 +220,9 @@ export class DuelRoom extends Room {
       this.seats,
       this.lobby.settings,
       CUBE.map((c) => c.id),
+      Math.random,
+      Date.now,
+      { packs: true },
     );
     this.scheduleTimer();
   }
@@ -217,7 +234,10 @@ export class DuelRoom extends Room {
     for (let guard = 0; guard < 1000 && !draft.done; guard++) {
       const bot = this.seats.find((s) => this.lobby.isBot(s.id) && draft.needsAction(s.id));
       if (bot) {
-        if (draft.canBid(bot.id)) draft.bid(bot.id, botBid(draft.currentLot(), draft.pointsOf(bot.id), draft.lotsNeeded(bot.id), Math.random));
+        if (draft.stage === "packs") {
+          if (draft.canChoosePacks(bot.id)) draft.choosePacks(bot.id, botChoosePacks(draft.packOffers(bot.id), draft.packTake, Math.random));
+          else draft.packsOpened(bot.id);
+        } else if (draft.canBid(bot.id)) draft.bid(bot.id, botBid(draft.currentLot(), draft.pointsOf(bot.id), draft.lotsNeeded(bot.id), Math.random));
         else draft.pick(bot.id, botDraftPick(draft.currentPack(bot.id)!, draft.pickCount(bot.id), Math.random));
         continue;
       }

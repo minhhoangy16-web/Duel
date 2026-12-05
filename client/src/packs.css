@@ -1,0 +1,370 @@
+/* Màn mở pack: bao pack, chọn pack, hiệu ứng xé pack. */
+
+/* ---------- Bao pack ---------- */
+.pack {
+  position: relative;
+  aspect-ratio: 5 / 11;
+  width: 100%;
+  border-radius: 10px;
+  isolation: isolate;
+}
+.pack-body {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1b2550 0%, #0c1330 55%, #18224a 100%);
+  box-shadow: inset 0 0 0 1px rgba(191, 219, 254, 0.35), 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+.pack-art {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 5%;
+  bottom: 20%;
+  background-size: cover;
+  background-position: center;
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 78%, transparent 100%);
+}
+.pack-frame {
+  position: absolute;
+  inset: 6.5% 6% 6.5% 6%;
+  border: 1px solid rgba(219, 234, 254, 0.45);
+  pointer-events: none;
+}
+.pack-brand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  font-size: clamp(8px, 1.15cqw, 22px);
+}
+.pack { container-type: inline-size; }
+.pack-title {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 15cqw;
+  letter-spacing: 0.04em;
+  color: #f8fafc;
+  text-shadow: 0 0 8px rgba(147, 197, 253, 0.8), 0 2px 4px rgba(0, 0, 0, 0.6);
+  line-height: 1;
+  white-space: nowrap;
+}
+.pack-sub {
+  font-size: 5.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #bfdbfe;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.pack-sub::before,
+.pack-sub::after {
+  content: "";
+  width: 12cqw;
+  height: 1px;
+  background: rgba(191, 219, 254, 0.6);
+}
+/* Mép răng cưa trên/dưới của bao giấy bạc. */
+.pack-crimp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4%;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 2px, rgba(0, 0, 0, 0.25) 2px 5px),
+    linear-gradient(180deg, #4b5b8f, #1c2550);
+}
+.pack-crimp.top { top: 0; }
+.pack-crimp.bottom { bottom: 0; }
+.pack-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.18) 45%, transparent 60%);
+  background-size: 250% 100%;
+  animation: pack-shine 4s linear infinite;
+  pointer-events: none;
+}
+@keyframes pack-shine {
+  from { background-position: 150% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* Pack xịn: viền vàng hoặc cầu vồng phát sáng. */
+.pack.tier-gold::before,
+.pack.tier-rainbow::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 13px;
+  z-index: -1;
+}
+.pack.tier-gold::before {
+  background: linear-gradient(160deg, #fff3b0, #facc15 40%, #b7791f 70%, #fde68a);
+  box-shadow: 0 0 18px 4px rgba(250, 204, 21, 0.65);
+  animation: pack-pulse 1.6s ease-in-out infinite;
+}
+.pack.tier-rainbow::before {
+  background: conic-gradient(from 0deg, #ff4d6d, #ffb703, #f9f871, #4ade80, #38bdf8, #a78bfa, #f472b6, #ff4d6d);
+  box-shadow: 0 0 22px 6px rgba(167, 139, 250, 0.7);
+  animation: pack-hue 2.4s linear infinite, pack-pulse 1.6s ease-in-out infinite;
+}
+@keyframes pack-pulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; filter: brightness(1.25); }
+}
+@keyframes pack-hue {
+  to { filter: hue-rotate(360deg); }
+}
+
+/* ---------- Khung màn mở pack ---------- */
+.pack-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px 20px;
+  min-height: calc(100vh - 120px);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(129, 140, 248, 0.35), transparent 60%),
+    linear-gradient(180deg, #1e1b4b 0%, #2e1065 45%, #0f0a2a 100%);
+  overflow: hidden;
+  color: #f1f5f9;
+}
+.pack-players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.pack-timer { margin-left: 8px; }
+.pack-heading { margin: 4px 0 0; font-size: 22px; letter-spacing: 0.02em; }
+.pack-hint { margin: 0; max-width: 760px; text-align: center; font-size: 13px; color: #c7d2fe; }
+.pack-wait { margin-top: 30vh; font-size: 18px; color: #c7d2fe; }
+
+.pack-grid {
+  display: grid;
+  justify-content: center;
+  gap: 18px 14px;
+  padding: 14px 8px;
+}
+.pack-pick {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: transform 0.18s ease, filter 0.18s ease;
+  min-height: 0;
+  /* Hai hàng pack vừa khít màn hình. */
+  height: clamp(160px, calc((100vh - 390px) / 2), 360px);
+  aspect-ratio: 5 / 11;
+}
+.pack-pick .pack { height: 100%; width: 100%; }
+.pack-pick:hover { transform: translateY(-6px) scale(1.03); }
+.pack-pick.is-chosen { transform: translateY(-12px) scale(1.05); }
+.pack-pick.is-chosen .pack-body { box-shadow: inset 0 0 0 2px #7dd3fc, 0 0 0 3px #38bdf8, 0 12px 24px rgba(56, 189, 248, 0.45); }
+.pack-grid:has(.is-chosen) .pack-pick:not(.is-chosen) { filter: brightness(0.75) saturate(0.85); }
+.pack-check {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #38bdf8;
+  color: #0b1020;
+  font-weight: 800;
+  font-size: 13px;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+  z-index: 2;
+}
+.pack-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.pack-count { font-weight: 700; color: #e0e7ff; }
+.pack-open-btn { min-width: 180px; font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* ---------- Hiệu ứng xé pack ---------- */
+.pack-opening { cursor: pointer; user-select: none; }
+.pack-opening-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pack-skip {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(15, 10, 42, 0.7);
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 700;
+}
+.pack-queue { display: flex; gap: 6px; }
+.pack-dot { width: 10px; height: 18px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); }
+.pack-dot.tier-gold { background: #facc15; }
+.pack-dot.tier-rainbow { background: linear-gradient(180deg, #f472b6, #38bdf8, #4ade80); }
+.pack-dot.is-done { opacity: 0.3; }
+.pack-dot.is-now { outline: 2px solid #fff; }
+
+.pack-scene {
+  --card-w: min(15vw, 22vh);
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 62vh;
+  display: grid;
+  place-items: center;
+}
+.pack-tearing {
+  position: relative;
+  height: 58vh;
+  aspect-ratio: 5 / 11;
+}
+.pack-piece { position: absolute; inset: 0; }
+.pack-piece.piece-top { clip-path: inset(0 0 87% 0); }
+.pack-piece.piece-body { clip-path: inset(13% 0 0 0); }
+.pack-tear-line {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  top: 13%;
+  height: 3px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  box-shadow: 0 0 14px 4px rgba(255, 255, 255, 0.9);
+}
+.pack-burst {
+  position: absolute;
+  width: 70vh;
+  height: 70vh;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(191, 219, 254, 0.55), transparent 65%);
+  pointer-events: none;
+}
+.pack-scene.tier-gold .pack-burst { background: radial-gradient(circle, rgba(250, 204, 21, 0.7), transparent 65%); }
+.pack-scene.tier-rainbow .pack-burst {
+  background: conic-gradient(from 0deg, rgba(255, 77, 109, 0.6), rgba(255, 183, 3, 0.6), rgba(74, 222, 128, 0.6), rgba(56, 189, 248, 0.6), rgba(167, 139, 250, 0.6), rgba(255, 77, 109, 0.6));
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 65%);
+  mask-image: radial-gradient(circle, #000 20%, transparent 65%);
+}
+
+/* 1. Pack bay vào. */
+.step-enter .pack-tearing { animation: pack-enter 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+@keyframes pack-enter {
+  from { transform: translateY(60px) scale(0.6) rotate(-6deg); opacity: 0; }
+  70% { transform: translateY(-6px) scale(1.03) rotate(1deg); opacity: 1; }
+  to { transform: none; }
+}
+/* 2. Xé mép trên. */
+.step-tear .pack-tearing { animation: pack-shake 0.25s ease-in-out 2; }
+.step-tear .piece-top { animation: tear-off 0.55s ease-in forwards; }
+.step-tear .pack-tear-line { animation: tear-flash 0.55s ease-out forwards; }
+.step-tear .pack-burst { animation: burst 0.8s ease-out forwards; }
+@keyframes pack-shake {
+  25% { transform: translateX(-4px) rotate(-1deg); }
+  75% { transform: translateX(4px) rotate(1deg); }
+}
+@keyframes tear-off {
+  to { transform: translate(18%, -28%) rotate(16deg); opacity: 0; }
+}
+@keyframes tear-flash {
+  30% { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes burst {
+  from { opacity: 0; transform: scale(0.4); }
+  40% { opacity: 1; }
+  to { opacity: 0.55; transform: scale(1.1); }
+}
+.step-out .piece-top,
+.step-flip .piece-top,
+.step-out .pack-tear-line,
+.step-flip .pack-tear-line { opacity: 0; }
+.step-out .pack-burst,
+.step-flip .pack-burst { opacity: 0.55; transform: scale(1.1); }
+.pack-scene.tier-rainbow.step-flip .pack-burst { animation: pack-spin 6s linear infinite; }
+@keyframes pack-spin { to { transform: scale(1.1) rotate(360deg); } }
+
+/* 3. Bài trồi ra khỏi pack rồi xòe ra. */
+.step-out .piece-body { animation: body-out 0.65s ease-in forwards; }
+.step-flip .piece-body { opacity: 0; }
+@keyframes body-out {
+  to { transform: translateY(35%); opacity: 0; }
+}
+.pack-cards {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.pack-card {
+  grid-area: 1 / 1;
+  width: var(--card-w);
+  aspect-ratio: 3 / 4;
+  perspective: 900px;
+  opacity: 0;
+  --x: calc((var(--i) - (var(--n) - 1) / 2) * var(--card-w) * 1.12);
+}
+.step-out .pack-card { animation: card-out 0.65s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; animation-delay: calc(var(--i) * 0.05s); }
+.step-flip .pack-card { opacity: 1; transform: translateX(var(--x)); }
+@keyframes card-out {
+  from { opacity: 0; transform: translateY(-10%) scale(0.55); }
+  40% { opacity: 1; transform: translateY(-30%) scale(0.75); }
+  to { opacity: 1; transform: translateX(var(--x)); }
+}
+.pack-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s ease;
+  transition-delay: calc(var(--i) * 0.2s);
+}
+.step-flip .pack-card-inner { transform: rotateY(180deg); }
+.pack-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  backface-visibility: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+.pack-card-face.front { transform: rotateY(180deg); }
+/* 4. Lá xịn: lóe sáng vàng sau khi lật. */
+.step-flip .pack-card.is-hot .pack-card-face.front {
+  animation: hot-card 1.4s ease-out both;
+  animation-delay: calc(var(--i) * 0.2s + 0.35s);
+}
+@keyframes hot-card {
+  from { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+  30% { box-shadow: 0 0 0 4px #fde047, 0 0 50px 16px rgba(250, 204, 21, 0.9); }
+  to { box-shadow: 0 0 0 3px #facc15, 0 0 22px 6px rgba(250, 204, 21, 0.6); }
+}
+
+/* ---------- Tổng kết bài mở được ---------- */
+.pack-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  width: min(100%, 1200px);
+}
+.pack-summary-card { border-radius: 8px; }
+.pack-summary-card.is-hot { box-shadow: 0 0 0 2px #facc15, 0 0 16px rgba(250, 204, 21, 0.6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pack-shine, .pack.tier-gold::before, .pack.tier-rainbow::before { animation: none; }
+}

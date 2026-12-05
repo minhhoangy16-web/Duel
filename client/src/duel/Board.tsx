@@ -294,15 +294,13 @@ export function Board({
               </div>
 
               <div className="player-board-grid">
-                <div className="side-piles-col">
+                {/* Bố cục kiểu sân đối xứng: trái = Trục xuất + Extra, phải = Mộ + Deck. */}
+                <div className="side-piles-col is-left">
+                  <PileButton title={T.banished} cards={self.banished} lang={lang} onClick={() => setPile({ owner: self.id, kind: "banished" })} />
                   <button type="button" className="zone-pile is-clickable" onClick={() => setPile({ owner: self.id, kind: "extra" })} title={T.viewExtra}>
                     <span className="zone-pile-title">{T.extra}</span>
                     <span className="zone-pile-count">{self.extraCount}</span>
                   </button>
-                  <div className="zone-pile" data-deck={self.id}>
-                    <span className="zone-pile-title">{T.deck}</span>
-                    <span className="zone-pile-count">{self.deckCount}</span>
-                  </div>
                 </div>
 
                 <div className="center-zones">
@@ -318,9 +316,13 @@ export function Board({
                   </div>
                 </div>
 
-                <div className="side-piles-col">
+                <div className="side-piles-col is-right">
                   <PileButton title={T.gy} cards={self.gy} lang={lang} gyOf={self.id} onClick={() => setPile({ owner: self.id, kind: "gy" })} />
-                  <PileButton title={T.banished} cards={self.banished} lang={lang} onClick={() => setPile({ owner: self.id, kind: "banished" })} />
+                  <div className="zone-pile is-deck" data-deck={self.id}>
+                    {self.deckCount > 0 && <span className="zone-pile-back" style={{ backgroundImage: `url(${cardBack})` }} />}
+                    <span className="zone-pile-title">{T.deck}</span>
+                    <span className="zone-pile-count">{self.deckCount}</span>
+                  </div>
                 </div>
               </div>
             </section>
@@ -813,14 +815,15 @@ function OpponentSeat({
       <LpBar lp={p.lp} />
       <div className="opponent-board-area">
         <div className="opponent-zones">
-          <div className="opponent-zone-row">
-            {p.monsters.map((c, i) => (
-              <Slot key={c?.uid ?? `m${i}`} v={c} empty="Q" {...seat} />
-            ))}
-          </div>
+          {/* Sân đối thủ lật ngược: hàng Spell/Trap ở xa, hàng quái hướng vào giữa bàn. */}
           <div className="opponent-zone-row">
             {p.spellTraps.map((c, i) => (
               <Slot key={c?.uid ?? `s${i}`} v={c} empty="S/T" {...seat} />
+            ))}
+          </div>
+          <div className="opponent-zone-row">
+            {p.monsters.map((c, i) => (
+              <Slot key={c?.uid ?? `m${i}`} v={c} empty="Q" {...seat} />
             ))}
           </div>
         </div>
