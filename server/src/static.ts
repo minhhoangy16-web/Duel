@@ -32,7 +32,7 @@ export function serveClient(req: IncomingMessage, res: ServerResponse, next: () 
   res.setHeader("Content-Type", TYPES[ext] ?? "application/octet-stream");
   // File trong /assets có mã băm trong tên nên lưu đệm lâu được; ảnh lá bài (/cards) có số phiên bản
   // trong đường dẫn (?v=...) nên cũng lưu đệm lâu được; index.html thì không.
-  const longCache = path.startsWith("/assets/") || path.startsWith("/cards/");
+  const longCache = path.startsWith("/assets/") || path.startsWith("/cards/") || path.startsWith("/packs/");
   res.setHeader("Cache-Control", longCache ? "public, max-age=31536000, immutable" : "no-cache");
   res.end(req.method === "HEAD" ? undefined : readFileSync(file));
 }

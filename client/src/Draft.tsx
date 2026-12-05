@@ -5,6 +5,7 @@ import type { Room } from "@colyseus/sdk";
 import { ClientMsg, type DraftView } from "@duel/shared";
 import { t, type Lang } from "./i18n.ts";
 import { CardPic, CardTile, countTypes, sortCards } from "./cards.tsx";
+import { PackPhase } from "./Packs.tsx";
 
 export function useNow(interval = 500): number {
   const [now, setNow] = useState(Date.now());
@@ -66,6 +67,9 @@ export function DraftScreen({ view, room, lang }: { view: DraftView; room: Room;
   const nameOf = (id: string) => view.players.find((p) => p.id === id)?.nickname ?? "?";
   const counts = countTypes(view.pool);
   const picker = view.players.find((p) => p.picking);
+
+  // Đầu draft: màn chọn và xé pack.
+  if (view.packs) return <PackPhase view={view} room={room} lang={lang} />;
 
   return (
     <div className="draft">

@@ -1738,3 +1738,118 @@
 @media (prefers-reduced-motion: reduce) {
   .fx-layer, .chain-burst { display: none; }
 }
+
+/* ==========================================================================
+   13. BÀN CHƠI V3: nền tím/xanh có hoa văn kim cương, ô viền xanh phát sáng,
+   sân đối xứng (đối thủ ở trên lật ngược, bạn ở dưới), có đường kẻ giữa bàn.
+   ========================================================================== */
+.hd {
+  --mat-line: rgba(125, 211, 252, 0.55);
+  --mat-line-soft: rgba(125, 211, 252, 0.22);
+  --mat-fill: rgba(76, 70, 180, 0.22);
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(120, 110, 255, 0.28) 0%, transparent 55%),
+    repeating-linear-gradient(45deg, transparent 0 46px, rgba(255, 255, 255, 0.025) 46px 47px),
+    repeating-linear-gradient(-45deg, transparent 0 46px, rgba(255, 255, 255, 0.025) 46px 47px),
+    linear-gradient(180deg, #2a2a7a 0%, #3434a0 38%, #2c2c8c 62%, #1d1c5e 100%);
+}
+.hd .hd-topbar { background: rgba(20, 18, 64, 0.72); border-bottom-color: rgba(125, 211, 252, 0.18); backdrop-filter: blur(6px); }
+
+/* Các khu vực trên bàn: nền tím trong suốt, viền sáng mảnh. */
+.opponent-seat,
+.player-board {
+  background: linear-gradient(180deg, rgba(40, 36, 120, 0.55), rgba(28, 26, 92, 0.55));
+  border: 1px solid rgba(165, 180, 252, 0.22);
+  box-shadow: inset 0 0 40px rgba(10, 8, 40, 0.35);
+}
+.opponent-seat.is-opposite {
+  background: linear-gradient(180deg, rgba(226, 183, 107, 0.14), rgba(40, 36, 120, 0.55) 55%);
+}
+/* Đường kẻ giữa bàn: ngăn đối thủ và bạn. */
+.player-board { position: relative; }
+.player-board::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: -5px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(186, 230, 253, 0.75), transparent);
+  box-shadow: 0 0 12px rgba(125, 211, 252, 0.6);
+  pointer-events: none;
+}
+
+/* Ô trống: khung hình lá bài viền xanh phát sáng, giữa có hoa văn mờ (giống ảnh mẫu). */
+.zone-slot {
+  border: none;
+  background: none;
+  border-radius: 6px;
+}
+.zone-slot.is-empty::before {
+  content: "";
+  position: absolute;
+  height: 88%;
+  max-height: 230px;
+  aspect-ratio: var(--card-ratio);
+  border: 1.5px solid var(--mat-line);
+  border-radius: 4px;
+  background:
+    radial-gradient(ellipse 18% 32% at 50% 50%, transparent 62%, rgba(186, 230, 253, 0.2) 64%, rgba(186, 230, 253, 0.2) 70%, transparent 72%),
+    linear-gradient(180deg, rgba(110, 100, 230, 0.28), rgba(70, 64, 170, 0.28));
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.28), inset 0 0 14px rgba(125, 211, 252, 0.12);
+}
+.zone-slot.is-empty::after {
+  position: absolute;
+  bottom: 9%;
+  color: rgba(224, 231, 255, 0.45);
+}
+.opponent-seat .zone-slot.is-empty::before { max-height: 120px; }
+/* Hàng quái (gần giữa bàn) sáng hơn hàng Spell/Trap một chút. */
+.player-board .zone-row:first-child .zone-slot.is-empty::before,
+.opponent-zone-row:last-child .zone-slot.is-empty::before {
+  border-color: rgba(165, 243, 252, 0.75);
+}
+
+/* Đối thủ: cột Mộ/Trục xuất nằm bên trái (sân lật ngược). */
+.opponent-board-area { grid-template-columns: 52px 1fr; }
+.opponent-board-area .opponent-piles { order: -1; }
+.hd .mini-pile {
+  border: 1px solid var(--mat-line-soft);
+  background: rgba(60, 54, 160, 0.35);
+}
+
+/* Cột Deck/Extra/Mộ/Trục xuất của bạn: khung lá bài viền xanh. */
+.player-board-grid { grid-template-columns: clamp(84px, 8vw, 150px) minmax(0, 1fr) clamp(84px, 8vw, 150px); }
+.zone-pile {
+  aspect-ratio: var(--card-ratio);
+  height: auto;
+  width: 100%;
+  max-height: 46%;
+  flex-shrink: 1;
+  margin: 0 auto;
+  background: linear-gradient(180deg, rgba(110, 100, 230, 0.3), rgba(70, 64, 170, 0.3));
+  border: 1.5px solid var(--mat-line);
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.25);
+  overflow: hidden;
+}
+.side-piles-col { align-items: center; justify-content: center; }
+.side-piles-col .zone-pile { width: auto; height: 44%; max-height: 210px; }
+.zone-pile-back {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.85;
+  z-index: 0;
+}
+.zone-pile > :not(.zone-pile-back) { position: relative; z-index: 1; text-shadow: 0 1px 3px #000; }
+
+.hand-tray {
+  background: linear-gradient(180deg, rgba(22, 20, 70, 0.75), rgba(14, 12, 46, 0.9));
+  border-color: rgba(165, 180, 252, 0.2);
+}
+.hd .side-panel > section,
+.hd .panel-box {
+  background: rgba(22, 20, 70, 0.7);
+  border-color: rgba(165, 180, 252, 0.2);
+}

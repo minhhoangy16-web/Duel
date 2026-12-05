@@ -29,6 +29,15 @@ export function botDraftPick(pack: string[], n: number, rng: () => number): stri
     .map((x) => x.id);
 }
 
+/** Màn mở pack: chọn các pack có bài mạnh nhất (thêm chút ngẫu nhiên). */
+export function botChoosePacks(offers: readonly { id: string; cards: string[] }[], take: number, rng: () => number): string[] {
+  return offers
+    .map((p) => ({ id: p.id, s: p.cards.reduce((a, c) => a + cardScore(c), 0) + rng() * 1500 }))
+    .sort((a, b) => b.s - a.s)
+    .slice(0, take)
+    .map((p) => p.id);
+}
+
 /** Điểm trung bình của một lá trong cube, để so lô đấu giá. */
 let avgScore = 0;
 function averageScore(): number {

@@ -1,4 +1,5 @@
 // Kiểu dữ liệu và con số cho phần draft và xếp deck.
+import type { PackPhaseView } from "./packs.ts";
 
 export type DraftMode = "pass" | "open" | "sealed" | "tower" | "auction";
 export const DRAFT_MODES: readonly DraftMode[] = ["pass", "open", "sealed", "tower", "auction"];
@@ -76,6 +77,8 @@ export interface DraftPlayerView {
   bid?: boolean;
   /** Auction: đã đủ lô, không đấu giá nữa. */
   full?: boolean;
+  /** Màn mở pack: đang chọn, đang xé, hay đã xong. */
+  packs?: "choosing" | "opening" | "ready";
 }
 
 /** Kết quả lô đấu giá vừa xong. */
@@ -105,6 +108,8 @@ export interface DraftView {
   players: DraftPlayerView[];
   /** Tower: số lá còn trong chồng. */
   towerLeft?: number;
+  /** Màn chọn và xé pack trước khi draft. */
+  packs?: PackPhaseView;
   /** Auction: thông tin đấu giá. */
   auction?: {
     /** Điểm bạn còn. */
